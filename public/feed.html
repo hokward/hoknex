@@ -10773,6 +10773,167 @@ window.openEditProfile = function() {
         if (isOnLiveFeedPage()) loadHoknexStories();
     }, 250);
 })();
+
+//pop-up for all
+
+    (function installUniversalHoknexPopup() {
+    if (window.__hoknexUniversalPopupInstalled) return;
+    window.__hoknexUniversalPopupInstalled = true;
+
+    let pendingConfirmResolve = null;
+
+    function ensurePopupDom() {
+        if (document.getElementById('hkxUniversalPopupBackdrop')) return;
+
+        const style = document.createElement('style');
+        style.id = 'hkxUniversalPopupStyle';
+        style.textContent = `
+            #hkxUniversalPopupBackdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(8, 28, 36, 0.78);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                z-index: 99999;
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+            }
+            #hkxUniversalPopupCard {
+                width: 100%;
+                max-width: 355px;
+                background: var(--paper, #1E3A3F);
+                color: var(--ink, #F7FCFC);
+                border: 1.5px solid var(--border, rgba(20, 200, 200, 0.3));
+                border-radius: 22px;
+                padding: 18px 16px;
+                box-shadow: 0 22px 54px rgba(8, 28, 36, 0.72);
+                text-align: center;
+                animation: hkxPopupIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            @keyframes hkxPopupIn {
+                from { opacity: 0; transform: scale(0.92) translateY(8px); }
+                to { opacity: 1; transform: scale(1) translateY(0); }
+            }
+            #hkxUniversalPopupIcon {
+                width: 42px;
+                height: 42px;
+                margin: 0 auto 8px;
+                border-radius: 13px;
+                background: rgba(20, 200, 200, 0.14);
+                border: 1px solid var(--border, rgba(20, 200, 200, 0.28));
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.2rem;
+            }
+            #hkxUniversalPopupTitle {
+                font-size: 1rem;
+                font-weight: 800;
+                margin-bottom: 5px;
+            }
+            #hkxUniversalPopupMsg {
+                font-size: 0.82rem;
+                color: var(--ink-light, #94B8BE);
+                line-height: 1.45;
+                font-weight: 500;
+                word-break: break-word;
+            }
+            #hkxUniversalPopupBtns {
+                display: flex;
+                gap: 8px;
+                margin-top: 14px;
+            }
+            .hkx-upop-btn {
+                flex: 1;
+                border: none;
+                border-radius: 12px;
+                padding: 9px 12px;
+                font-size: 0.8rem;
+                font-weight: 800;
+                cursor: pointer;
+            }
+            .hkx-upop-primary {
+                background: var(--accent-gradient, linear-gradient(135deg, #14C8C8 0%, #0F8F9A 100%));
+                color: #fff;
+            }
+            .hkx-upop-cancel {
+                background: var(--canvas, #081C24);
+                color: var(--ink, #F7FCFC);
+                border: 1px solid var(--border, rgba(20, 200, 200, 0.28));
+            }
+        `;
+        document.head.appendChild(style);
+
+        const backdrop = document.createElement('div');
+        backdrop.id = 'hkxUniversalPopupBackdrop';
+        backdrop.innerHTML = `
+            <div id="hkxUniversalPopupCard" role="dialog" aria-modal="true">
+                <div id="hkxUniversalPopupIcon">✨</div>
+                <div id="hkxUniversalPopupTitle">Hoknex</div>
+                <div id="hkxUniversalPopupMsg"></div>
+                <div id="hkxUniversalPopupBtns"></div>
+            </div>
+        `;
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) window.closeUniversalHoknexPopup(false);
+        });
+        document.body.appendChild(backdrop);
+    }
+
+    function pickEmoji(text = '') {
+        const t = String(text).toLowerCase();
+        if (t.includes('fail') || t.includes('error') || t.includes('invalid') || t.includes('denied')) return '⚠️';
+        if (t.includes('delet') || t.includes('remov')) return '🗑️';
+        if (t.includes('sent') || t.includes('success') || t.includes('saved') || t.includes('approved')) return '🎉';
+        return '✨';
+    }
+
+    window.closeUniversalHoknexPopup = function (confirmed = false) {
+        const backdrop = document.getElementById('hkxUniversalPopupBackdrop');
+        if (backdrop) backdrop.style.display = 'none';
+        if (typeof pendingConfirmResolve === 'function') {
+            const resolver = pendingConfirmResolve;
+            pendingConfirmResolve = null;
+            resolver(Boolean(confirmed));
+        }
+    };
+
+    window.showHoknexAlert = function (message, title = 'Hoknex', emoji = '') {
+        ensurePopupDom();
+        const backdrop = document.getElementById('hkxUniversalPopupBackdrop');
+        const btns = document.getElementById('hkxUniversalPopupBtns');
+        document.getElementById('hkxUniversalPopupIcon').innerText = emoji || pickEmoji(message);
+        document.getElementById('hkxUniversalPopupTitle').innerText = title;
+        document.getElementById('hkxUniversalPopupMsg').innerText = String(message ?? '');
+        btns.innerHTML = `<button type="button" class="hkx-upop-btn hkx-upop-primary" onclick="closeUniversalHoknexPopup(true)">Okay</button>`;
+        backdrop.style.display = 'flex';
+    };
+
+    window.showHoknexConfirm = function (message, title = 'Confirm Action', emoji = '⚡') {
+        ensurePopupDom();
+        return new Promise((resolve) => {
+            pendingConfirmResolve = resolve;
+            const backdrop = document.getElementById('hkxUniversalPopupBackdrop');
+            const btns = document.getElementById('hkxUniversalPopupBtns');
+            document.getElementById('hkxUniversalPopupIcon').innerText = emoji;
+            document.getElementById('hkxUniversalPopupTitle').innerText = title;
+            document.getElementById('hkxUniversalPopupMsg').innerText = String(message ?? '');
+            btns.innerHTML = `
+                <button type="button" class="hkx-upop-btn hkx-upop-cancel" onclick="closeUniversalHoknexPopup(false)">Cancel</button>
+                <button type="button" class="hkx-upop-btn hkx-upop-primary" onclick="closeUniversalHoknexPopup(true)">Confirm</button>
+            `;
+            backdrop.style.display = 'flex';
+        });
+    };
+
+    // Automatically upgrade all leftover alert(...) calls
+    window.alert = function (msg) {
+        window.showHoknexAlert(msg, 'Hoknex', pickEmoji(msg));
+    };
+})();
+
 </script>
     
 </body>
