@@ -164,13 +164,13 @@
         .mobile-bottom-nav {
             display: none; position: fixed; bottom: 0; left: 0; width: 100%;
             background: var(--paper); border-top: 1px solid var(--border);
-            justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+            justify-content: space-around; padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
             z-index: 1000; box-shadow: 0 -8px 25px rgba(8, 28, 36, 0.35);
         }
-        .mobile-bottom-nav a { text-decoration: none; color: var(--ink-light); display: flex; flex-direction: column; align-items: center; font-size: 0.68rem; font-weight: 700; gap: 2px; flex: 1; }
+        .mobile-bottom-nav a { text-decoration: none; color: var(--ink-light); display: flex; flex-direction: column; align-items: center; font-size: 0.62rem; font-weight: 700; gap: 2px; flex: 1; }
         .mobile-bottom-nav a.active { color: #14C8C8; }
         body.light-mode .mobile-bottom-nav a.active { color: #0F8F9A; }
-        .mobile-bottom-nav .menu-icon-shape { width: 30px; height: 30px; background: var(--canvas); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .mobile-bottom-nav .menu-icon-shape { width: 26px; height: 26px; background: var(--canvas); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.88rem; }
 
         .mobile-drawer-overlay, .modal-overlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -179,20 +179,85 @@
         .mobile-drawer-content, .modal-content-sheet {
             background: var(--paper); border: 1px solid var(--border); border-top-left-radius: 24px; border-top-right-radius: 24px;
             width: 100%; max-width: 600px; max-height: 85vh; display: flex; flex-direction: column;
-            padding: 1.25rem 1rem calc(2rem + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(8, 28, 36, 0.8);
+            padding: 1.15rem 0.95rem calc(1.75rem + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(8, 28, 36, 0.8);
+            position: relative;
         }
-        .mobile-drawer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; overflow-y: auto; padding: 8px 0; }
+        .mobile-drawer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; overflow-y: auto; padding: 6px 0; }
         .drawer-nav-item {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: var(--canvas); border: 1px solid var(--border); border-radius: 14px;
-            padding: 12px 6px; text-decoration: none; color: var(--ink); font-size: 0.75rem; font-weight: 700; gap: 6px; text-align: center;
+            background: var(--canvas); border: 1px solid var(--border); border-radius: 12px;
+            padding: 9px 5px; text-decoration: none; color: var(--ink); font-size: 0.68rem; font-weight: 700; gap: 4px; text-align: center;
         }
         .drawer-nav-item.active { background: rgba(20, 200, 200, 0.16); border-color: #14C8C8; color: #14C8C8; }
         body.light-mode .drawer-nav-item.active { background: #E6FFFF; border-color: #0F8F9A; color: #0F8F9A; }
-        .drawer-nav-icon { width: 36px; height: 36px; background: var(--paper); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .drawer-nav-icon { width: 28px; height: 28px; background: var(--paper); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.92rem; }
 
-        .sheet-indicator { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 1rem; }
+        .sheet-indicator { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 0.85rem; }
         .sheet-close { position: absolute; top: 14px; right: 16px; background: var(--canvas); border: 1px solid var(--border); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; font-weight: 800; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* Modern App Pop-up Modal */
+        #hoknexAppPopupModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 28, 36, 0.76);
+            backdrop-filter: blur(8px);
+            z-index: 6000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .hoknex-app-popup-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--paper);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 18px 16px;
+            box-shadow: 0 20px 50px rgba(8, 28, 36, 0.65);
+            text-align: center;
+            color: var(--ink);
+            animation: popPopupCard 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popPopupCard {
+            from { opacity: 0; transform: scale(0.92) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .hoknex-app-popup-emoji {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 8px;
+            border-radius: 14px;
+            background: rgba(20, 200, 200, 0.14);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .hoknex-app-popup-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .hoknex-app-popup-btn {
+            flex: 1;
+            border: none;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .hoknex-app-popup-btn.primary {
+            background: var(--accent-gradient);
+            color: #fff;
+        }
+        .hoknex-app-popup-btn.secondary {
+            background: var(--canvas);
+            color: var(--ink);
+            border: 1px solid var(--border);
+        }
 
         #reelsAppWrapper {
             display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #081C24; z-index: 3000; justify-content: center; align-items: center;
@@ -208,9 +273,15 @@
         @media (max-width: 768px) {
             .sidebar { display: none !important; }
             .mobile-bottom-nav { display: flex; }
-            .main-content { padding-bottom: 75px; }
-            .feed-layout { padding: 0.85rem !important; }
-            .topbar { padding: 0.6rem 0.85rem; width: 100%; }
+            .main-content { padding-bottom: 66px; }
+            .feed-layout { padding: 0.65rem !important; gap: 0.85rem !important; }
+            .topbar { padding: 0.5rem 0.65rem; gap: 6px; }
+            .topbar h2 { font-size: 0.92rem; }
+            .menu-toggle-btn, .theme-toggle-btn, .notif-bell-btn { width: 31px; height: 31px; font-size: 0.82rem; border-radius: 9px; }
+            .search-bar { width: 88px; padding: 0.4rem 0.55rem; font-size: 0.74rem; border-radius: 9px; }
+            .btn-create { padding: 0.42rem 0.65rem; font-size: 0.72rem; border-radius: 9px; }
+            .post-box, .post-card, .widget-card { padding: 0.85rem; border-radius: 13px; }
+            .action-btn { padding: 5px 9px; font-size: 0.74rem; border-radius: 9px; }
         }
 
         /* 🌟 Compact Pinterest-Style Masonry Pinboard Layout */
@@ -446,7 +517,7 @@
             </nav>
         </div>
         <div class="sidebar-footer">
-            <button onclick="handleLogout()" style="background: rgba(225, 48, 108, 0.1); color: var(--accent-coral); border: 1px solid rgba(225, 48, 108, 0.3); padding: 7px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 0.75rem; font-size: 0.8rem;">
+            <button type="button" onclick="handleLogout()" style="background: rgba(255, 107, 107, 0.14); color: var(--accent-coral); border: 1px solid rgba(255, 107, 107, 0.35); padding: 8px 12px; border-radius: 11px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 0.75rem; font-size: 0.8rem;">
                 🚪 Logout
             </button>
         </div>
@@ -455,21 +526,21 @@
     <main class="main-content">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="menu-toggle-btn" onclick="toggleSidebar()" title="Toggle Menu">☰</button>
+                <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" title="Toggle Menu">☰</button>
                 <h2 id="viewTitle">Campus Feed ⚡</h2>
             </div>
             <div class="topbar-right">
                 <input type="text" placeholder="Search..." class="search-bar" id="searchInput">
                <div class="notif-btn-wrapper">
-    <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotificationDropdown()" title="Notifications">
+    <button type="button" class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotificationDropdown()" title="Notifications">
         🔔<span class="notif-badge" id="topNotifBadge">0</span>
     </button>
     <div class="notif-dropdown" id="notifDropdown" style="width:360px;max-width:94vw;max-height:480px;overflow-y:auto;">
         <div class="notif-dropdown-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <span>Notifications</span>
             <div style="display:flex;gap:10px;font-size:0.75rem;font-weight:700;">
-                <span style="color:#6366f1;cursor:pointer;" onclick="markAllNotificationsRead()">Read ✓</span>
-                <span style="color:var(--accent-coral,#f43f5e);cursor:pointer;" onclick="fetchNotifications(true)">Refresh ↻</span>
+                <span style="color:#14C8C8;cursor:pointer;" onclick="markAllNotificationsRead()">Read ✓</span>
+                <span style="color:var(--accent-coral,#FF6B6B);cursor:pointer;" onclick="fetchNotifications(true)">Refresh ↻</span>
                 <span style="color:#ef4444;cursor:pointer;" onclick="clearAllNotifications()">Clear</span>
             </div>
         </div>
@@ -478,8 +549,8 @@
         </div>
     </div>
 </div>
-                <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Theme">☀️</button>
-                <button class="btn-create" id="openCreateModalBtn">+ Create</button>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Theme">☀️</button>
+                <button type="button" class="btn-create" id="openCreateModalBtn">+ Create</button>
             </div>
         </header>
 
@@ -508,20 +579,20 @@
         <a href="#" onclick="renderView('discover'); activateNav('discover')"><div class="menu-icon-shape">✴</div>Explore</a>
         <a href="#" onclick="renderView('messages'); activateNav('messages')"><div class="menu-icon-shape">➤</div>Chats</a>
         <a href="#" onclick="renderView('people'); activateNav('people')"><div class="menu-icon-shape">⏣</div>Find People</a>
-        <a href="#" onclick="toggleMobileDrawer()"><div class="menu-icon-shape" style="background:var(--accent-gradient); color:#fff; border:none;">☰</div>All Apps</a>
+        <a href="#" onclick="toggleMobileDrawer()"><div class="menu-icon-shape" style="background:var(--accent-gradient); color:#fff; border:none;">☰</div>Menu</a>
     </nav>
 
-    <!-- Mobile App Drawer -->
+    <!-- Mobile App Drawer (Includes Phone Logout) -->
     <div id="mobileAppDrawer" class="mobile-drawer-overlay" onclick="if(event.target === this) toggleMobileDrawer()">
         <div class="mobile-drawer-content">
             <div class="sheet-indicator"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-                <h3 style="color:var(--ink); font-weight:800; font-size:1.05rem;">Hoknex App Menu ❧</h3>
-                <button class="sheet-close" style="position:static;" onclick="toggleMobileDrawer()">✕</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+                <h3 style="color:var(--ink); font-weight:800; font-size:0.96rem;">Hoknex App Menu ✨</h3>
+                <button type="button" class="sheet-close" style="position:static;" onclick="toggleMobileDrawer()">✕</button>
             </div>
             <div class="mobile-drawer-grid">
                 <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('feed')"><div class="drawer-nav-icon">❖</div>Live Feed</a>
-                <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('hok-Reels')"><div class="drawer-nav-icon">🎬</div>Reels</a>
+                <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('hok-Reels')"><div class="drawer-nav-icon">▷</div>Reels</a>
                 <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('messages')"><div class="drawer-nav-icon">➤</div>Messages</a>
                 <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('people')"><div class="drawer-nav-icon">⏣</div>Find People</a>
                 <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('mystickets')"><div class="drawer-nav-icon">❦</div>My Queries</a>
@@ -530,8 +601,23 @@
                 <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('clubs')"><div class="drawer-nav-icon">❂</div>Clubs</a>
                 <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('events')"><div class="drawer-nav-icon">◪</div>Events</a>
                 <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('notices')"><div class="drawer-nav-icon">⯏</div>Notices</a>
-                <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('lostfound')"><div class="drawer-nav-icon">✪</div>Lost & Found</a>
+                <a href="#" class="drawer-nav-item" onclick="handleDrawerSelect('lostfound')"><div class="drawer-nav-icon">✪</div>Lost &amp; Found</a>
                 <a href="#" class="drawer-nav-item" onclick="navigateToMyProfile(); toggleMobileDrawer();"><div class="drawer-nav-icon">♣</div>My Profile</a>
+            </div>
+            <button type="button" onclick="toggleMobileDrawer(); handleLogout();" style="margin-top:10px; background:rgba(255,107,107,0.16); color:var(--accent-coral); border:1px solid rgba(255,107,107,0.4); padding:10px 14px; border-radius:12px; font-weight:800; cursor:pointer; width:100%; font-size:0.82rem;">
+                🚪 Logout Account
+            </button>
+        </div>
+    </div>
+
+    <!-- Modern App Pop-up Modal (Replaces Browser Default Pop-ups) -->
+    <div id="hoknexAppPopupModal" onclick="if(event.target === this) closeHoknexAppPopup(false)">
+        <div class="hoknex-app-popup-card">
+            <div class="hoknex-app-popup-emoji" id="hkxPopupEmoji">✨</div>
+            <h3 id="hkxPopupTitle" style="font-size:1rem; font-weight:800; margin-bottom:5px;">Hoknex</h3>
+            <p id="hkxPopupMessage" style="font-size:0.82rem; color:var(--ink-light); line-height:1.45; font-weight:500;"></p>
+            <div class="hoknex-app-popup-actions" id="hkxPopupActions">
+                <button type="button" class="hoknex-app-popup-btn primary" onclick="closeHoknexAppPopup(true)">Okay</button>
             </div>
         </div>
     </div>
@@ -540,13 +626,13 @@
     <div id="createModal" class="modal-overlay" onclick="if(event.target === this) closeCreateModal()">
         <div class="modal-content-sheet">
             <div class="sheet-indicator"></div>
-            <button class="sheet-close" onclick="closeCreateModal()">✕</button>
+            <button type="button" class="sheet-close" onclick="closeCreateModal()">✕</button>
             <h3 style="color:var(--ink); margin-bottom:1rem; font-weight:800; font-size:1.05rem; text-align:center;">Create Shortcut 🌟</h3>
             <div style="display:flex; flex-direction:column; gap:10px;">
-                <button class="btn-create" onclick="selectCreateType('post')" style="width:100%; text-align:left; background:var(--canvas); color:var(--ink); border:1px solid var(--border); box-shadow:none; justify-content:flex-start; padding:12px 16px;">💬 Share Post</button>
-                <button class="btn-create" onclick="selectCreateType('project')" style="width:100%; text-align:left; background:var(--canvas); color:var(--ink); border:1px solid var(--border); box-shadow:none; justify-content:flex-start; padding:12px 16px;">🚀 Launch Project</button>
-                <button class="btn-create" onclick="selectCreateType('club')" style="width:100%; text-align:left; background:var(--canvas); color:var(--ink); border:1px solid var(--border); box-shadow:none; justify-content:flex-start; padding:12px 16px;">🔥 Create Club</button>
-                <button class="btn-create" onclick="selectCreateType('event')" style="width:100%; text-align:left; background:var(--canvas); color:var(--ink); border:1px solid var(--border); box-shadow:none; justify-content:flex-start; padding:12px 16px;">📅 Add Event</button>
+                <button type="button" class="btn-create" onclick="selectCreateType('post')" style="width:100%; text-align:left; background:var(--canvas); color:var(--ink); border:1px solid var(--border); box-shadow:none; justify-content:flex-start; padding:12px 16px;">💬 Share Post</button>
+                <button type="button" class="btn-create" onclick="selectCreateType('project')" style="width:100%; text-align:left; background:var(--canvas); color:var(--ink); border:1px solid var(--border); box-shadow:none; justify-content:flex-start; padding:12px 16px;">🚀 Launch Project</button>
+                <button type="button" class="btn-create" onclick="selectCreateType('club')" style="width:100%; text-align:left; background:var(--canvas); color:var(--ink); border:1px solid var(--border); box-shadow:none; justify-content:flex-start; padding:12px 16px;">🔥 Create Club</button>
+                <button type="button" class="btn-create" onclick="selectCreateType('event')" style="width:100%; text-align:left; background:var(--canvas); color:var(--ink); border:1px solid var(--border); box-shadow:none; justify-content:flex-start; padding:12px 16px;">📅 Add Event</button>
             </div>
         </div>
     </div>
@@ -557,14 +643,14 @@
             <!-- Top Navigation Header, Upload & Conditional Insights Buttons -->
             <div style="position:absolute; top:12px; left:0; width:100%; display:flex; justify-content:space-between; align-items:center; padding:0 16px; z-index:3100; pointer-events:auto;">
                 <div style="display:flex; gap:8px;">
-                    <button onclick="document.getElementById('reelsUploadModal').style.display='flex'" style="background:linear-gradient(135deg, #833AB4, #E1306C, #F56040); border:none; color:#FFFFFF; padding:6px 10px; border-radius:20px; font-weight:800; font-size:0.7rem; cursor:pointer;">+ Upload</button>
-                    <button id="reelsInsightsBtn" onclick="openReelsDashboard()" style="display:none; background:rgba(22,22,34,0.8); border:1px solid #27272A; color:#FFFFFF; padding:6px 10px; border-radius:20px; font-weight:800; font-size:0.7rem; cursor:pointer;">📊 Insights</button>
+                    <button type="button" onclick="document.getElementById('reelsUploadModal').style.display='flex'" style="background:linear-gradient(135deg, #833AB4, #E1306C, #F56040); border:none; color:#FFFFFF; padding:6px 10px; border-radius:20px; font-weight:800; font-size:0.7rem; cursor:pointer;">+ Upload</button>
+                    <button type="button" id="reelsInsightsBtn" onclick="openReelsDashboard()" style="display:none; background:rgba(22,22,34,0.8); border:1px solid #27272A; color:#FFFFFF; padding:6px 10px; border-radius:20px; font-weight:800; font-size:0.7rem; cursor:pointer;">📊 Insights</button>
                 </div>
                 <div style="display:flex; gap:12px;">
-                    <button onclick="switchReelsFilter('trending')" class="reels-tab active" data-filter="trending" style="background:none; border:none; color:#FFFFFF; font-weight:800; font-size:0.85rem; cursor:pointer; padding-bottom:4px; border-bottom:3px solid #E1306C;">Trending</button>
-                    <button onclick="switchReelsFilter('fresh')" class="reels-tab" data-filter="fresh" style="background:none; border:none; color:#A1A1AA; font-weight:700; font-size:0.85rem; cursor:pointer; padding-bottom:4px; border-bottom:3px solid transparent;">Fresh</button>
+                    <button type="button" onclick="switchReelsFilter('trending')" class="reels-tab active" data-filter="trending" style="background:none; border:none; color:#FFFFFF; font-weight:800; font-size:0.85rem; cursor:pointer; padding-bottom:4px; border-bottom:3px solid #E1306C;">Trending</button>
+                    <button type="button" onclick="switchReelsFilter('fresh')" class="reels-tab" data-filter="fresh" style="background:none; border:none; color:#A1A1AA; font-weight:700; font-size:0.85rem; cursor:pointer; padding-bottom:4px; border-bottom:3px solid transparent;">Fresh</button>
                 </div>
-                <button onclick="closeReelsView()" style="background:rgba(22,22,34,0.7); border:1px solid #27272A; color:#FFFFFF; width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+                <button type="button" onclick="closeReelsView()" style="background:rgba(22,22,34,0.7); border:1px solid #27272A; color:#FFFFFF; width:28px; height:28px; border-radius:50%; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
             </div>
 
             <!-- Scroller -->
@@ -577,7 +663,7 @@
         <div style="background:#161622; border:1px solid #27272A; border-radius:16px; width:90%; max-width:420px; padding:1.5rem; display:flex; flex-direction:column; gap:12px; max-height:90vh; overflow-y:auto;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h3 style="color:#FFFFFF; font-weight:800; font-size:1.1rem;">Create New Reel 🎬</h3>
-                <button onclick="document.getElementById('reelsUploadModal').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:800; font-size:1.1rem; cursor:pointer;">✕</button>
+                <button type="button" onclick="document.getElementById('reelsUploadModal').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:800; font-size:1.1rem; cursor:pointer;">✕</button>
             </div>
             
             <label style="font-size:0.75rem; color:#A1A1AA; font-weight:700;">Select Video File (MP4/MOV)</label>
@@ -593,7 +679,7 @@
             <textarea id="reelCaptionInput" placeholder="Write a caption... #campus @username" maxlength="300" oninput="handleCaptionInput(this)" style="background:#09090B; border:1px solid #27272A; border-radius:12px; padding:0.7rem; color:#FFFFFF; font-size:0.85rem; height:70px; resize:none; outline:none;"></textarea>
             <div id="mentionAutocompleteBox" style="display:none; background:#09090B; border:1px solid #27272A; border-radius:10px; max-height:120px; overflow-y:auto; padding:4px;"></div>
 
-            <button onclick="uploadReelToCloudinary()" style="background:linear-gradient(135deg, #833AB4, #E1306C, #F56040); color:#FFFFFF; border:none; padding:0.85rem; border-radius:12px; font-weight:800; cursor:pointer; margin-top:6px;">Publish Reel 🚀</button>
+            <button type="button" onclick="uploadReelToCloudinary()" style="background:linear-gradient(135deg, #833AB4, #E1306C, #F56040); color:#FFFFFF; border:none; padding:0.85rem; border-radius:12px; font-weight:800; cursor:pointer; margin-top:6px;">Publish Reel 🚀</button>
         </div>
     </div>
 
@@ -602,7 +688,7 @@
         <div style="background:#161622; border:1px solid #27272A; border-radius:16px; width:92%; max-width:480px; padding:1.5rem; display:flex; flex-direction:column; gap:14px; max-height:85vh; overflow-y:auto;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h3 style="color:#FFFFFF; font-weight:800; font-size:1.1rem;">Creator Dashboard & Insights 📊</h3>
-                <button onclick="document.getElementById('reelsDashboardModal').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:800; font-size:1.1rem; cursor:pointer;">✕</button>
+                <button type="button" onclick="document.getElementById('reelsDashboardModal').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:800; font-size:1.1rem; cursor:pointer;">✕</button>
             </div>
             <div id="myReelsStatsContainer" style="display:flex; flex-direction:column; gap:10px;">
                 <p style="color:#A1A1AA; font-size:0.85rem; text-align:center; padding:1rem;">Loading your uploaded reels performance...</p>
@@ -615,14 +701,14 @@
         <div style="background:#161622; border-top:1px solid #27272A; border-top-left-radius:24px; border-top-right-radius:24px; width:100%; max-width:420px; height:65vh; display:flex; flex-direction:column; padding:1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #27272A; padding-bottom:8px;">
                 <h4 style="color:#FFFFFF; font-weight:800; font-size:0.95rem;">Comments (<span id="commentCountSpan">0</span>)</h4>
-                <button onclick="document.getElementById('reelsCommentModal').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:800; cursor:pointer;">✕</button>
+                <button type="button" onclick="document.getElementById('reelsCommentModal').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:800; cursor:pointer;">✕</button>
             </div>
             <div id="reelsCommentsList" style="flex:1; overflow-y:auto; padding:10px 0; display:flex; flex-direction:column; gap:12px;"></div>
             <div style="display:flex; flex-direction:column; gap:6px; padding-top:8px; border-top:1px solid #27272A;">
                 <div style="display:flex; gap:8px; align-items:center;">
                     <input type="text" id="newCommentInput" placeholder="Add a comment..." style="flex:1; background:#09090B; border:1px solid #27272A; border-radius:10px; padding:0.6rem; color:#FFFFFF; font-size:0.8rem; outline:none;">
                     <label style="cursor:pointer; background:#27272A; padding:6px 10px; border-radius:8px; font-size:0.9rem;" title="Upload Sticker">🖼️<input type="file" id="commentStickerFile" accept="image/*" style="display:none;" onchange="previewCommentSticker(this)"></label>
-                    <button onclick="postReelComment()" style="background:var(--accent-gradient); border:none; color:#FFFFFF; padding:6px 14px; border-radius:10px; font-weight:800; font-size:0.8rem; cursor:pointer;">Post</button>
+                    <button type="button" onclick="postReelComment()" style="background:var(--accent-gradient); border:none; color:#FFFFFF; padding:6px 14px; border-radius:10px; font-weight:800; font-size:0.8rem; cursor:pointer;">Post</button>
                 </div>
                 <div id="stickerPreviewContainer" style="display:none; align-items:center; gap:8px; font-size:0.75rem; color:#FCAF45;">
                     <span>Sticker attached</span> <span onclick="removeStickerPreview()" style="cursor:pointer; color:#E1306C; font-weight:800;">✕ Remove</span>
@@ -636,11 +722,11 @@
         <div style="background:#161622; border:1px solid #27272A; border-radius:16px; width:90%; max-width:360px; padding:1.5rem; display:flex; flex-direction:column; gap:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h3 style="color:#FFFFFF; font-weight:800; font-size:1rem;">Share to Hoknex DM 💬</h3>
-                <button onclick="document.getElementById('reelsShareModal').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:800; cursor:pointer;">✕</button>
+                <button type="button" onclick="document.getElementById('reelsShareModal').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:800; cursor:pointer;">✕</button>
             </div>
             <input type="text" id="dmSearchFriend" oninput="filterFriendsList(this.value)" placeholder="Search campus friend..." style="background:#09090B; border:1px solid #27272A; border-radius:10px; padding:0.6rem; color:#FFFFFF; font-size:0.8rem; outline:none;">
             <div id="dmFriendsList" style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
-            <button onclick="shareViaExternalApp()" style="background:rgba(255,255,255,0.08); border:1px solid #27272A; color:#FFFFFF; padding:8px; border-radius:10px; font-weight:700; font-size:0.8rem; cursor:pointer; margin-top:4px;">🌐 Share to WhatsApp / Other Apps</button>
+            <button type="button" onclick="shareViaExternalApp()" style="background:rgba(255,255,255,0.08); border:1px solid #27272A; color:#FFFFFF; padding:8px; border-radius:10px; font-weight:700; font-size:0.8rem; cursor:pointer; margin-top:4px;">🌐 Share to WhatsApp / Other Apps</button>
         </div>
     </div>
 
@@ -648,11 +734,11 @@
     <div id="reelsOptionsMenu" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:4500; align-items:flex-end; justify-content:center;">
         <div style="background:#161622; border-top:1px solid #27272A; border-top-left-radius:24px; border-top-right-radius:24px; width:100%; max-width:420px; padding:1.5rem; display:flex; flex-direction:column; gap:10px;">
             <div style="width:36px; height:4px; background:#27272A; border-radius:2px; margin:0 auto 0.5rem;"></div>
-            <button onclick="toggleAutoScroll()" id="autoScrollToggleBtn" style="background:#09090B; border:1px solid #27272A; color:#FFFFFF; padding:12px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; text-align:center;">Auto-Scroll: OFF</button>
-            <button onclick="changePlaybackSpeed()" id="playbackSpeedBtn" style="background:#09090B; border:1px solid #27272A; color:#FFFFFF; padding:12px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; text-align:center;">Playback Speed: 1.0x</button>
-            <button onclick="downloadCurrentReel()" style="background:#09090B; border:1px solid #27272A; color:#FFFFFF; padding:12px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; text-align:center;">📥 Download Reel</button>
-            <button onclick="reportCurrentReel()" style="background:rgba(225,48,108,0.1); border:1px solid rgba(225,48,108,0.3); color:#E1306C; padding:12px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; text-align:center;">⚠️ Report / Not Interested</button>
-            <button onclick="document.getElementById('reelsOptionsMenu').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:700; padding:10px; cursor:pointer; text-align:center;">Cancel</button>
+            <button type="button" onclick="toggleAutoScroll()" id="autoScrollToggleBtn" style="background:#09090B; border:1px solid #27272A; color:#FFFFFF; padding:12px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; text-align:center;">Auto-Scroll: OFF</button>
+            <button type="button" onclick="changePlaybackSpeed()" id="playbackSpeedBtn" style="background:#09090B; border:1px solid #27272A; color:#FFFFFF; padding:12px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; text-align:center;">Playback Speed: 1.0x</button>
+            <button type="button" onclick="downloadCurrentReel()" style="background:#09090B; border:1px solid #27272A; color:#FFFFFF; padding:12px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; text-align:center;">📥 Download Reel</button>
+            <button type="button" onclick="reportCurrentReel()" style="background:rgba(225,48,108,0.1); border:1px solid rgba(225,48,108,0.3); color:#E1306C; padding:12px; border-radius:12px; font-weight:700; font-size:0.85rem; cursor:pointer; text-align:center;">⚠️ Report / Not Interested</button>
+            <button type="button" onclick="document.getElementById('reelsOptionsMenu').style.display='none'" style="background:none; border:none; color:#A1A1AA; font-weight:700; padding:10px; cursor:pointer; text-align:center;">Cancel</button>
         </div>
     </div>
 
@@ -678,6 +764,85 @@
         let isAutoScrollActive = false;
         let currentPlaybackRate = 1.0;
         let activeStickerUrl = '';
+
+        // --- MODERN APP POP-UP SYSTEM (Replaces Browser alert/confirm) ---
+        let __hkxPopupResolve = null;
+
+        window.showHoknexAppPopup = function (message, title = 'Hoknex', emoji = '✨') {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('hoknexAppPopupModal');
+                const actions = document.getElementById('hkxPopupActions');
+                if (!modal || !actions) {
+                    resolve(true);
+                    return;
+                }
+                __hkxPopupResolve = resolve;
+                document.getElementById('hkxPopupEmoji').innerText = emoji;
+                document.getElementById('hkxPopupTitle').innerText = title;
+                document.getElementById('hkxPopupMessage').innerText = String(message || '');
+                actions.innerHTML = `<button type="button" class="hoknex-app-popup-btn primary" onclick="closeHoknexAppPopup(true)">Okay</button>`;
+                modal.style.display = 'flex';
+            });
+        };
+
+        window.showHoknexAppConfirm = function (message, title = 'Confirm Action', emoji = '⚡') {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('hoknexAppPopupModal');
+                const actions = document.getElementById('hkxPopupActions');
+                if (!modal || !actions) {
+                    resolve(true);
+                    return;
+                }
+                __hkxPopupResolve = resolve;
+                document.getElementById('hkxPopupEmoji').innerText = emoji;
+                document.getElementById('hkxPopupTitle').innerText = title;
+                document.getElementById('hkxPopupMessage').innerText = String(message || '');
+                actions.innerHTML = `
+                    <button type="button" class="hoknex-app-popup-btn secondary" onclick="closeHoknexAppPopup(false)">Cancel</button>
+                    <button type="button" class="hoknex-app-popup-btn primary" onclick="closeHoknexAppPopup(true)">Confirm</button>
+                `;
+                modal.style.display = 'flex';
+            });
+        };
+
+        window.closeHoknexAppPopup = function (result = true) {
+            const modal = document.getElementById('hoknexAppPopupModal');
+            if (modal) modal.style.display = 'none';
+            if (typeof __hkxPopupResolve === 'function') {
+                const fn = __hkxPopupResolve;
+                __hkxPopupResolve = null;
+                fn(Boolean(result));
+            }
+        };
+
+        const __nativeAlert = window.alert.bind(window);
+        window.alert = function (msg) {
+            if (document.getElementById('hoknexAppPopupModal')) {
+                window.showHoknexAppPopup(msg, 'Hoknex Notice', '✨');
+            } else {
+                __nativeAlert(msg);
+            }
+        };
+
+        // --- FIXED LOGOUT HANDLER (Desktop + Phone) ---
+        window.handleLogout = function () {
+            try {
+                [
+                    'hoknex_user',
+                    'hoknex_uid',
+                    'hoknex_username',
+                    'hoknex_token',
+                    'hoknex_admin_unlocked'
+                ].forEach(k => localStorage.removeItem(k));
+                sessionStorage.removeItem('hoknex_admin_unlocked');
+            } catch (_) {}
+            if (typeof __showNotifToast === 'function') {
+                __showNotifToast('Logged out safely 👋');
+            }
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 180);
+        };
 
        document.addEventListener("DOMContentLoaded", () => {
     const currentUsername = localStorage.getItem('hoknex_user');
