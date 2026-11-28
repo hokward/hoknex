@@ -1240,54 +1240,111 @@ window.toggleNotificationDropdown = function () {
     }
 };
 
-// Automatic 20-second background polling
-window.pollNotificationsBackground = async function () {
-    if (document.hidden) return;
-    const username = __currentNotifUser();
-    if (!username) return;
+<!-- Modern App Pop-up Modal -->
+    <div id="hoknexAppPopupModal" onclick="if(event.target === this) closeHoknexAppPopup(false)" style="display:none; position:fixed; inset:0; background:rgba(8,28,36,0.78); backdrop-filter:blur(10px); z-index:6000; align-items:center; justify-content:center; padding:16px;">
+        <div style="width:100%; max-width:350px; background:var(--paper,#1E3A3F); border:1.5px solid var(--border,rgba(20,200,200,0.28)); border-radius:20px; padding:18px 16px; box-shadow:0 20px 50px rgba(8,28,36,0.7); text-align:center; color:var(--ink,#F7FCFC);">
+            <div id="hkxPopupEmoji" style="width:42px; height:42px; margin:0 auto 8px; border-radius:12px; background:rgba(20,200,200,0.14); display:flex; align-items:center; justify-content:center; font-size:1.2rem;">✨</div>
+            <h3 id="hkxPopupTitle" style="font-size:1rem; font-weight:800; margin-bottom:5px;">Hoknex</h3>
+            <p id="hkxPopupMessage" style="font-size:0.82rem; color:var(--ink-light,#94B8BE); line-height:1.45; font-weight:500;"></p>
+            <div id="hkxPopupActions" style="display:flex; gap:8px; margin-top:14px;">
+                <button type="button" onclick="closeHoknexAppPopup(true)" style="flex:1; border:none; border-radius:11px; padding:9px 12px; font-size:0.8rem; font-weight:800; cursor:pointer; background:var(--accent-gradient,linear-gradient(135deg,#14C8C8,#0F8F9A)); color:#fff;">Okay</button>
+            </div>
+        </div>
+    </div>
 
-    const activeEl = document.activeElement;
-    const typingReply = Boolean(activeEl && activeEl.id && activeEl.id.startsWith('notifReplyInput_'));
+    <script>
+        let __hkxPopupResolve = null;
 
-    try {
-        const res = await fetch(`${__HOKNEX_NOTIF_API}/api/notifications/${encodeURIComponent(username)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : (data.notifications || []);
-        window.__hoknexLatestNotifs = list;
-        __renderNotifBadge(list);
+        function showHoknexAppPopup(message, title = 'Hoknex', emoji = '✨') {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('hoknexAppPopupModal');
+                const actions = document.getElementById('hkxPopupActions');
+                if (!modal || !actions) { resolve(true); return; }
+                __hkxPopupResolve = resolve;
+                document.getElementById('hkxPopupEmoji').innerText = emoji;
+                document.getElementById('hkxPopupTitle').innerText = title;
+                document.getElementById('hkxPopupMessage').innerText = String(message || '');
+                actions.innerHTML = `<button type="button" onclick="closeHoknexAppPopup(true)" style="flex:1; border:none; border-radius:11px; padding:9px 12px; font-size:0.8rem; font-weight:800; cursor:pointer; background:var(--accent-gradient,linear-gradient(135deg,#14C8C8,#0F8F9A)); color:#fff;">Okay</button>`;
+                modal.style.display = 'flex';
+            });
+        }
 
-        const nextIds = new Set(list.map((n, i) => String(n.id || i)));
-        if (__hoknexNotifBaselineReady) {
-            const incoming = list.filter((n, i) => !__hoknexKnownNotifIds.has(String(n.id || i)));
-            if (incoming.length > 0) {
-                const reqCount = incoming.filter(n => n.type === 'follow_request').length;
-                if (reqCount > 0) {
-                    __showNotifToast(`👤 ${reqCount} new follow request${reqCount > 1 ? 's' : ''}`);
-                } else {
-                    const cleanMsg = String(incoming[0].text || incoming[0].message || 'New notification').replace(/<[^>]*>/g, '');
-                    __showNotifToast(incoming.length === 1 ? `🔔 ${cleanMsg}` : `🔔 ${incoming.length} new notifications`);
-                }
+        function showHoknexAppConfirm(message, title = 'Confirm', emoji = '⚡') {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('hoknexAppPopupModal');
+                const actions = document.getElementById('hkxPopupActions');
+                if (!modal || !actions) { resolve(true); return; }
+                __hkxPopupResolve = resolve;
+                document.getElementById('hkxPopupEmoji').innerText = emoji;
+                document.getElementById('hkxPopupTitle').innerText = title;
+                document.getElementById('hkxPopupMessage').innerText = String(message || '');
+                actions.innerHTML = `
+                    <button type="button" onclick="closeHoknexAppPopup(false)" style="flex:1; border:1px solid var(--border,rgba(20,200,200,0.28)); border-radius:11px; padding:9px 12px; font-size:0.8rem; font-weight:800; cursor:pointer; background:var(--canvas,#081C24); color:var(--ink,#F7FCFC);">Cancel</button>
+                    <button type="button" onclick="closeHoknexAppPopup(true)" style="flex:1; border:none; border-radius:11px; padding:9px 12px; font-size:0.8rem; font-weight:800; cursor:pointer; background:var(--accent-gradient,linear-gradient(135deg,#14C8C8,#0F8F9A)); color:#fff;">Confirm</button>
+                `;
+                modal.style.display = 'flex';
+            });
+        }
+
+        function closeHoknexAppPopup(result = true) {
+            const modal = document.getElementById('hoknexAppPopupModal');
+            if (modal) modal.style.display = 'none';
+            if (typeof __hkxPopupResolve === 'function') {
+                const fn = __hkxPopupResolve;
+                __hkxPopupResolve = null;
+                fn(Boolean(result));
             }
         }
-        __hoknexKnownNotifIds = nextIds;
-        __hoknexNotifBaselineReady = true;
 
-        const dd = document.getElementById('notifDropdown');
-        if (!typingReply && dd && dd.style.display === 'flex') {
-            window.fetchNotifications(false);
-        }
-    } catch (_) {}
-};
+        // Automatic 20-second background polling
+        window.pollNotificationsBackground = async function () {
+            if (document.hidden) return;
+            const username = __currentNotifUser();
+            if (!username) return;
 
-(function () {
-    if (__hoknexNotifPollTimer) clearInterval(__hoknexNotifPollTimer);
-    setTimeout(window.pollNotificationsBackground, 700);
-    __hoknexNotifPollTimer = setInterval(window.pollNotificationsBackground, 20000);
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) window.pollNotificationsBackground();
-    });
-})();
+            const activeEl = document.activeElement;
+            const typingReply = Boolean(activeEl && activeEl.id && activeEl.id.startsWith('notifReplyInput_'));
+
+            try {
+                const res = await fetch(`${__HOKNEX_NOTIF_API}/api/notifications/${encodeURIComponent(username)}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (data.notifications || []);
+                window.__hoknexLatestNotifs = list;
+                __renderNotifBadge(list);
+
+                const nextIds = new Set(list.map((n, i) => String(n.id || i)));
+                if (__hoknexNotifBaselineReady) {
+                    const incoming = list.filter((n, i) => !__hoknexKnownNotifIds.has(String(n.id || i)));
+                    if (incoming.length > 0) {
+                        const reqCount = incoming.filter(n => n.type === 'follow_request').length;
+                        if (reqCount > 0) {
+                            __showNotifToast(`👤 ${reqCount} new follow request${reqCount > 1 ? 's' : ''}`);
+                        } else {
+                            const cleanMsg = String(incoming[0].text || incoming[0].message || 'New notification').replace(/<[^>]*>/g, '');
+                            __showNotifToast(incoming.length === 1 ? `🔔 ${cleanMsg}` : `🔔 ${incoming.length} new notifications`);
+                        }
+                    }
+                }
+                __hoknexKnownNotifIds = nextIds;
+                __hoknexNotifBaselineReady = true;
+
+                const dd = document.getElementById('notifDropdown');
+                if (!typingReply && dd && dd.style.display === 'flex') {
+                    window.fetchNotifications(false);
+                }
+            } catch (_) {}
+        };
+
+        (function () {
+            if (__hoknexNotifPollTimer) clearInterval(__hoknexNotifPollTimer);
+            setTimeout(window.pollNotificationsBackground, 700);
+            __hoknexNotifPollTimer = setInterval(window.pollNotificationsBackground, 20000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) window.pollNotificationsBackground();
+            });
+        })();
+
         function toggleSidebar() { appSidebar.classList.toggle('collapsed'); }
         function closeCreateModal() { createModal.style.display = 'none'; }
         document.getElementById('openCreateModalBtn').addEventListener('click', () => { createModal.style.display = 'flex'; });
@@ -1642,10 +1699,11 @@ window.pollNotificationsBackground = async function () {
         }
 
         async function deleteReel(reelId) {
-            if (!confirm('Are you sure you want to delete this reel?')) return;
+            const ok = await showHoknexAppConfirm('Are you sure you want to delete this reel?', 'Delete Reel', '🗑️');
+            if (!ok) return;
             const res = await fetch(`${API_URL}/api/reels/${reelId}`, { method: 'DELETE' });
             if (res.ok) {
-                alert('Reel deleted successfully.');
+                await showHoknexAppPopup('Reel deleted successfully.', 'Deleted', '🗑️');
                 openReelsDashboard();
                 fetchReelsFeed(true);
             }
@@ -1736,7 +1794,7 @@ window.pollNotificationsBackground = async function () {
                     loadReelComments(activeCommentReelId);
                     fetchReelsFeed(true);
                 }
-            } catch (e) { alert('Failed to post comment.'); }
+            } catch (e) { await showHoknexAppPopup('Failed to post comment.', 'Error', '⚠️'); }
         }
 
         async function pinComment(reelId, commentId) {
@@ -1794,7 +1852,7 @@ window.pollNotificationsBackground = async function () {
             });
         }
 
-        function downloadCurrentReel() {
+        async function downloadCurrentReel() {
             const card = document.getElementById(`reel-card-${activeThreeDotReelId}`);
             const video = card ? card.querySelector('video') : null;
             if (video && video.src) {
@@ -1805,13 +1863,13 @@ window.pollNotificationsBackground = async function () {
                 a.click();
                 document.body.removeChild(a);
             } else {
-                alert('Video download unavailable.');
+                await showHoknexAppPopup('Video download unavailable.', 'Download', '⚠️');
             }
             document.getElementById('reelsOptionsMenu').style.display = 'none';
         }
 
-        function reportCurrentReel() {
-            alert('Reel reported. Thank you for keeping Hoknex safe!');
+        async function reportCurrentReel() {
+            await showHoknexAppPopup('Reel reported. Thank you for keeping Hoknex safe!', 'Reported', '🛡️');
             document.getElementById('reelsOptionsMenu').style.display = 'none';
         }
 
@@ -1821,7 +1879,10 @@ window.pollNotificationsBackground = async function () {
             const titleInput = document.getElementById('reelTitleInput');
             const captionInput = document.getElementById('reelCaptionInput');
 
-            if (!fileInput.files[0]) return alert('Please select a video file!');
+            if (!fileInput.files[0]) {
+                await showHoknexAppPopup('Please select a video file!', 'Upload Reel', '🎬');
+                return;
+            }
 
             const file = fileInput.files[0];
             const btn = event.target;
@@ -1885,7 +1946,7 @@ window.pollNotificationsBackground = async function () {
                         });
 
                         if (saveRes.ok) {
-                            alert('Reel published successfully! 🎉');
+                            await showHoknexAppPopup('Reel published successfully!', 'Published', '🎉');
                             document.getElementById('reelsUploadModal').style.display = 'none';
                             fileInput.value = '';
                             thumbInput.value = '';
@@ -1894,18 +1955,18 @@ window.pollNotificationsBackground = async function () {
                             btn.innerText = 'Publish Reel 🚀';
                             fetchReelsFeed(true);
                         } else {
-                            alert('Failed to save reel metadata.');
+                            await showHoknexAppPopup('Failed to save reel metadata.', 'Upload Error', '⚠️');
                             btn.innerText = 'Publish Reel 🚀';
                         }
                     } else {
-                        alert('Cloudinary upload failed.');
+                        await showHoknexAppPopup('Cloudinary upload failed.', 'Upload Error', '⚠️');
                         btn.innerText = 'Publish Reel 🚀';
                     }
                 };
 
                 xhr.send(formData);
             } catch (e) {
-                alert('Upload error: ' + e.message);
+                await showHoknexAppPopup('Upload error: ' + e.message, 'Upload Error', '⚠️');
                 btn.innerText = 'Publish Reel 🚀';
             }
         }
@@ -1930,7 +1991,7 @@ window.pollNotificationsBackground = async function () {
                 body: JSON.stringify({ type: 'share', userId: currentUid })
             });
             if (res.ok) {
-                alert('Reel reposted to your profile dashboard successfully! 🔁');
+                await showHoknexAppPopup('Reel reposted to your profile dashboard successfully!', 'Reposted', '🔁');
                 fetchReelsFeed(true);
             }
         }
@@ -1980,18 +2041,18 @@ window.pollNotificationsBackground = async function () {
                         text: `Check out this reel on Hoknex: ${window.location.origin}/reel/${activeShareReelId}`
                     })
                 });
-                alert('Reel sent to DM successfully! ✈️');
+                await showHoknexAppPopup('Reel sent to DM successfully!', 'Sent', '✈️');
                 document.getElementById('reelsShareModal').style.display = 'none';
             } catch (e) {
-                alert('Failed to send DM.');
+                await showHoknexAppPopup('Failed to send DM.', 'Error', '⚠️');
             }
         }
 
-        function shareViaExternalApp() {
+        async function shareViaExternalApp() {
             if (navigator.share) {
                 navigator.share({ title: 'Check out this Reel on Hoknex', url: window.location.href }).catch(() => {});
             } else {
-                alert('Link copied to clipboard!');
+                await showHoknexAppPopup('Link copied to clipboard!', 'Copied', '🔗');
             }
         }
     </script>
