@@ -2042,6 +2042,26 @@ window.toggleNotificationDropdown = function () {
         }
     </script>
 <script>
+        function __hkxPopAlert(msg, title = 'Hoknex', emoji = '✨') {
+            if (typeof window.showHoknexAlert === 'function') {
+                window.showHoknexAlert(msg, title, emoji);
+            } else if (typeof window.showHoknexAppPopup === 'function') {
+                window.showHoknexAppPopup(msg, title, emoji);
+            } else {
+                window.alert(msg);
+            }
+        }
+
+        async function __hkxPopConfirm(msg, title = 'Confirm Action', emoji = '⚡') {
+            if (typeof window.showHoknexConfirm === 'function') {
+                return await window.showHoknexConfirm(msg, title, emoji);
+            }
+            if (typeof window.showHoknexAppConfirm === 'function') {
+                return await window.showHoknexAppConfirm(msg, title, emoji);
+            }
+            return window.confirm(msg);
+        }
+
         // ==========================================
         // RENDER VIEWS (DEDUPLICATED)
         // ==========================================
@@ -2441,7 +2461,7 @@ mainView.innerHTML = `
     const description = document.getElementById('supportDesc').value.trim();
     const username = localStorage.getItem('hoknex_user');
     
-    if (!description) return alert('Please enter your query description.');
+    if (!description) return __hkxPopAlert('Please enter your query description.', 'Support Ticket', '🎫');
     
     // Send the data as JSON instead of FormData
     const res = await fetch(`${API_URL}/api/support`, {
@@ -2456,7 +2476,7 @@ mainView.innerHTML = `
     });
     
     if (res.ok) { 
-        alert('Ticket submitted!'); 
+        __hkxPopAlert('Ticket submitted!', 'Support Ticket', '🎉'); 
         loadUserSupportTickets(); 
         document.getElementById('supportDesc').value = ''; 
     }
@@ -2725,7 +2745,7 @@ window.openCameraStudio = async function() {
             cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
             video.srcObject = cameraStream;
         } catch (e) {
-            alert('Camera access denied or unavailable.');
+            __hkxPopAlert('Camera access denied or unavailable.', 'Camera Studio', '📷');
             modal.style.display = 'none';
         }
     }
@@ -2828,7 +2848,7 @@ window.submitChatReport = async function() {
 
     try {
         await fetch(`${API_URL}/api/reports`, { method: 'POST', body: fd });
-        alert('Report submitted successfully to Hoknex Support Team!');
+        __hkxPopAlert('Report submitted successfully to Hoknex Support Team!', 'Report Sent', '🛡️');
         closeReportModal();
     } catch (e) { console.error('Report error:', e); }
 };
@@ -2899,9 +2919,9 @@ window.toggleBlockUser = async function(recipientId) {
                 throw new Error('System notice request failed with status ' + noticeResponse.status);
             }
 
-            alert('User blocked successfully.');
+            await __hkxPopAlert('User blocked successfully.', 'User Blocked', '🚫');
         } else {
-            alert('User unblocked successfully.');
+            await __hkxPopAlert('User unblocked successfully.', 'User Unblocked', '✅');
         }
 
         location.reload();
@@ -2999,15 +3019,16 @@ window.loadChatConnections = async function() {
     }
 };
 
-window.deleteSelectedInboxChats = function() {
+window.deleteSelectedInboxChats = async function() {
     const checkboxes = document.querySelectorAll('.inbox-select-checkbox:checked');
-    if (!checkboxes.length) { alert('Please select at least one chat to delete.'); return; }
-    if (!confirm('Remove selected chats from inbox?')) return;
+    if (!checkboxes.length) { __hkxPopAlert('Please select at least one chat to delete.', 'Inbox', '💬'); return; }
+    const ok = await __hkxPopConfirm('Remove selected chats from inbox?', 'Remove Chats', '🗑️');
+    if (!ok) return;
     checkboxes.forEach(cb => cb.closest('.inbox-connection').remove());
 };
 
-window.pinSelectedChats = function() { alert('Selected chats pinned to top of inbox 📌'); };
-window.archiveSelectedChats = function() { alert('Selected chats archived successfully 📦'); };
+window.pinSelectedChats = function() { __hkxPopAlert('Selected chats pinned to top of inbox 📌', 'Pinned', '📌'); };
+window.archiveSelectedChats = function() { __hkxPopAlert('Selected chats archived successfully 📦', 'Archived', '📦'); };
 
 // 🌟 Profile Avatar and Status
 window.fetchRecipientAvatarAndStatus = async function(userId) {
@@ -3029,10 +3050,10 @@ window.fetchRecipientAvatarAndStatus = async function(userId) {
 window.showMsgActionMenu = function(msgId, text) {
     const action = prompt("Choose action:\n1. Delete\n2. Copy Text\n3. React (❤️/🔥/👍/😂)\n4. Reply", "1");
     if (action === "1") deleteSingleMessage(msgId);
-    else if (action === "2") { navigator.clipboard.writeText(text); alert('Text copied!'); }
+    else if (action === "2") { navigator.clipboard.writeText(text); __hkxPopAlert('Text copied!', 'Copied', '📋'); }
     else if (action === "3") {
         const emoji = prompt("Enter reaction emoji:", "❤️");
-        if (emoji) alert(`Reacted with ${emoji}`);
+        if (emoji) __hkxPopAlert(`Reacted with ${emoji}`, 'Reaction', emoji);
     } else if (action === "4") {
         const reply = prompt("Type your reply:", "");
         if (reply) sendReplyMessage(text, reply);
@@ -3040,13 +3061,15 @@ window.showMsgActionMenu = function(msgId, text) {
 };
 
 window.deleteSingleMessage = async function(msgId) {
-    if (!confirm('Delete this message?')) return;
+    const ok = await __hkxPopConfirm('Delete this message?', 'Delete Message', '🗑️');
+    if (!ok) return;
     await fetch(`/api/messages/single/${msgId}`, { method: 'DELETE' });
     loadMessages();
 };
 
 window.deleteCurrentChat = async function(recipientId) {
-    if (!confirm('Clear entire conversation?')) return;
+    const ok = await __hkxPopConfirm('Clear entire conversation?', 'Clear Chat', '🗑️');
+    if (!ok) return;
     const senderId = localStorage.getItem('hoknex_uid') || localStorage.getItem('hoknex_user');
     await fetch(`${API_URL}/api/messages/${senderId}/${recipientId}`, { method: 'DELETE' });
     loadMessages();
@@ -3132,9 +3155,9 @@ window.launchMathBlitzAI = function() {
     const n1 = Math.floor(Math.random()*12)+2, n2 = Math.floor(Math.random()*12)+2, ans = n1*n2;
     window.chkMath = function() {
         if (parseInt(document.getElementById('mAns').value) === ans) {
-            alert('Correct! +100 Rank Points');
+            __hkxPopAlert('Correct! +100 Rank Points', 'Math Blitz', '⚡');
             shareScoreToChat(`⚡ Scored 100 Rank Points in Math Blitz AI!`);
-        } else { alert(`Wrong! Answer was ${ans}`); }
+        } else { __hkxPopAlert(`Wrong! Answer was ${ans}`, 'Math Blitz', '⚠️'); }
         launchMathBlitzAI();
     };
     area.innerHTML = `<h4 style="color:#fff; margin-bottom:6px;">⚡ Math Blitz Rank</h4><p style="color:#fff;">What is ${n1} × ${n2}?</p><input type="number" id="mAns" style="padding:6px; background:#0f172a; color:#fff; border:1px solid #6366f1; border-radius:4px; margin-bottom:8px;"/><br><button onclick="chkMath()" style="background:#6366f1; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Submit</button>`;
@@ -3146,8 +3169,8 @@ window.launchNumberGuessAI = function() {
     const target = Math.floor(Math.random()*10)+1;
     window.chkGuess = function() {
         const g = parseInt(document.getElementById('gInput').value);
-        if (g === target) { alert('Correct! You guessed it!'); shareScoreToChat(`🔢 Guessed secret number ${target} correctly!`); launchNumberGuessAI(); }
-        else { alert(g > target ? 'Too high!' : 'Too low!'); }
+        if (g === target) { __hkxPopAlert('Correct! You guessed it!', 'Number Guess', '🎉'); shareScoreToChat(`🔢 Guessed secret number ${target} correctly!`); launchNumberGuessAI(); }
+        else { __hkxPopAlert(g > target ? 'Too high!' : 'Too low!', 'Number Guess', '🔢'); }
     };
     area.innerHTML = `<h4 style="color:#fff; margin-bottom:6px;">🔢 Guess Number (1-10)</h4><input type="number" id="gInput" style="padding:6px; background:#0f172a; color:#fff; border:1px solid #6366f1; border-radius:4px; margin-bottom:8px;"/><br><button onclick="chkGuess()" style="background:#6366f1; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Guess</button>`;
 };
@@ -3180,7 +3203,7 @@ window.launchDiceRollAI = function() {
 window.launchWordScrambleAI = function() {
     const area = document.getElementById('gameContainerArea');
     if (!area) return;
-    area.innerHTML = `<h4 style="color:#fff; margin-bottom:6px;">🔤 Word Scramble</h4><p style="color:#fff;">Unscramble: <b>X E N K O H</b></p><input type="text" id="wInput" style="padding:6px; background:#0f172a; color:#fff; border:1px solid #6366f1; border-radius:4px; margin-bottom:8px;"/><br><button onclick="if(document.getElementById('wInput').value.toLowerCase()==='hoknex'){alert('Correct!'); shareScoreToChat('🔤 Unscrambled HOKNEX successfully!'); launchWordScrambleAI();}else{alert('Try again!');}" style="background:#6366f1; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Submit</button>`;
+    area.innerHTML = `<h4 style="color:#fff; margin-bottom:6px;">🔤 Word Scramble</h4><p style="color:#fff;">Unscramble: <b>X E N K O H</b></p><input type="text" id="wInput" style="padding:6px; background:#0f172a; color:#fff; border:1px solid #6366f1; border-radius:4px; margin-bottom:8px;"/><br><button onclick="if(document.getElementById('wInput').value.toLowerCase()==='hoknex'){__hkxPopAlert('Correct!','Word Scramble','🎉'); shareScoreToChat('🔤 Unscrambled HOKNEX successfully!'); launchWordScrambleAI();}else{__hkxPopAlert('Try again!','Word Scramble','🔤');}" style="background:#6366f1; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Submit</button>`;
 };
 
 window.launchReactionTimer = function() {
@@ -3238,7 +3261,7 @@ window.toggleVoiceRecording = async function() {
             mediaRecorder.start();
             micBtn.style.background = '#ef4444';
             micBtn.innerText = '⏹️';
-        } catch (e) { alert('Mic access error.'); }
+        } catch (e) { __hkxPopAlert('Mic access error.', 'Microphone', '🎤'); }
     } else { mediaRecorder.stop(); }
 };
 
@@ -3688,7 +3711,7 @@ async function submitMessageRequest() {
     const recipientUsername = document.getElementById('targetRequestUsername')?.value;
     const note = (document.getElementById('requestNoteInput')?.value || '').trim();
     const senderUsername = localStorage.getItem('hoknex_user') || 'Student';
-    if (!note) return alert('Please write a short note first!');
+    if (!note) return __hkxPopAlert('Please write a short note first!', 'Collaboration Pitch', '🤝');
 
     try {
         const res = await fetch(`${__HOKNEX_PROJ_API}/api/send-request-note`, {
@@ -3697,11 +3720,11 @@ async function submitMessageRequest() {
             body: JSON.stringify({ senderUsername, recipientUsername, note })
         });
         if (!res.ok) throw new Error('Failed to send');
-        alert('Collaboration note sent! 💬');
+        __hkxPopAlert('Collaboration note sent! 💬', 'Sent', '🎉');
         closeMessageRequestModal();
     } catch (err) {
         console.error(err);
-        alert('Could not send request note.');
+        __hkxPopAlert('Could not send request note.', 'Error', '⚠️');
     }
 }
 
@@ -3722,7 +3745,7 @@ async function submitNewProject() {
     const title = (titleEl?.value || '').trim();
     const desc = (descEl?.value || '').trim();
     if (!title || !desc) {
-        return alert('Please enter both a Project Name and Description!');
+        return __hkxPopAlert('Please enter both a Project Name and Description!', 'Launch Project', '🚀');
     }
 
     const formData = new FormData();
@@ -3754,10 +3777,10 @@ async function submitNewProject() {
         closeProjectModal();
         [titleEl, descEl, rolesEl, mileEl, techEl, urlEl, demoEl, fileEl].forEach(el => { if (el) el.value = ''; });
         await loadAndRenderProjects();
-        alert('Project launched on Hoknex! 🚀');
+        __hkxPopAlert('Project launched on Hoknex! 🚀', 'Project Live', '🎉');
     } catch (err) {
         console.error('Project submission error:', err);
-        alert('Error publishing project: ' + err.message);
+        __hkxPopAlert('Error publishing project: ' + err.message, 'Publish Error', '⚠️');
     } finally {
         if (btn) { btn.disabled = false; btn.innerText = 'Publish Project ✨'; }
     }
@@ -10772,166 +10795,6 @@ window.openEditProfile = function() {
     setTimeout(() => {
         if (isOnLiveFeedPage()) loadHoknexStories();
     }, 250);
-})();
-
-//pop-up for all
-
-    (function installUniversalHoknexPopup() {
-    if (window.__hoknexUniversalPopupInstalled) return;
-    window.__hoknexUniversalPopupInstalled = true;
-
-    let pendingConfirmResolve = null;
-
-    function ensurePopupDom() {
-        if (document.getElementById('hkxUniversalPopupBackdrop')) return;
-
-        const style = document.createElement('style');
-        style.id = 'hkxUniversalPopupStyle';
-        style.textContent = `
-            #hkxUniversalPopupBackdrop {
-                display: none;
-                position: fixed;
-                inset: 0;
-                background: rgba(8, 28, 36, 0.78);
-                backdrop-filter: blur(10px);
-                -webkit-backdrop-filter: blur(10px);
-                z-index: 99999;
-                align-items: center;
-                justify-content: center;
-                padding: 16px;
-            }
-            #hkxUniversalPopupCard {
-                width: 100%;
-                max-width: 355px;
-                background: var(--paper, #1E3A3F);
-                color: var(--ink, #F7FCFC);
-                border: 1.5px solid var(--border, rgba(20, 200, 200, 0.3));
-                border-radius: 22px;
-                padding: 18px 16px;
-                box-shadow: 0 22px 54px rgba(8, 28, 36, 0.72);
-                text-align: center;
-                animation: hkxPopupIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            }
-            @keyframes hkxPopupIn {
-                from { opacity: 0; transform: scale(0.92) translateY(8px); }
-                to { opacity: 1; transform: scale(1) translateY(0); }
-            }
-            #hkxUniversalPopupIcon {
-                width: 42px;
-                height: 42px;
-                margin: 0 auto 8px;
-                border-radius: 13px;
-                background: rgba(20, 200, 200, 0.14);
-                border: 1px solid var(--border, rgba(20, 200, 200, 0.28));
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 1.2rem;
-            }
-            #hkxUniversalPopupTitle {
-                font-size: 1rem;
-                font-weight: 800;
-                margin-bottom: 5px;
-            }
-            #hkxUniversalPopupMsg {
-                font-size: 0.82rem;
-                color: var(--ink-light, #94B8BE);
-                line-height: 1.45;
-                font-weight: 500;
-                word-break: break-word;
-            }
-            #hkxUniversalPopupBtns {
-                display: flex;
-                gap: 8px;
-                margin-top: 14px;
-            }
-            .hkx-upop-btn {
-                flex: 1;
-                border: none;
-                border-radius: 12px;
-                padding: 9px 12px;
-                font-size: 0.8rem;
-                font-weight: 800;
-                cursor: pointer;
-            }
-            .hkx-upop-primary {
-                background: var(--accent-gradient, linear-gradient(135deg, #14C8C8 0%, #0F8F9A 100%));
-                color: #fff;
-            }
-            .hkx-upop-cancel {
-                background: var(--canvas, #081C24);
-                color: var(--ink, #F7FCFC);
-                border: 1px solid var(--border, rgba(20, 200, 200, 0.28));
-            }
-        `;
-        document.head.appendChild(style);
-
-        const backdrop = document.createElement('div');
-        backdrop.id = 'hkxUniversalPopupBackdrop';
-        backdrop.innerHTML = `
-            <div id="hkxUniversalPopupCard" role="dialog" aria-modal="true">
-                <div id="hkxUniversalPopupIcon">✨</div>
-                <div id="hkxUniversalPopupTitle">Hoknex</div>
-                <div id="hkxUniversalPopupMsg"></div>
-                <div id="hkxUniversalPopupBtns"></div>
-            </div>
-        `;
-        backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop) window.closeUniversalHoknexPopup(false);
-        });
-        document.body.appendChild(backdrop);
-    }
-
-    function pickEmoji(text = '') {
-        const t = String(text).toLowerCase();
-        if (t.includes('fail') || t.includes('error') || t.includes('invalid') || t.includes('denied')) return '⚠️';
-        if (t.includes('delet') || t.includes('remov')) return '🗑️';
-        if (t.includes('sent') || t.includes('success') || t.includes('saved') || t.includes('approved')) return '🎉';
-        return '✨';
-    }
-
-    window.closeUniversalHoknexPopup = function (confirmed = false) {
-        const backdrop = document.getElementById('hkxUniversalPopupBackdrop');
-        if (backdrop) backdrop.style.display = 'none';
-        if (typeof pendingConfirmResolve === 'function') {
-            const resolver = pendingConfirmResolve;
-            pendingConfirmResolve = null;
-            resolver(Boolean(confirmed));
-        }
-    };
-
-    window.showHoknexAlert = function (message, title = 'Hoknex', emoji = '') {
-        ensurePopupDom();
-        const backdrop = document.getElementById('hkxUniversalPopupBackdrop');
-        const btns = document.getElementById('hkxUniversalPopupBtns');
-        document.getElementById('hkxUniversalPopupIcon').innerText = emoji || pickEmoji(message);
-        document.getElementById('hkxUniversalPopupTitle').innerText = title;
-        document.getElementById('hkxUniversalPopupMsg').innerText = String(message ?? '');
-        btns.innerHTML = `<button type="button" class="hkx-upop-btn hkx-upop-primary" onclick="closeUniversalHoknexPopup(true)">Okay</button>`;
-        backdrop.style.display = 'flex';
-    };
-
-    window.showHoknexConfirm = function (message, title = 'Confirm Action', emoji = '⚡') {
-        ensurePopupDom();
-        return new Promise((resolve) => {
-            pendingConfirmResolve = resolve;
-            const backdrop = document.getElementById('hkxUniversalPopupBackdrop');
-            const btns = document.getElementById('hkxUniversalPopupBtns');
-            document.getElementById('hkxUniversalPopupIcon').innerText = emoji;
-            document.getElementById('hkxUniversalPopupTitle').innerText = title;
-            document.getElementById('hkxUniversalPopupMsg').innerText = String(message ?? '');
-            btns.innerHTML = `
-                <button type="button" class="hkx-upop-btn hkx-upop-cancel" onclick="closeUniversalHoknexPopup(false)">Cancel</button>
-                <button type="button" class="hkx-upop-btn hkx-upop-primary" onclick="closeUniversalHoknexPopup(true)">Confirm</button>
-            `;
-            backdrop.style.display = 'flex';
-        });
-    };
-
-    // Automatically upgrade all leftover alert(...) calls
-    window.alert = function (msg) {
-        window.showHoknexAlert(msg, 'Hoknex', pickEmoji(msg));
-    };
 })();
 
 </script>
