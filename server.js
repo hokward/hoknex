@@ -21,6 +21,14 @@ const Support = require('./models/Support');
 const Message = require('./models/Message');
 const Reel = require('./models/Reel');
 
+if (Support && Support.schema && !Support.schema.path('screenshotUrl')) {
+    Support.schema.add({
+        screenshotUrl: { type: String, default: '' },
+        reply: { type: String, default: '' },
+        repliedAt: { type: Date }
+    });
+}
+
 const app = express();
 app.set('trust proxy', 1);
 
@@ -156,7 +164,6 @@ async function sendStoreEmailViaBrevo({ toEmails, subject, htmlContent, textCont
     }
     return { sent: true, data };
 }
-
 
 // ============================================================================
 // STORY HIGHLIGHTS & CLOSE FRIENDS LIST ROUTES
@@ -869,6 +876,7 @@ app.delete('/api/stories/:id', async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+
 // ==========================================
 // --- STORE, ADMIN & CAMPAIGNS SCHEMAS & API ROUTES ---
 // ==========================================
@@ -1716,6 +1724,7 @@ app.put('/api/users/:username', upload.fields([{ name: 'dp', maxCount: 1 }, { na
     res.status(500).json({ error: err.message });
   }
 });
+
 app.get('/api/stats', async (req, res) => {
   try {
     const peopleCount = await User.countDocuments();
@@ -2411,7 +2420,6 @@ app.get('/api/user-reposts/:username', async (req, res) => {
 // HOKNEX PROJECTS ROUTES
 // ============================================================================
 
-// GET /api/projects - Fetch all projects (newest first) + optional query filters
 app.get('/api/projects', async (req, res) => {
     try {
         const { q, classification, tech } = req.query || {};
@@ -2444,7 +2452,6 @@ app.get('/api/projects', async (req, res) => {
     }
 });
 
-// POST /api/projects - Accepts multipart/form-data OR JSON, with milestones & initial team lead
 app.post('/api/projects', upload.single('image'), async (req, res) => {
     try {
         const body = req.body || {};
@@ -2462,7 +2469,7 @@ app.post('/api/projects', upload.single('image'), async (req, res) => {
         if (Array.isArray(body.openRoles)) {
             openRoles = body.openRoles.map(r => String(r).trim()).filter(Boolean);
         } else if (typeof body.openRoles === 'string' && body.openRoles.trim()) {
-            openRoles = body.openRoles.split(',').map(r => r.trim()).filter(Boolean);
+            openRoles = body.openRoles.split(',').map(r => String(r).trim()).filter(Boolean);
         }
 
         let milestones = [];
@@ -2514,7 +2521,6 @@ app.post('/api/projects', upload.single('image'), async (req, res) => {
     }
 });
 
-// POST /api/projects/:id/boost - Boost project & increment rocket count
 app.post('/api/projects/:id/boost', async (req, res) => {
     try {
         const proj = await Project.findByIdAndUpdate(
@@ -2529,7 +2535,6 @@ app.post('/api/projects/:id/boost', async (req, res) => {
     }
 });
 
-// POST /api/projects/:id/react - Increment like / love / rocket reaction
 app.post('/api/projects/:id/react', async (req, res) => {
     try {
         const { type } = req.body || {};
@@ -2549,7 +2554,6 @@ app.post('/api/projects/:id/react', async (req, res) => {
     }
 });
 
-// POST /api/projects/:id/rate - Update average star rating
 app.post('/api/projects/:id/rate', async (req, res) => {
     try {
         const numericRating = Number((req.body || {}).rating);
@@ -2572,7 +2576,6 @@ app.post('/api/projects/:id/rate', async (req, res) => {
     }
 });
 
-// POST /api/projects/:id/milestones - Add a new milestone
 app.post('/api/projects/:id/milestones', async (req, res) => {
     try {
         const title = String((req.body || {}).title || '').trim();
@@ -2610,11 +2613,9 @@ async function handleToggleMilestone(req, res) {
     }
 }
 
-// PATCH & POST toggle endpoints for milestone done state
 app.patch('/api/projects/:id/milestones/:milestoneId', handleToggleMilestone);
 app.post('/api/projects/:id/milestones/:milestoneId/toggle', handleToggleMilestone);
 
-// POST /api/projects/:id/team - Add a co-builder to the project roster
 app.post('/api/projects/:id/team', async (req, res) => {
     try {
         const body = req.body || {};
@@ -2642,7 +2643,6 @@ app.post('/api/projects/:id/team', async (req, res) => {
     }
 });
 
-// DELETE /api/projects/:id/team/:memberId - Remove a team member
 app.delete('/api/projects/:id/team/:memberId', async (req, res) => {
     try {
         const proj = await Project.findById(req.params.id);
@@ -2657,7 +2657,6 @@ app.delete('/api/projects/:id/team/:memberId', async (req, res) => {
     }
 });
 
-// DELETE /api/projects/:id - Delete a project by ID
 app.delete('/api/projects/:id', async (req, res) => {
     try {
         const deleted = await Project.findByIdAndDelete(req.params.id);
@@ -2672,7 +2671,6 @@ app.delete('/api/projects/:id', async (req, res) => {
 // --- HOKNEX CLUB / SPACE ROUTES ---
 // ==========================================
 
-// Delete a Channel Poll (Space Admin)
 app.delete('/api/clubs/:clubId/channels/:channelId/polls/:pollId', async (req, res) => {
   try {
     const club = await Club.findById(req.params.clubId);
@@ -2987,7 +2985,6 @@ app.delete('/api/clubs/:clubId/channels/:channelId', async (req, res) => {
   }
 });
 
-// Toggle Broadcast Mode & Pinned Notice on a Channel
 app.put('/api/clubs/:clubId/channels/:channelId/settings', async (req, res) => {
   try {
     const { isBroadcast, pinnedNotice } = req.body;
@@ -3012,7 +3009,6 @@ app.put('/api/clubs/:clubId/channels/:channelId/settings', async (req, res) => {
   }
 });
 
-// Create an Interactive Channel Poll
 app.post('/api/clubs/:clubId/channels/:channelId/polls', async (req, res) => {
   try {
     const { question, options, createdBy } = req.body;
@@ -3050,7 +3046,6 @@ app.post('/api/clubs/:clubId/channels/:channelId/polls', async (req, res) => {
   }
 });
 
-// Vote on a Channel Poll Option (Toggle vote per user)
 app.post('/api/clubs/:clubId/channels/:channelId/polls/:pollId/vote', async (req, res) => {
   try {
     const { optionIndex, username } = req.body;
@@ -3247,30 +3242,34 @@ app.delete('/api/support/delete-server-by-ticket/:ticketId', async (req, res) =>
   }
 });
 
-app.post('/api/support', async (req, res) => {
+app.post('/api/support', upload.single('screenshot'), async (req, res) => {
     const body = req.body || {};
     try {
         let safeUsername = 'Anonymous';
         if (body.username && typeof body.username === 'string') {
-            safeUsername = body.username.replace('@', '');
+            safeUsername = body.username.trim().replace(/^@/, '') || 'Anonymous';
         }
 
-        const queryText = body.query || body.message || body.ticket || body.text || body.content;
+        const queryText = body.query || body.message || body.ticket || body.text || body.content || body.description;
 
         if (!queryText) {
             return res.status(400).json({ error: 'Please enter a query before submitting.' });
         }
 
+        const resolvedScreenshot = (req.file && req.file.path)
+            ? req.file.path
+            : String(body.screenshotUrl || body.imageUrl || '').trim();
+
         const newTicket = new Support({
             username: safeUsername,
             description: queryText,
+            screenshotUrl: resolvedScreenshot,
             status: 'Pending',
             createdAt: new Date()
         });
 
         await newTicket.save();
-        res.json({ success: true, message: 'Ticket submitted successfully!' });
-
+        res.json({ success: true, message: 'Ticket submitted successfully!', ticket: newTicket });
     } catch (error) {
         console.error("Support Ticket DB Error:", error);
         res.status(500).json({ error: 'Failed to save ticket to database.' });
