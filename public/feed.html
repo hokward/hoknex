@@ -89,7 +89,27 @@
         .sidebar.collapsed { width: 0px; padding: 0px; overflow: hidden; border-right: none; box-shadow: none; transform: translateX(-100%); }
         .sidebar-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding: 0 0.5rem; }
         .sidebar-logo { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; color: var(--ink); font-weight: 800; }
-        .logo-badge { background: var(--accent-gradient); color: #fff; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-weight: 800; box-shadow: var(--shadow-float); }
+        .logo-badge {
+            background: #E6FFFF;
+            border: 2px solid #14C8C8;
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: 800;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-float);
+        }
+        .logo-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
         .menu-toggle-btn { background: var(--canvas); border: 1px solid var(--border); color: var(--ink); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         
         .sidebar nav { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 2rem; }
@@ -385,7 +405,20 @@
         <div>
             <div class="sidebar-header-row">
                 <div class="sidebar-logo">
-                    <span class="logo-badge">H</span> <strong>Hoknex</strong>
+                    <span class="logo-badge">
+                        <img src="hoknexlogo.png.jpeg.jpeg" alt="Hoknex Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <svg viewBox="0 0 100 100" width="26" height="26" style="display:none;" aria-hidden="true">
+                            <path d="M22 44 L44 26 A6 6 0 0 1 52 34 L30 52 A6 6 0 0 1 22 44 Z" fill="#00B4FF"/>
+                            <circle cx="46" cy="22" r="7" fill="#00B4FF"/>
+                            <path d="M54 16 L74 34 L74 52 L54 36 Z" fill="#FFB800"/>
+                            <rect x="46" y="42" width="14" height="22" rx="7" fill="#FF1E7A"/>
+                            <path d="M28 52 L42 44 L42 74 L28 66 Z" fill="#7B3FF2"/>
+                            <circle cx="23" cy="60" r="6" fill="#FF4D5E"/>
+                            <path d="M54 64 L78 52 A6 6 0 0 1 82 62 L58 68 Z" fill="#FF6B4A"/>
+                            <path d="M38 76 L64 64 A7 7 0 0 1 70 76 L44 86 A7 7 0 0 1 38 76 Z" fill="#00D68F"/>
+                        </svg>
+                    </span>
+                    <strong>Hoknex</strong>
                 </div>
             </div>
             
@@ -1205,7 +1238,6 @@ window.pollNotificationsBackground = async function () {
             });
             fetchReelsFeed(true);
         }
-
         async function fetchReelsFeed(reset = false) {
             if (isFetchingReels) return;
             isFetchingReels = true;
