@@ -40,7 +40,7 @@ app.use(express.static(__dirname));
 if (!fs.existsSync(DB_FILE)) {
   fs.writeFileSync(
     DB_FILE,
-    JSON.stringify({ users: [], certificates: [], bulkBatches: [], projects: [] }, null, 2)
+    JSON.stringify({ users: [], certificates: [], bulkBatches: [], projects: [], stickers: [] }, null, 2)
   );
 }
 
@@ -51,10 +51,11 @@ const readDB = () => {
       users: Array.isArray(raw.users) ? raw.users : [],
       certificates: Array.isArray(raw.certificates) ? raw.certificates : [],
       bulkBatches: Array.isArray(raw.bulkBatches) ? raw.bulkBatches : [],
-      projects: Array.isArray(raw.projects) ? raw.projects : []
+      projects: Array.isArray(raw.projects) ? raw.projects : [],
+      stickers: Array.isArray(raw.stickers) ? raw.stickers : []
     };
   } catch {
-    return { users: [], certificates: [], bulkBatches: [], projects: [] };
+    return { users: [], certificates: [], bulkBatches: [], projects: [], stickers: [] };
   }
 };
 
@@ -87,7 +88,8 @@ app.get('/api/studio/health', (req, res) => {
     brand: 'Hoknex Studio',
     usersCount: db.users.length,
     certificatesCount: db.certificates.length,
-    projectsCount: db.projects.length
+    projectsCount: db.projects.length,
+    stickersCount: db.stickers.length
   });
 });
 
@@ -105,7 +107,8 @@ app.get('/api/studio/admin/overview', (req, res) => {
       users: db.users.length,
       certificates: db.certificates.length,
       bulkBatches: db.bulkBatches.length,
-      projects: db.projects.length
+      projects: db.projects.length,
+      stickers: db.stickers.length
     },
     users: db.users.map(({ passwordHash, token, ...u }) => u),
     certificates: db.certificates.slice(0, 100),
@@ -147,6 +150,7 @@ app.post('/api/studio/auth/signup', (req, res) => {
     token: makeToken(),
     credits: 50 + bonusCredits,
     exportsCount: 0,
+    lastBonusDate: null,
     plan: 'Creator',
     referralCode: makeReferralCode(name),
     createdAt: new Date().toISOString()
@@ -164,6 +168,7 @@ app.post('/api/studio/auth/signup', (req, res) => {
       token: user.token,
       credits: user.credits,
       exportsCount: user.exportsCount,
+      lastBonusDate: user.lastBonusDate,
       plan: user.plan,
       referralCode: user.referralCode
     }
@@ -200,9 +205,39 @@ app.post('/api/studio/auth/signin', (req, res) => {
       token: user.token,
       credits: user.credits,
       exportsCount: user.exportsCount || 0,
+      lastBonusDate: user.lastBonusDate || null,
       plan: user.plan || 'Creator',
       referralCode: user.referralCode
     }
+  });
+});
+
+app.post('/api/studio/auth/claim-daily', (req, res) => {
+  const { token, email } = req.body || {};
+  const db = readDB();
+  const user = db.users.find((u) => {
+    if (token && u.token === token) return true;
+    if (email) return u.email.toLowerCase() === String(email).trim().toLowerCase();
+    return false;
+  });
+
+  if (!user) {
+    return res.status(404).json({ success: false, error: 'User account not found.' });
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (user.lastBonusDate === today) {
+    return res.status(400).json({ success: false, error: 'Daily creator credits already claimed today.' });
+  }
+
+  user.credits = (typeof user.credits === 'number' ? user.credits : 50) + 10;
+  user.lastBonusDate = today;
+  writeDB(db);
+
+  res.json({
+    success: true,
+    credits: user.credits,
+    lastBonusDate: user.lastBonusDate
   });
 });
 
@@ -231,6 +266,24 @@ app.delete('/api/studio/auth/delete-account', (req, res) => {
   writeDB(db);
 
   res.json({ success: true, message: 'Account and saved projects deleted.' });
+});
+
+// ============================================================================
+// STICKER STUDIO METADATA LOGGING (NON-SENSITIVE)
+// ============================================================================
+app.post('/api/studio/stickers/log', (req, res) => {
+  const { mode = 'text', shape = 'pill', format = 'png' } = req.body || {};
+  const db = readDB();
+  db.stickers.unshift({
+    id: crypto.randomUUID(),
+    mode: String(mode),
+    shape: String(shape),
+    format: String(format),
+    createdAt: new Date().toISOString()
+  });
+  db.stickers = db.stickers.slice(0, 200);
+  writeDB(db);
+  res.json({ success: true });
 });
 
 // ============================================================================
@@ -469,6 +522,14 @@ app.delete('/api/studio/projects/:id', (req, res) => {
   }
   writeDB(db);
   res.json({ success: true, deletedId: id });
+});
+
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ success: false, error: 'Invalid JSON payload.' });
+  }
+  console.error('Studio Server Error:', err);
+  res.status(500).json({ success: false, error: 'Internal Studio Server error.' });
 });
 
 app.listen(PORT, () => {
