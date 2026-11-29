@@ -3805,6 +3805,26 @@ function resetProjectFilters() {
     renderFilteredProjects();
 }
 
+function __hkxProjAlert(msg, title = 'Hoknex', emoji = '✨') {
+    if (typeof window.showHoknexAlert === 'function') {
+        window.showHoknexAlert(msg, title, emoji);
+    } else if (typeof window.showHoknexAppPopup === 'function') {
+        window.showHoknexAppPopup(msg, title, emoji);
+    } else {
+        window.alert(msg);
+    }
+}
+
+async function __hkxProjConfirm(msg, title = 'Confirm Action', emoji = '⚡') {
+    if (typeof window.showHoknexConfirm === 'function') {
+        return await window.showHoknexConfirm(msg, title, emoji);
+    }
+    if (typeof window.showHoknexAppConfirm === 'function') {
+        return await window.showHoknexAppConfirm(msg, title, emoji);
+    }
+    return window.confirm(msg);
+}
+
 function filterByTechChip(tag) {
     const clean = String(tag || '').replace(/^#/, '').trim();
     const { techEl } = __hoknexFindFilterElements();
@@ -3876,15 +3896,16 @@ async function rateProject(id, rating) {
         });
         if (!res.ok) return;
         syncCachedProject(await res.json());
-        alert('Rating saved! ⭐');
+        __hkxProjAlert('Rating saved! ⭐', 'Project Rating', '⭐');
     } catch (e) { console.error('Rate error:', e); }
 }
 
 async function deleteProject(id) {
-    if (!confirm('Delete this project permanently?')) return;
+    const ok = await __hkxProjConfirm('Delete this project permanently?', 'Delete Project', '🗑️');
+    if (!ok) return;
     try {
         const res = await fetch(`${__HOKNEX_PROJ_API}/api/projects/${id}`, { method: 'DELETE' });
-        if (!res.ok) return alert('Failed to delete project.');
+        if (!res.ok) return __hkxProjAlert('Failed to delete project.', 'Error', '⚠️');
         __hoknexProjectsCache = __hoknexProjectsCache.filter(p => String(p._id) !== String(id));
         renderFilteredProjects();
     } catch (e) { console.error('Delete error:', e); }
@@ -3915,29 +3936,31 @@ async function toggleProjectMilestone(projectId, milestoneId) {
         }
 
         if (!res) {
-            return alert('Network error toggling milestone. Make sure PATCH is allowed in server CORS and Render finished redeploying.');
+            return __hkxProjAlert('Network error toggling milestone. Make sure PATCH is allowed in server CORS and Render finished redeploying.', 'Network Error', '⚠️');
         }
 
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-            return alert(
+            return __hkxProjAlert(
                 res.status === 404
                     ? 'Milestone toggle endpoint returned 404 on Render. Check that the latest server.js is deployed.'
-                    : (data.error || 'Could not update milestone.')
+                    : (data.error || 'Could not update milestone.'),
+                'Milestone Error',
+                '⚠️'
             );
         }
 
         syncCachedProject(data);
     } catch (e) {
         console.error('Toggle milestone error:', e);
-        alert('Could not toggle milestone.');
+        __hkxProjAlert('Could not toggle milestone.', 'Error', '⚠️');
     }
 }
 
 async function addProjectMilestone(projectId) {
     const input = document.getElementById(`new-milestone-input-${projectId}`);
     const title = (input?.value || '').trim();
-    if (!title) return alert('Enter a milestone title!');
+    if (!title) return __hkxProjAlert('Enter a milestone title!', 'Milestone', '📌');
     try {
         const res = await fetch(`${__HOKNEX_PROJ_API}/api/projects/${projectId}/milestones`, {
             method: 'POST',
@@ -3945,12 +3968,12 @@ async function addProjectMilestone(projectId) {
             body: JSON.stringify({ title })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) return alert(data.error || 'Failed to add milestone.');
+        if (!res.ok) return __hkxProjAlert(data.error || 'Failed to add milestone.', 'Error', '⚠️');
         if (input) input.value = '';
         syncCachedProject(data);
     } catch (e) {
         console.error('Add milestone error:', e);
-        alert('Failed to add milestone.');
+        __hkxProjAlert('Failed to add milestone.', 'Error', '⚠️');
     }
 }
 
@@ -3959,7 +3982,7 @@ async function addProjectTeamMember(projectId) {
     const roleEl = document.getElementById(`new-member-role-${projectId}`);
     const username = (userEl?.value || '').replace(/^@/, '').trim();
     const role = (roleEl?.value || 'Contributor').trim();
-    if (!username) return alert('Enter a collaborator username!');
+    if (!username) return __hkxProjAlert('Enter a collaborator username!', 'Team Roster', '👥');
     try {
         const res = await fetch(`${__HOKNEX_PROJ_API}/api/projects/${projectId}/team`, {
             method: 'POST',
@@ -3967,13 +3990,13 @@ async function addProjectTeamMember(projectId) {
             body: JSON.stringify({ username, role })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) return alert(data.error || 'Failed to add member.');
+        if (!res.ok) return __hkxProjAlert(data.error || 'Failed to add member.', 'Error', '⚠️');
         if (userEl) userEl.value = '';
         if (roleEl) roleEl.value = '';
         syncCachedProject(data);
     } catch (e) {
         console.error('Add team member error:', e);
-        alert('Network error adding team member.');
+        __hkxProjAlert('Network error adding team member.', 'Network Error', '⚠️');
     }
 }
 
@@ -3983,7 +4006,7 @@ async function removeProjectTeamMember(projectId, memberId) {
             method: 'DELETE'
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) return alert(data.error || 'Failed to remove member.');
+        if (!res.ok) return __hkxProjAlert(data.error || 'Failed to remove member.', 'Error', '⚠️');
         syncCachedProject(data);
     } catch (e) {
         console.error('Remove team member error:', e);
@@ -4299,7 +4322,6 @@ const HOKNEX_STICKER_PACK = [
     { label: 'Sparkles', url: 'https://fonts.gstatic.com/s/e/notoemoji/latest/2728/512.gif' }
 ];
 
-// 18 Granular Powers (Admin automatically has all 18; Members get core collaboration powers by default)
 const HOKNEX_ALL_POWERS = [
     { key: 'chat', label: 'Send Messages', defaultMember: true },
     { key: 'thread', label: 'Start & Reply in Threads', defaultMember: true },
@@ -4375,7 +4397,6 @@ function userHasPower(club, currentUsername, currentUserId, powerKey) {
     return info.role === 'Admin' || (info.powers || []).includes('all') || (info.powers || []).includes(powerKey);
 }
 
-// Keep compatibility aliases in case anything calls old function names
 async function loadDiscordClubs() { return loadHoknexSpaces(); }
 async function openDiscordClub(clubId) { return openHoknexSpace(clubId); }
 function openCreateServerModal() { return openCreateHoknexSpaceModal(); }
@@ -4400,7 +4421,6 @@ async function loadHoknexSpaces() {
             localStorage.setItem('hoknex_uid', meId);
         }
 
-        // Only show spaces created by or joined by the current user in the main sidebar
         const mySpaces = allHoknexClubsCache.filter(club => {
             const ownerId = club.owner ? (club.owner._id ? club.owner._id.toString() : club.owner.toString()) : '';
             const ownerUser = club.owner ? (club.owner.username || '') : '';
@@ -4481,7 +4501,7 @@ async function submitCreateHoknexSpace() {
     const dpFile = document.getElementById('hkxSpaceDpFile')?.files?.[0];
     const username = localStorage.getItem('hoknex_user') || '';
 
-    if (!name) return alert('Enter a Space name.');
+    if (!name) return __hkxProjAlert('Enter a Space name.', 'Create Space', '⚡');
 
     let dpUrl = '';
     if (dpFile) {
@@ -4509,7 +4529,7 @@ async function submitCreateHoknexSpace() {
         if (typeof fetchStats === 'function') fetchStats();
     } else {
         const err = await res.json().catch(() => ({}));
-        alert(err.error || 'Could not create Space.');
+        __hkxProjAlert(err.error || 'Could not create Space.', 'Create Space', '⚠️');
     }
 }
 
@@ -4576,7 +4596,7 @@ function renderDiscoverSpaceResults(query) {
 async function joinSpaceByInviteCode() {
     const code = document.getElementById('hkxInviteInput')?.value.trim();
     const username = localStorage.getItem('hoknex_user') || '';
-    if (!code) return alert('Enter an invite code or Space ID.');
+    if (!code) return __hkxProjAlert('Enter an invite code or Space ID.', 'Join Space', '🎟️');
     const res = await fetch(`${API_URL}/api/clubs/join-by-invite`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -4590,7 +4610,7 @@ async function joinSpaceByInviteCode() {
         document.getElementById('hkxDiscoverModal')?.remove();
         loadHoknexSpaces();
     } else {
-        alert(data.error || 'Could not join with invite code.');
+        __hkxProjAlert(data.error || 'Could not join with invite code.', 'Join Space', '⚠️');
     }
 }
 
@@ -4602,7 +4622,7 @@ async function requestJoinHoknexSpace(clubId) {
         body: JSON.stringify({ username })
     });
     const data = await res.json();
-    alert(data.message || data.error || 'Done');
+    __hkxProjAlert(data.message || data.error || 'Done', 'Join Request', '✨');
 }
 
 function renderBroadcastBanner(isBroadcast, isAdmin) {
@@ -4847,7 +4867,7 @@ async function openHoknexSpace(clubId) {
 }
 
 async function toggleBroadcastMode(clubId, channelId) {
-    if (!clubId || !channelId) return alert('Select a channel first.');
+    if (!clubId || !channelId) return __hkxProjAlert('Select a channel first.', 'Broadcast Mode', '🔒');
     const club = allHoknexClubsCache.find(c => c._id.toString() === clubId.toString());
     const channel = (club?.channels || []).find(ch => ch._id.toString() === channelId.toString());
     const localKey = `hoknex_broadcast_lock_${clubId}_${channelId}`;
@@ -4912,8 +4932,8 @@ async function submitQuickPoll(clubId, channelId) {
         .filter(Boolean);
     const createdBy = localStorage.getItem('hoknex_user') || 'Member';
 
-    if (!question) return alert('Please enter a poll question.');
-    if (options.length < 2) return alert('Please enter at least 2 poll options.');
+    if (!question) return __hkxProjAlert('Please enter a poll question.', 'Channel Poll', '📊');
+    if (options.length < 2) return __hkxProjAlert('Please enter at least 2 poll options.', 'Channel Poll', '📊');
 
     const res = await fetch(`${API_URL}/api/clubs/${clubId}/channels/${channelId}/polls`, {
         method: 'POST',
@@ -4926,7 +4946,7 @@ async function submitQuickPoll(clubId, channelId) {
         await openHoknexSpace(clubId);
     } else {
         const err = await res.json().catch(() => ({}));
-        alert(err.error || 'Could not create poll.');
+        __hkxProjAlert(err.error || 'Could not create poll.', 'Channel Poll', '⚠️');
     }
 }
 
@@ -4943,7 +4963,8 @@ async function voteOnChannelPoll(clubId, channelId, pollId, optionIndex) {
 }
 
 async function deleteChannelPoll(clubId, channelId, pollId) {
-    if (!confirm('Delete this poll?')) return;
+    const ok = await __hkxProjConfirm('Delete this poll?', 'Delete Poll', '🗑️');
+    if (!ok) return;
     try {
         const res = await fetch(`${API_URL}/api/clubs/${clubId}/channels/${channelId}/polls/${pollId}`, {
             method: 'DELETE'
@@ -4952,7 +4973,7 @@ async function deleteChannelPoll(clubId, channelId, pollId) {
             await openHoknexSpace(clubId);
         } else {
             const err = await res.json().catch(() => ({}));
-            alert(err.error || 'Could not delete poll.');
+            __hkxProjAlert(err.error || 'Could not delete poll.', 'Error', '⚠️');
         }
     } catch (e) {
         console.error('Delete poll error:', e);
@@ -5058,7 +5079,7 @@ function openCreateChannelDrawerModal(clubId) {
 async function submitCreateHoknexChannel(clubId) {
     const channelName = document.getElementById('hkxNewChName')?.value.trim();
     const topic = document.getElementById('hkxNewChTopic')?.value.trim();
-    if (!channelName) return alert('Enter a channel name');
+    if (!channelName) return __hkxProjAlert('Enter a channel name', 'New Channel', '#️⃣');
     const res = await fetch(`${API_URL}/api/clubs/${clubId}/channels`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -5077,7 +5098,8 @@ async function submitCreateHoknexChannel(clubId) {
 }
 
 async function deleteHoknexChannel(clubId, channelId) {
-    if (!confirm('Delete this channel?')) return;
+    const ok = await __hkxProjConfirm('Delete this channel?', 'Delete Channel', '🗑️');
+    if (!ok) return;
     const res = await fetch(`${API_URL}/api/clubs/${clubId}/channels/${channelId}`, { method: 'DELETE' });
     if (res.ok) {
         if (activeChannelId === channelId.toString()) activeChannelId = null;
@@ -5088,7 +5110,7 @@ async function deleteHoknexChannel(clubId, channelId) {
 function copyHoknexInviteLink(inviteCode) {
     const shareText = `${window.location.origin}/feed?invite=${inviteCode} (Code: ${inviteCode})`;
     if (navigator.clipboard) navigator.clipboard.writeText(shareText).catch(() => {});
-    alert(`Hoknex Invite Code: ${inviteCode}\nShare this code so members can join via "Join Link".`);
+    __hkxProjAlert(`Hoknex Invite Code: ${inviteCode}\nShare this code so members can join via "Join Link".`, 'Invite Code', '🎟️');
 }
 
 function applyPersistentSpaceWallpaper(val) {
@@ -5217,7 +5239,7 @@ async function sendHoknexChannelMessage() {
 }
 
 async function postHoknexMessagePayload({ text = '', mediaFile = null, stickerUrl = '' }) {
-    if (!activeClubId || !activeChannelId) return alert('Select a channel first.');
+    if (!activeClubId || !activeChannelId) return __hkxProjAlert('Select a channel first.', 'Channel Chat', '💬');
     const username = localStorage.getItem('hoknex_user') || '';
     const formData = new FormData();
     formData.append('text', text || (mediaFile ? 'Shared an image' : ''));
@@ -5339,7 +5361,6 @@ function renderHoknexChannelMessages(club, channelId, currentUsername = '', curr
                 ? `<img src="${m.senderDp}" style="width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,0.4);">`
                 : `<div style="width:22px; height:22px; border-radius:50%; background:var(--accent-purple); color:#fff; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:800;">${(m.senderName || 'U').charAt(0).toUpperCase()}</div>`;
 
-            // Clear frosted glass bubble so wallpaper stays visible behind text
             return `
                 <div style="background:rgba(255, 255, 255, 0.14); backdrop-filter:blur(8px); border:1px solid rgba(255, 255, 255, 0.28); color:#ffffff; text-shadow:0 1px 2px rgba(0,0,0,0.65); padding:9px 12px; border-radius:10px; max-width:90%; box-shadow:0 4px 12px rgba(0,0,0,0.18);">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -5369,7 +5390,6 @@ function renderHoknexChannelMessages(club, channelId, currentUsername = '', curr
     stream.scrollTop = stream.scrollHeight;
 }
 
-// Role & 18 Powers Modal
 function openRoleAssignModal(clubId, targetUsername, displayName) {
     document.getElementById('hkxRoleModal')?.remove();
     const html = `
@@ -5456,7 +5476,7 @@ async function submitModApplication(clubId) {
     const hoursPerWeek = document.getElementById('hkxModHours')?.value.trim();
     const experience = document.getElementById('hkxModExp')?.value.trim();
     const whyMod = document.getElementById('hkxModWhy')?.value.trim();
-    if (!whyMod) return alert('Please share why you want to moderate.');
+    if (!whyMod) return __hkxProjAlert('Please share why you want to moderate.', 'Moderator App', '🛡️');
 
     const res = await fetch(`${API_URL}/api/clubs/${clubId}/mod-apply`, {
         method: 'POST',
@@ -5465,17 +5485,17 @@ async function submitModApplication(clubId) {
     });
     const data = await res.json();
     if (res.ok) {
-        alert(data.message || 'Moderator application submitted!');
+        __hkxProjAlert(data.message || 'Moderator application submitted!', 'Moderator App', '🎉');
         document.getElementById('hkxModAppModal')?.remove();
     } else {
-        alert(data.error || 'Could not submit application.');
+        __hkxProjAlert(data.error || 'Could not submit application.', 'Moderator App', '⚠️');
     }
 }
 
 async function openModReviewModal(clubId) {
     const club = allHoknexClubsCache.find(c => c._id.toString() === clubId.toString());
     const pendingApps = (club?.modApplications || []).filter(a => a.status === 'Pending');
-    if (!pendingApps.length) return alert('No pending moderator applications.');
+    if (!pendingApps.length) return __hkxProjAlert('No pending moderator applications.', 'Moderator Review', '🛡️');
 
     document.getElementById('hkxModReviewModal')?.remove();
     const html = `
@@ -5512,6 +5532,25 @@ async function decideModApplication(clubId, appId, decision) {
         document.getElementById('hkxModReviewModal')?.remove();
         openHoknexSpace(clubId);
     }
+}
+function __hkxReqAlert(msg, title = 'Hoknex', emoji = '✨') {
+    if (typeof window.showHoknexAlert === 'function') {
+        window.showHoknexAlert(msg, title, emoji);
+    } else if (typeof window.showHoknexAppPopup === 'function') {
+        window.showHoknexAppPopup(msg, title, emoji);
+    } else {
+        window.alert(msg);
+    }
+}
+
+async function __hkxReqConfirm(msg, title = 'Confirm Action', emoji = '⚡') {
+    if (typeof window.showHoknexConfirm === 'function') {
+        return await window.showHoknexConfirm(msg, title, emoji);
+    }
+    if (typeof window.showHoknexAppConfirm === 'function') {
+        return await window.showHoknexAppConfirm(msg, title, emoji);
+    }
+    return window.confirm(msg);
 }
 
 async function openRequestsModal(clubId) {
@@ -5582,16 +5621,17 @@ async function decideSpaceJoinRequest(clubId, userId, action) {
             await loadHoknexSpaces();
         } else {
             const err = await res.json().catch(() => ({}));
-            alert(err.error || 'Could not process join request.');
+            __hkxReqAlert(err.error || 'Could not process join request.', 'Join Request', '⚠️');
         }
     } catch (e) {
         console.error('Join request decision error:', e);
-        alert('Error processing join request.');
+        __hkxReqAlert('Error processing join request.', 'Join Request', '⚠️');
     }
 }
 
 async function leaveHoknexSpace(clubId) {
-    if (!confirm('Leave this Hoknex Space?')) return;
+    const ok = await __hkxReqConfirm('Leave this Hoknex Space?', 'Leave Space', '🚪');
+    if (!ok) return;
     const username = localStorage.getItem('hoknex_user') || '';
     const res = await fetch(`${API_URL}/api/clubs/${clubId}/leave`, {
         method: 'POST',
@@ -5636,195 +5676,197 @@ async function submitServerDeletion(clubId) {
         body: JSON.stringify({ username, reason })
     });
     if (res.ok) {
-        alert('Submitted to Hoknex Support!');
+        __hkxReqAlert('Submitted to Hoknex Support!', 'Request Sent', '🎉');
         document.getElementById('delModal')?.remove();
     }
 }
 
-        async function loadUserProfile(username) {
-            try {
-                if (!username || username === 'undefined') username = localStorage.getItem('hoknex_user');
-                const res = await fetch(`${API_URL}/api/users/${encodeURIComponent(username)}`);
-                const user = await res.json();
-                if (res.ok) {
-                    currentUserData = user;
-                    const loggedInUser = localStorage.getItem('hoknex_user');
-                    viewTitle.innerText = user.username === loggedInUser ? 'My Profile 👤' : `${user.name}'s Profile`;
-                    const skillsList = (user.skills && user.skills.length > 0) ? user.skills : ['JavaScript', 'React.js', 'Node.js', 'MongoDB Atlas'];
-                    
-                    mainView.innerHTML = `
-                        <div id="profileContainer" class="post-card" style="padding:0; overflow:hidden;">
-                            <div id="profileBanner" style="height:140px; background:#e5e7eb; background-size:cover; background-position:center;"></div>
-                            <div style="padding:1.8rem; position:relative;">
-                                <div id="profileDp" style="width:75px; height:75px; background:var(--accent-purple); border:3px solid var(--paper); border-radius:50%; position:absolute; top:-38px; left:20px; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:800; color:#fff; box-shadow: var(--shadow-subtle);">H</div>
-                                <div style="margin-left:90px;">
-                                    <h3 id="profName" style="color:var(--ink); font-size:1.3rem; font-weight:800;">${user.name}</h3>
-                                    <p id="profUsername" style="color:var(--ink-light); font-size:0.85rem; font-weight:600;">@${user.username}</p>
-                                </div>
-                                <p id="profBio" style="color:var(--ink); margin-top:1rem; font-size:0.95rem; font-weight:600;">${user.bio || 'No bio added yet.'}</p>
-                                <p id="profDept" style="color:var(--accent-blue); margin-top:0.4rem; font-size:0.85rem; font-weight:700;">🎓 ${user.department || 'Campus Student'}</p>
-                                <div id="profileStats" style="margin-top: 1rem; display: flex; gap: 20px; font-size: 0.88rem; font-weight: 700; color: var(--ink-light);">
-                                    <span style="cursor:pointer; color:var(--accent-blue);" onclick="openFollowModal('followers', '${user._id}')">👤 ${(user.followers || []).length} Followers</span>
-                                    <span style="cursor:pointer; color:var(--accent-blue);" onclick="openFollowModal('following', '${user._id}')">${(user.following || []).length} Following</span>
-                                </div>
-                                <div id="profileActionContainer" style="margin-top:1.25rem;">
-                                    ${renderProfileActionButton(user, loggedInUser)}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="post-card" style="margin-top: 1.25rem;">
-                            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 8px;">🛠️ Student Tech Stack & Skills</h3>
-                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                ${skillsList.map(skill => `<span style="background: var(--canvas); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem;">${skill}</span>`).join('')}
-                            </div>
-                        </div>
-                        <div id="editProfileBox" style="display:none; margin-top:1.25rem;" class="post-box">
-                            <h3 style="font-weight: 800; margin-bottom: 12px;">Edit Your Profile</h3>
-                            <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Display Name</label>
-                            <input type="text" id="editName" style="margin:4px 0 10px 0; padding:10px; width:100%; background:var(--canvas); border:1px solid var(--border); color:var(--ink); border-radius:6px; outline:none; font-weight:600;" value="${user.name || ''}">
-                            <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Bio / Vibe</label>
-                            <textarea id="editBio" style="margin:4px 0 10px 0; padding:10px; width:100%; background:var(--canvas); border:1px solid var(--border); color:var(--ink); border-radius:6px; outline:none; height:60px; font-weight:600;">${user.bio || ''}</textarea>
-                            <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Department / Major</label>
-                            <input type="text" id="editDept" style="margin:4px 0 10px 0; padding:10px; width:100%; background:var(--canvas); border:1px solid var(--border); color:var(--ink); border-radius:6px; outline:none; font-weight:600;" value="${user.department || ''}">
-                            <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Tech Stack & Skills (comma separated)</label>
-                            <input type="text" id="editSkills" style="margin:4px 0 10px 0; padding:10px; width:100%; background:var(--canvas); border:1px solid var(--border); color:var(--ink); border-radius:6px; outline:none; font-weight:600;" value="${skillsList.join(', ')}">
-                            <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Upload Display Picture (DP)</label>
-                            <input type="file" id="editDpFile" name="dp" accept="image/*" style="margin:4px 0 10px 0; font-size:0.85rem;">
-                            <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Upload Banner Image</label>
-                            <input type="file" id="editBannerFile" name="banner" accept="image/*" style="margin:4px 0 15px 0; font-size:0.85rem;">
-                            <button class="btn-create" onclick="saveProfileChanges()">Save Changes 🚀</button>
-                        </div>
-                        <div style="margin-top: 1.5rem; margin-bottom: 1rem; display: flex; gap: 8px;">
-                            <button class="profile-tab-btn active" id="tabMyPosts" onclick="switchProfileTab('posts')">📌 Posts</button>
-                            <button class="profile-tab-btn" id="tabReposts" onclick="switchProfileTab('reposts')">🔄 Reposts</button>
-                        </div>
-                        <div id="userActivityStream" class="posts-stream"><div class="post-card"><p style="font-weight:600;">Loading activity...</p></div></div>
-                    `;
-                    const dpElem = document.getElementById('profileDp');
-                    const bannerElem = document.getElementById('profileBanner');
-                    if (user.dpUrl && user.dpUrl.startsWith('http')) { 
-                        dpElem.style.backgroundImage = `url('${user.dpUrl}')`; 
-                        dpElem.innerText = ''; 
-                    } else { 
-                        dpElem.innerText = user.name ? user.name.charAt(0).toUpperCase() : 'H'; 
-                    }
-                    if (user.bannerUrl && user.bannerUrl.startsWith('http')) {
-                        bannerElem.style.backgroundImage = `url('${user.bannerUrl}')`;
-                    }
-                    loadUserActivityFeed(user.username, 'posts');
-                }
-            } catch(e) { console.error(e); }
-        }
-        async function openFollowModal(type, userId) {
-            try {
-                const res = await fetch(`${API_URL}/api/users`);
-                const allUsers = await res.json();
-                const targetUser = allUsers.find(u => u._id === userId);
-                if (!targetUser) return;
-
-                const listIds = type === 'followers' ? (targetUser.followers || []) : (targetUser.following || []);
-                const matchedUsers = allUsers.filter(u => listIds.includes(u._id));
-
-                let modalHtml = `
-                    <div id="followModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); backdrop-filter: blur(4px); display:flex; align-items:center; justify-content:center; z-index:1000;">
-                        <div style="background:var(--paper); border:1px solid var(--border); padding:2rem; border-radius:var(--radius); width:400px; box-shadow:var(--shadow-card); color:var(--ink);">
-                            <h3 style="margin-bottom:1rem; font-weight:800; text-transform:capitalize;">${type} (${matchedUsers.length})</h3>
-                            <div style="display:flex; flex-direction:column; gap:10px; max-height:280px; overflow-y:auto;">
-                                ${matchedUsers.length === 0 ? `<p style="font-weight:600; color:var(--ink-light);">No users found.</p>` : matchedUsers.map(u => `
-                                    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--canvas); padding:10px; border:1px solid var(--border); border-radius:8px;">
-                                        <div><strong style="cursor:pointer;" onclick="document.getElementById('followModal').remove(); viewUserProfile('${u.username}')">${u.name}</strong><div style="font-size:0.75rem; color:var(--ink-light);">@${u.username}</div></div>
-                                        <button class="action-btn" onclick="document.getElementById('followModal').remove(); viewUserProfile('${u.username}')">View Profile</button>
-                                    </div>
-                                `).join('')}
-                            </div>
-                            <button class="action-btn" style="margin-top:1.5rem; width:100%; background:var(--paper); color:var(--ink);" onclick="document.getElementById('followModal').remove()">Close</button>
-                        </div>
-                    </div>
-                `;
-                document.body.insertAdjacentHTML('beforeend', modalHtml);
-            } catch (e) { console.error(e); }
-        }
-
-        function renderProfileActionButton(profileUser, loggedInUsername) {
-            if (profileUser.username === loggedInUsername) {
-                return `<button class="btn-create" onclick="openEditProfile()">Edit Profile ✨</button>`;
-            }
-            const currentUid = localStorage.getItem('hoknex_uid');
-            const isFollower = (profileUser.followers || []).map(id => id.toString()).includes(currentUid);
-            const isRequested = (profileUser.followRequests || []).map(id => id.toString()).includes(currentUid);
+async function loadUserProfile(username) {
+    try {
+        if (!username || username === 'undefined') username = localStorage.getItem('hoknex_user');
+        const res = await fetch(`${API_URL}/api/users/${encodeURIComponent(username)}`);
+        const user = await res.json();
+        if (res.ok) {
+            currentUserData = user;
+            const loggedInUser = localStorage.getItem('hoknex_user');
+            viewTitle.innerText = user.username === loggedInUser ? 'My Profile 👤' : `${user.name}'s Profile`;
+            const skillsList = (user.skills && user.skills.length > 0) ? user.skills : ['JavaScript', 'React.js', 'Node.js', 'MongoDB Atlas'];
             
-            if (isFollower) {
-                return `
-                    <div style="display:flex; gap:10px;">
-                        <button class="btn-create" onclick="openFullScreenChat('${profileUser._id}', '${profileUser.name}')">💬 Send Message</button>
-                        <button class="action-btn" style="background:rgba(239, 68, 68, 0.1); color:var(--accent-coral); border-color:rgba(239, 68, 68, 0.3);" onclick="unfollowUser('${profileUser._id}')">Unfollow 👤</button>
+            mainView.innerHTML = `
+                <div id="profileContainer" class="post-card" style="padding:0; overflow:hidden;">
+                    <div id="profileBanner" style="height:140px; background:#e5e7eb; background-size:cover; background-position:center;"></div>
+                    <div style="padding:1.8rem; position:relative;">
+                        <div id="profileDp" style="width:75px; height:75px; background:var(--accent-purple); border:3px solid var(--paper); border-radius:50%; position:absolute; top:-38px; left:20px; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:800; color:#fff; box-shadow: var(--shadow-subtle);">H</div>
+                        <div style="margin-left:90px;">
+                            <h3 id="profName" style="color:var(--ink); font-size:1.3rem; font-weight:800;">${user.name}</h3>
+                            <p id="profUsername" style="color:var(--ink-light); font-size:0.85rem; font-weight:600;">@${user.username}</p>
+                        </div>
+                        <p id="profBio" style="color:var(--ink); margin-top:1rem; font-size:0.95rem; font-weight:600;">${user.bio || 'No bio added yet.'}</p>
+                        <p id="profDept" style="color:var(--accent-blue); margin-top:0.4rem; font-size:0.85rem; font-weight:700;">🎓 ${user.department || 'Campus Student'}</p>
+                        <div id="profileStats" style="margin-top: 1rem; display: flex; gap: 20px; font-size: 0.88rem; font-weight: 700; color: var(--ink-light);">
+                            <span style="cursor:pointer; color:var(--accent-blue);" onclick="openFollowModal('followers', '${user._id}')">👤 ${(user.followers || []).length} Followers</span>
+                            <span style="cursor:pointer; color:var(--accent-blue);" onclick="openFollowModal('following', '${user._id}')">${(user.following || []).length} Following</span>
+                        </div>
+                        <div id="profileActionContainer" style="margin-top:1.25rem;">
+                            ${renderProfileActionButton(user, loggedInUser)}
+                        </div>
                     </div>
-                `;
-            } else if (isRequested) {
-                return `<button class="action-btn" onclick="cancelFollowRequest('${profileUser._id}')">Requested ⏳ (Cancel)</button>`;
-            } else {
-                return `<button class="btn-create" id="followBtn-${profileUser._id}" onclick="sendProfileFollowRequest('${profileUser._id}')">Follow ➕</button>`;
+                </div>
+                <div class="post-card" style="margin-top: 1.25rem;">
+                    <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 8px;">🛠️ Student Tech Stack & Skills</h3>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        ${skillsList.map(skill => `<span style="background: var(--canvas); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem;">${skill}</span>`).join('')}
+                    </div>
+                </div>
+                <div id="editProfileBox" style="display:none; margin-top:1.25rem;" class="post-box">
+                    <h3 style="font-weight: 800; margin-bottom: 12px;">Edit Your Profile</h3>
+                    <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Display Name</label>
+                    <input type="text" id="editName" style="margin:4px 0 10px 0; padding:10px; width:100%; background:var(--canvas); border:1px solid var(--border); color:var(--ink); border-radius:6px; outline:none; font-weight:600;" value="${user.name || ''}">
+                    <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Bio / Vibe</label>
+                    <textarea id="editBio" style="margin:4px 0 10px 0; padding:10px; width:100%; background:var(--canvas); border:1px solid var(--border); color:var(--ink); border-radius:6px; outline:none; height:60px; font-weight:600;">${user.bio || ''}</textarea>
+                    <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Department / Major</label>
+                    <input type="text" id="editDept" style="margin:4px 0 10px 0; padding:10px; width:100%; background:var(--canvas); border:1px solid var(--border); color:var(--ink); border-radius:6px; outline:none; font-weight:600;" value="${user.department || ''}">
+                    <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Tech Stack & Skills (comma separated)</label>
+                    <input type="text" id="editSkills" style="margin:4px 0 10px 0; padding:10px; width:100%; background:var(--canvas); border:1px solid var(--border); color:var(--ink); border-radius:6px; outline:none; font-weight:600;" value="${skillsList.join(', ')}">
+                    <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Upload Display Picture (DP)</label>
+                    <input type="file" id="editDpFile" name="dp" accept="image/*" style="margin:4px 0 10px 0; font-size:0.85rem;">
+                    <label style="color:var(--ink-light); font-size:0.8rem; font-weight:700;">Upload Banner Image</label>
+                    <input type="file" id="editBannerFile" name="banner" accept="image/*" style="margin:4px 0 15px 0; font-size:0.85rem;">
+                    <button class="btn-create" onclick="saveProfileChanges()">Save Changes 🚀</button>
+                </div>
+                <div style="margin-top: 1.5rem; margin-bottom: 1rem; display: flex; gap: 8px;">
+                    <button class="profile-tab-btn active" id="tabMyPosts" onclick="switchProfileTab('posts')">📌 Posts</button>
+                    <button class="profile-tab-btn" id="tabReposts" onclick="switchProfileTab('reposts')">🔄 Reposts</button>
+                </div>
+                <div id="userActivityStream" class="posts-stream"><div class="post-card"><p style="font-weight:600;">Loading activity...</p></div></div>
+            `;
+            const dpElem = document.getElementById('profileDp');
+            const bannerElem = document.getElementById('profileBanner');
+            if (user.dpUrl && user.dpUrl.startsWith('http')) { 
+                dpElem.style.backgroundImage = `url('${user.dpUrl}')`; 
+                dpElem.innerText = ''; 
+            } else { 
+                dpElem.innerText = user.name ? user.name.charAt(0).toUpperCase() : 'H'; 
             }
-        }
-
-        async function unfollowUser(targetUserId) {
-            if (!confirm('Are you sure you want to unfollow this user? Their profile content will become private.')) return;
-            const currentUserId = await getCurrentUserId();
-            const res = await fetch(`${API_URL}/api/users/unfollow`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ currentUserId, targetUserId })
-            });
-            if (res.ok) {
-                alert('Unfollowed successfully.');
-                loadUserProfile(currentUserData.username);
+            if (user.bannerUrl && user.bannerUrl.startsWith('http')) {
+                bannerElem.style.backgroundImage = `url('${user.bannerUrl}')`;
             }
+            loadUserActivityFeed(user.username, 'posts');
         }
+    } catch(e) { console.error(e); }
+}
 
-        async function cancelFollowRequest(targetUserId) {
-            const currentUserId = await getCurrentUserId();
-            const res = await fetch(`${API_URL}/api/users/cancel-request`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ currentUserId, targetUserId })
-            });
-            if (res.ok) {
-                alert('Follow request canceled.');
-                loadUserProfile(currentUserData.username);
-            }
-        }
+async function openFollowModal(type, userId) {
+    try {
+        const res = await fetch(`${API_URL}/api/users`);
+        const allUsers = await res.json();
+        const targetUser = allUsers.find(u => u._id === userId);
+        if (!targetUser) return;
 
-        async function sendProfileFollowRequest(targetUserId) {
-            const currentUserId = await getCurrentUserId();
-            const res = await fetch(`${API_URL}/api/users/follow`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentUserId, targetUserId }) });
-            if(res.ok) {
-                const btn = document.getElementById(`followBtn-${targetUserId}`);
-                if (btn) { btn.innerText = "Requested ⏳"; btn.disabled = true; btn.style.opacity = "0.7"; }
-            }
-        }
+        const listIds = type === 'followers' ? (targetUser.followers || []) : (targetUser.following || []);
+        const matchedUsers = allUsers.filter(u => listIds.includes(u._id));
 
-        function switchProfileTab(tab) {
-            const tabPosts = document.getElementById('tabMyPosts');
-            const tabReposts = document.getElementById('tabReposts');
-            if (tab === 'posts') { tabPosts.classList.add('active'); tabReposts.classList.remove('active'); loadUserActivityFeed(currentUserData.username, 'posts'); }
-            else { tabReposts.classList.add('active'); tabPosts.classList.remove('active'); loadUserActivityFeed(currentUserData.username, 'reposts'); }
-        }
+        let modalHtml = `
+            <div id="followModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); backdrop-filter: blur(4px); display:flex; align-items:center; justify-content:center; z-index:1000;">
+                <div style="background:var(--paper); border:1px solid var(--border); padding:2rem; border-radius:var(--radius); width:400px; box-shadow:var(--shadow-card); color:var(--ink);">
+                    <h3 style="margin-bottom:1rem; font-weight:800; text-transform:capitalize;">${type} (${matchedUsers.length})</h3>
+                    <div style="display:flex; flex-direction:column; gap:10px; max-height:280px; overflow-y:auto;">
+                        ${matchedUsers.length === 0 ? `<p style="font-weight:600; color:var(--ink-light);">No users found.</p>` : matchedUsers.map(u => `
+                            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--canvas); padding:10px; border:1px solid var(--border); border-radius:8px;">
+                                <div><strong style="cursor:pointer;" onclick="document.getElementById('followModal').remove(); viewUserProfile('${u.username}')">${u.name}</strong><div style="font-size:0.75rem; color:var(--ink-light);">@${u.username}</div></div>
+                                <button class="action-btn" onclick="document.getElementById('followModal').remove(); viewUserProfile('${u.username}')">View Profile</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="action-btn" style="margin-top:1.5rem; width:100%; background:var(--paper); color:var(--ink);" onclick="document.getElementById('followModal').remove()">Close</button>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+    } catch (e) { console.error(e); }
+}
 
-        async function loadUserActivityFeed(username, type = 'posts') {
-            try {
-                const userPostsContainer = document.getElementById('userActivityStream');
-                if (!userPostsContainer) return;
-                userPostsContainer.innerHTML = `<div class="post-card"><p style="font-weight:600;">Loading activity...</p></div>`;
-                const viewer = localStorage.getItem('hoknex_user');
-                const endpoint = type === 'reposts' ? `${API_URL}/api/user-reposts/${encodeURIComponent(username)}?viewer=${encodeURIComponent(viewer)}` : `${API_URL}/api/user-posts/${encodeURIComponent(username)}?viewer=${encodeURIComponent(viewer)}`;
-                const res = await fetch(endpoint);
-                if (res.status === 403) { userPostsContainer.innerHTML = `<div class="post-card"><p style="color:var(--accent-coral); font-weight:700;">🔒 Profile is private. You must follow this user to view content.</p></div>`; return; }
-                const posts = await res.json();
-                userPostsContainer.innerHTML = posts.length === 0 ? `<div class="post-card"><p style="font-weight:600;">No ${type} found.</p></div>` : posts.map(post => renderPostCard(post)).join('');
-            } catch (err) { console.error(err); }
-        }
+function renderProfileActionButton(profileUser, loggedInUsername) {
+    if (profileUser.username === loggedInUsername) {
+        return `<button class="btn-create" onclick="openEditProfile()">Edit Profile ✨</button>`;
+    }
+    const currentUid = localStorage.getItem('hoknex_uid');
+    const isFollower = (profileUser.followers || []).map(id => id.toString()).includes(currentUid);
+    const isRequested = (profileUser.followRequests || []).map(id => id.toString()).includes(currentUid);
+    
+    if (isFollower) {
+        return `
+            <div style="display:flex; gap:10px;">
+                <button class="btn-create" onclick="openFullScreenChat('${profileUser._id}', '${profileUser.name}')">💬 Send Message</button>
+                <button class="action-btn" style="background:rgba(239, 68, 68, 0.1); color:var(--accent-coral); border-color:rgba(239, 68, 68, 0.3);" onclick="unfollowUser('${profileUser._id}')">Unfollow 👤</button>
+            </div>
+        `;
+    } else if (isRequested) {
+        return `<button class="action-btn" onclick="cancelFollowRequest('${profileUser._id}')">Requested ⏳ (Cancel)</button>`;
+    } else {
+        return `<button class="btn-create" id="followBtn-${profileUser._id}" onclick="sendProfileFollowRequest('${profileUser._id}')">Follow ➕</button>`;
+    }
+}
 
-     function renderPostCard(post) {
+async function unfollowUser(targetUserId) {
+    const ok = await __hkxReqConfirm('Are you sure you want to unfollow this user? Their profile content will become private.', 'Unfollow User', '👤');
+    if (!ok) return;
+    const currentUserId = await getCurrentUserId();
+    const res = await fetch(`${API_URL}/api/users/unfollow`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentUserId, targetUserId })
+    });
+    if (res.ok) {
+        __hkxReqAlert('Unfollowed successfully.', 'Unfollowed', '👤');
+        loadUserProfile(currentUserData.username);
+    }
+}
+
+async function cancelFollowRequest(targetUserId) {
+    const currentUserId = await getCurrentUserId();
+    const res = await fetch(`${API_URL}/api/users/cancel-request`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentUserId, targetUserId })
+    });
+    if (res.ok) {
+        __hkxReqAlert('Follow request canceled.', 'Request Canceled', '⏳');
+        loadUserProfile(currentUserData.username);
+    }
+}
+
+async function sendProfileFollowRequest(targetUserId) {
+    const currentUserId = await getCurrentUserId();
+    const res = await fetch(`${API_URL}/api/users/follow`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentUserId, targetUserId }) });
+    if(res.ok) {
+        const btn = document.getElementById(`followBtn-${targetUserId}`);
+        if (btn) { btn.innerText = "Requested ⏳"; btn.disabled = true; btn.style.opacity = "0.7"; }
+    }
+}
+
+function switchProfileTab(tab) {
+    const tabPosts = document.getElementById('tabMyPosts');
+    const tabReposts = document.getElementById('tabReposts');
+    if (tab === 'posts') { tabPosts.classList.add('active'); tabReposts.classList.remove('active'); loadUserActivityFeed(currentUserData.username, 'posts'); }
+    else { tabReposts.classList.add('active'); tabPosts.classList.remove('active'); loadUserActivityFeed(currentUserData.username, 'reposts'); }
+}
+
+async function loadUserActivityFeed(username, type = 'posts') {
+    try {
+        const userPostsContainer = document.getElementById('userActivityStream');
+        if (!userPostsContainer) return;
+        userPostsContainer.innerHTML = `<div class="post-card"><p style="font-weight:600;">Loading activity...</p></div>`;
+        const viewer = localStorage.getItem('hoknex_user');
+        const endpoint = type === 'reposts' ? `${API_URL}/api/user-reposts/${encodeURIComponent(username)}?viewer=${encodeURIComponent(viewer)}` : `${API_URL}/api/user-posts/${encodeURIComponent(username)}?viewer=${encodeURIComponent(viewer)}`;
+        const res = await fetch(endpoint);
+        if (res.status === 403) { userPostsContainer.innerHTML = `<div class="post-card"><p style="color:var(--accent-coral); font-weight:700;">🔒 Profile is private. You must follow this user to view content.</p></div>`; return; }
+        const posts = await res.json();
+        userPostsContainer.innerHTML = posts.length === 0 ? `<div class="post-card"><p style="font-weight:600;">No ${type} found.</p></div>` : posts.map(post => renderPostCard(post)).join('');
+    } catch (err) { console.error(err); }
+}
+
+function renderPostCard(post) {
     const authorName = post.author ? post.author.name : 'Hoknex Member';
     const authorUsername = post.author ? post.author.username : '';
     const authorDp = post.author && post.author.dpUrl ? post.author.dpUrl : '';
@@ -5832,7 +5874,6 @@ async function submitServerDeletion(clubId) {
     const isAuthor = authorUsername === localStorage.getItem('hoknex_user');
     const postId = post._id || post.id;
     
-    // Retrieve poll data from post object, client storage registry, or content match
     let poll = post.poll;
     if (!poll || !poll.question) {
         try {
@@ -5864,7 +5905,7 @@ async function submitServerDeletion(clubId) {
                                 <div style="position:absolute; top:0; left:0; height:100%; width:${percent}%; background:rgba(59, 130, 246, 0.15); z-index:1;"></div>
                                 <div style="position:relative; display:flex; justify-content:space-between; align-items:center; z-index:2; font-weight:700; font-size:0.88rem;">
                                     <span>${opt.text || opt}</span>
-                                    <span style="color:var(--ink-light); font-size:0.8rem;">${percent}\% (${votes})</span>
+                                    <span style="color:var(--ink-light); font-size:0.8rem;">${percent}% (${votes})</span>
                                 </div>
                             </div>
                         `;
@@ -5875,27 +5916,25 @@ async function submitServerDeletion(clubId) {
         `;
     }
 
-    // Render image with path fix and download button
-// Render campus post image safely with a download button overlay
-let imageHtml = '';
-const rawImg = post.imageUrl || post.img || post.image || '';
-if (rawImg) {
-    let imgSource = rawImg;
-    if (!rawImg.startsWith('http') && !rawImg.startsWith('data:') && !rawImg.startsWith('/')) {
-        imgSource = '/' + rawImg;
+    let imageHtml = '';
+    const rawImg = post.imageUrl || post.img || post.image || '';
+    if (rawImg) {
+        let imgSource = rawImg;
+        if (!rawImg.startsWith('http') && !rawImg.startsWith('data:') && !rawImg.startsWith('/')) {
+            imgSource = '/' + rawImg;
+        }
+        
+        imageHtml = `
+        <div style="margin-top: 1rem; position: relative;">
+            <a href="${imgSource}" target="_blank">
+                <img src="${imgSource}" style="width: 100%; max-height: 350px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block;" onerror="this.style.display='none';" />
+            </a>
+            <a href="${imgSource}" download="hoknex_image.jpg" target="_blank" style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+                📥 Download
+            </a>
+        </div>`;
     }
-    
-    imageHtml = `
-    <div style="margin-top: 1rem; position: relative;">
-        <a href="${imgSource}" target="_blank">
-            <img src="${imgSource}" style="width: 100%; max-height: 350px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block;" onerror="this.style.display='none';" />
-        </a>
-        <a href="${imgSource}" download="hoknex_image.jpg" target="_blank" style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-            📥 Download
-        </a>
-    </div>`;
-}
-    // Render hidden comments/replies with a toggle button
+
     let commentsHtml = '';
     const commentsList = post.comments || post.replies || [];
     if (commentsList.length > 0) {
@@ -5940,7 +5979,7 @@ if (rawImg) {
         </div>
     `;
 }
-    // --- CLOUDINARY CONFIGURATION FOR PROFILE ---
+
 const CLOUDINARY_CLOUD_NAME = 'wnnotcmw';
 const CLOUDINARY_UPLOAD_PRESET = 'hoknex_uploads';
 
@@ -5955,7 +5994,6 @@ async function uploadToCloudinary(file) {
     });
     
     const data = await res.json();
-    
     if (res.ok && data.secure_url) {
         return data.secure_url;
     } else {
@@ -6014,7 +6052,7 @@ async function saveProfileChanges() {
             const finalBanner = updatedUser.bannerUrl || updatedUser.banner || bannerUrl;
 
             console.log("Cloudinary Upload Success! DP URL:", finalDp);
-            alert('Profile updated successfully!');
+            __hkxReqAlert('Profile updated successfully!', 'Profile Saved', '🎉');
 
             const editBox = document.getElementById('editProfileBox');
             if (editBox) editBox.style.display = 'none';
@@ -6054,33 +6092,31 @@ async function saveProfileChanges() {
             }, 400);
         } else {
             const errData = await res.json().catch(() => ({}));
-            alert(errData.error || 'Failed to update profile.');
+            __hkxReqAlert(errData.error || 'Failed to update profile.', 'Profile Error', '⚠️');
         }
     } catch (err) {
         console.error(err);
-        alert(err.message || 'An error occurred while saving profile changes.');
+        __hkxReqAlert(err.message || 'An error occurred while saving profile changes.', 'Profile Error', '⚠️');
     }
 }
-        async function getCurrentUserId() {
-            let uid = localStorage.getItem('hoknex_uid');
-            if (!uid || uid === 'undefined') {
-                const currentUsername = localStorage.getItem('hoknex_user');
-                if (currentUsername) {
-                   const res = await fetch(`${API_URL}/api/users/${encodeURIComponent(currentUsername)}`);
-                    if (res.ok) { uid = (await res.json())._id; localStorage.setItem('hoknex_uid', uid); }
-                }
-            }
-            return uid;
+
+async function getCurrentUserId() {
+    let uid = localStorage.getItem('hoknex_uid');
+    if (!uid || uid === 'undefined') {
+        const currentUsername = localStorage.getItem('hoknex_user');
+        if (currentUsername) {
+           const res = await fetch(`${API_URL}/api/users/${encodeURIComponent(currentUsername)}`);
+            if (res.ok) { uid = (await res.json())._id; localStorage.setItem('hoknex_uid', uid); }
         }
+    }
+    return uid;
+}
 
-      
-
-    async function handlePostSubmit(e) {
+async function handlePostSubmit(e) {
     e.preventDefault();
 
     let content = document.getElementById('postContent').value.trim();
 
-    // Safer file input lookup fallback
     const fileInput = document.getElementById('postImageFile') || document.querySelector('input[type="file"]');
     const imageFile = fileInput && fileInput.files ? fileInput.files[0] : null;
     const username = localStorage.getItem('hoknex_user');
@@ -6107,7 +6143,7 @@ async function saveProfileChanges() {
     }
 
     if (!content && !imageFile && !pollData) {
-        return alert('Please write something, attach an image, or create a poll!');
+        return __hkxReqAlert('Please write something, attach an image, or create a poll!', 'Campus Feed', '💬');
     }
 
     const formData = new FormData();
@@ -6115,7 +6151,6 @@ async function saveProfileChanges() {
     formData.append('username', username || 'Student');
     if (imageFile) formData.append('image', imageFile);
 
-    // FIX: This line was missing, so polls weren't being sent to the server!
     if (pollData) formData.append('poll', JSON.stringify(pollData));
 
     const res = await fetch(`${API_URL}/api/posts`, { method: 'POST', body: formData });
@@ -6143,11 +6178,11 @@ async function saveProfileChanges() {
         const pollWrapper = document.getElementById('pollCreatorWrapper');
         if (pollWrapper) pollWrapper.innerHTML = '';
 
-        alert('🚀 Published successfully for everyone!');
+        __hkxReqAlert('🚀 Published successfully for everyone!', 'Published', '🎉');
         loadPosts();
         if (typeof fetchStats === 'function') fetchStats();
     } else {
-        alert('Failed to publish post.');
+        __hkxReqAlert('Failed to publish post.', 'Publish Error', '⚠️');
     }
 }
 
@@ -6173,56 +6208,56 @@ async function loadPosts() {
     }
 }
 
-        async function deletePost(id) {
-    if(!confirm('Delete this post?')) return;
+async function deletePost(id) {
+    const ok = await __hkxReqConfirm('Delete this post?', 'Delete Post', '🗑️');
+    if(!ok) return;
     try {
         const res = await fetch(`${API_URL}/api/posts/${id}`, { method: 'DELETE' });
         if(res.ok) { 
             if(typeof loadPosts === 'function') loadPosts();
             if(typeof fetchStats === 'function') fetchStats();
         } else {
-            alert('Failed to delete post.');
+            __hkxReqAlert('Failed to delete post.', 'Error', '⚠️');
         }
     } catch(err) {
         console.error('Delete error:', err);
     }
 }
 
-       async function likePost(id) {
-            const userId = await getCurrentUserId();
-            if (!userId) return alert('Sign in required');
-            await fetch(`${API_URL}/api/posts/${id}/like`, {
-                method: 'POST', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify({ userId }) 
-            });
-            loadPosts();
-        }
+async function likePost(id) {
+    const userId = await getCurrentUserId();
+    if (!userId) return __hkxReqAlert('Sign in required', 'Account', '🔐');
+    await fetch(`${API_URL}/api/posts/${id}/like`, {
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' }, 
+        body: JSON.stringify({ userId }) 
+    });
+    loadPosts();
+}
 
-        async function repostPost(id) {
-            const userId = await getCurrentUserId();
-            if (!userId) return alert('Sign in required');
-           const res = await fetch(`${API_URL}/api/posts/${id}/repost`, {
-                method: 'POST', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify({ userId }) 
-            });
-            if (res.ok) {
-                alert('Post reposted successfully! 🔄');
-                loadPosts();
-            } else {
-                alert('Failed to repost.');
-            }
-        }
+async function repostPost(id) {
+    const userId = await getCurrentUserId();
+    if (!userId) return __hkxReqAlert('Sign in required', 'Account', '🔐');
+   const res = await fetch(`${API_URL}/api/posts/${id}/repost`, {
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' }, 
+        body: JSON.stringify({ userId }) 
+    });
+    if (res.ok) {
+        __hkxReqAlert('Post reposted successfully! 🔄', 'Reposted', '🔄');
+        loadPosts();
+    } else {
+        __hkxReqAlert('Failed to repost.', 'Repost Error', '⚠️');
+    }
+}
 
-        async function promptReply(id) {
-    // Create a clean, modern inline prompt container
+async function promptReply(id) {
     const replyText = prompt('Write your campus reply:');
     if (!replyText || !replyText.trim()) return;
     
     const username = localStorage.getItem('hoknex_user');
     if (!username) {
-        alert('Sign in required to reply.');
+        __hkxReqAlert('Sign in required to reply.', 'Account', '🔐');
         return;
     }
 
@@ -6234,20 +6269,23 @@ async function loadPosts() {
         });
 
         if (res.ok) {
-            loadPosts(); // Refresh the feed to show the new reply instantly
+            loadPosts();
         } else {
             const data = await res.json();
-            alert('Failed to send reply: ' + (data.error || 'Please try again.'));
+            __hkxReqAlert('Failed to send reply: ' + (data.error || 'Please try again.'), 'Reply Error', '⚠️');
         }
     } catch (err) {
         console.error('Reply error:', err);
-        alert('Network error while sending reply.');
+        __hkxReqAlert('Network error while sending reply.', 'Network Error', '⚠️');
     }
 }
 
-        function sharePost() { navigator.clipboard.writeText(window.location.href); alert('Link copied!'); }
+function sharePost() {
+    navigator.clipboard.writeText(window.location.href);
+    __hkxReqAlert('Link copied!', 'Copied', '🔗');
+}
 
-      // ============================================================================
+// ============================================================================
 // HOKNEX PEOPLE DISCOVERY STUDIO ENGINE (DP CARDS, WAVE, DIGITAL ID & MATCH)
 // ============================================================================
 let __hoknexPeopleCache = [];
@@ -6416,14 +6454,12 @@ window.renderFilteredPeopleCards = function () {
         return true;
     });
 
-    // Sort results
     list.sort((a, b) => {
         const fA = Array.isArray(a.followers) ? a.followers.length : 0;
         const fB = Array.isArray(b.followers) ? b.followers.length : 0;
         if (sortBy === 'followers') return fB - fA;
         if (sortBy === 'az') return String(a.name || a.username).localeCompare(String(b.name || b.username));
         if (sortBy === 'newest') return String(b._id || '').localeCompare(String(a._id || ''));
-        // 'suggested': boost same department + higher followers
         const deptBoostA = (myDept && (a.department || '').toLowerCase() === myDept) ? 5 : 0;
         const deptBoostB = (myDept && (b.department || '').toLowerCase() === myDept) ? 5 : 0;
         return (fB + deptBoostB) - (fA + deptBoostA);
@@ -6467,7 +6503,6 @@ function __buildPersonCardHtml(u, idx = 0) {
         followBtnHtml = `<button type="button" onclick="toggleFollowFromPeopleCard('${uid}','${uname}')" style="flex:1; background:rgba(245,158,11,0.15); color:#f59e0b; border:1px solid rgba(245,158,11,0.4); border-radius:10px; padding:8px 10px; font-size:0.78rem; font-weight:800; cursor:pointer;">⏳ Requested</button>`;
     }
 
-    // Back Side: Shareable Digital Campus ID Card
     if (isFlipped) {
         return `
             <div style="background:linear-gradient(155deg,#0f172a,#1e1b4b); border:1px solid rgba(167,139,250,0.45); border-radius:20px; padding:16px; color:#f8fafc; box-shadow:0 12px 30px rgba(15,23,42,0.35); display:flex; flex-direction:column; justify-content:space-between; min-height:235px;">
@@ -6491,7 +6526,6 @@ function __buildPersonCardHtml(u, idx = 0) {
         `;
     }
 
-    // Front Side: Creator Card with DP, Stats, Wave & Follow
     return `
         <div style="background:var(--paper); border:1px solid var(--border); border-radius:20px; overflow:hidden; box-shadow:var(--shadow-card); display:flex; flex-direction:column; justify-content:space-between; transition:transform 0.18s ease;">
             <div>
@@ -6541,7 +6575,7 @@ window.copyHoknexMemberLink = function (uname) {
     const share = `${window.location.origin}/feed?user=${encodeURIComponent(uname)} (@${uname})`;
     if (navigator.clipboard) navigator.clipboard.writeText(share).catch(() => {});
     if (typeof showHoknexToast === 'function') showHoknexToast(`Copied @${uname} profile link!`);
-    else alert(`Copied @${uname} profile link!`);
+    else __hkxReqAlert(`Copied @${uname} profile link!`, 'Link Copied', '🔗');
 };
 
 window.toggleFollowFromPeopleCard = async function (targetUserId, targetUsername) {
@@ -6558,7 +6592,6 @@ window.toggleFollowFromPeopleCard = async function (targetUserId, targetUsername
             await searchUsers();
             if (typeof fetchStats === 'function') fetchStats();
         } else {
-            // Fallback to profile view if custom follow endpoint differs
             if (typeof viewUserProfile === 'function') viewUserProfile(targetUsername);
         }
     } catch (_) {
@@ -6580,7 +6613,7 @@ window.sendWaveIcebreaker = async function (targetUsername) {
             })
         });
         if (typeof showHoknexToast === 'function') showHoknexToast(`Sent 👋 Wave to @${targetUsername}!`);
-        else alert(`Sent 👋 Wave to @${targetUsername}!`);
+        else __hkxReqAlert(`Sent 👋 Wave to @${targetUsername}!`, 'Wave Sent', '👋');
     } catch (_) {}
 };
 
@@ -6698,14 +6731,10 @@ function showPinterestConfirm(message, onConfirm) {
 function updateDiscoverHeaderStats() {
     const currentLoggedInUser = localStorage.getItem('hoknex_user');
     
-    // Filter pins strictly authored by the logged-in user
     const myPins = (typeof cachedPinsMemory !== 'undefined') ? cachedPinsMemory.filter(p => p.author === currentLoggedInUser) : [];
     const totalPinsCount = myPins.length;
-    
-    // Total likes received across all your uploaded pins
     const totalLikesCount = myPins.reduce((sum, p) => sum + (p.likes || 0), 0);
     
-    // Your personal hooks count (from your real hook counts storage)
     let totalHooksCount = 0;
     try {
         let allCounts = JSON.parse(localStorage.getItem('hoknex_real_hook_counts') || '{}');
@@ -6721,6 +6750,7 @@ function updateDiscoverHeaderStats() {
         `;
     }
 }
+
 // --- 3. CLOUDINARY AUTO QUALITY ENHANCEMENT ---
 async function uploadToCloudinary(file) {
     const formData = new FormData();
@@ -6896,7 +6926,6 @@ async function hydratePinAvatars() {
     }
 }
 
-// --- 6. RENDER PINS HTML WITH CLICKABLE PROFILE & AVATAR ---
 function renderPinsHtml(pins) {
     if (!Array.isArray(pins) || pins.length === 0) {
         return `<p style="grid-column: 1/-1; text-align:center; font-weight:600; color:var(--ink-light); padding:2rem;">No pins found. Be the first to upload one!</p>`;
@@ -7228,6 +7257,25 @@ async function filterPins(category) {
 // ============================================================================
 // HOKNEX EVENT, RSVP & PROFESSIONAL APP-STYLE QR SCANNER + MANUAL FALLBACK
 // ============================================================================
+function __hkxEvAlert(msg, title = 'Hoknex', emoji = '✨') {
+    if (typeof window.showHoknexAlert === 'function') {
+        window.showHoknexAlert(msg, title, emoji);
+    } else if (typeof window.showHoknexAppPopup === 'function') {
+        window.showHoknexAppPopup(msg, title, emoji);
+    } else {
+        window.alert(msg);
+    }
+}
+
+async function __hkxEvConfirm(msg, title = 'Confirm Action', emoji = '⚡') {
+    if (typeof window.showHoknexConfirm === 'function') {
+        return await window.showHoknexConfirm(msg, title, emoji);
+    }
+    if (typeof window.showHoknexAppConfirm === 'function') {
+        return await window.showHoknexAppConfirm(msg, title, emoji);
+    }
+    return window.confirm(msg);
+}
 
 let html5QrCode = null;
 window.approvedOrganizersList = ['admin', 'aditya', 'bittu_lal'];
@@ -7398,7 +7446,7 @@ async function verifyTypedTicketCode() {
     const input = document.getElementById('manualTicketCodeInput');
     const ticketId = input ? input.value.trim() : '';
     if (!ticketId) {
-        alert("Please enter a valid Ticket ID!");
+        __hkxEvAlert("Please enter a valid Ticket ID!", "Ticket Verify", "🎟️");
         return;
     }
     
@@ -7494,13 +7542,13 @@ async function verifyTicketCode(ticketId) {
 
         const result = await response.json();
         if (response.ok) {
-            alert(`✅ ${result.message}\n\n👤 Attendee: @${result.attendee.username}\n📅 Event: ${result.eventTitle}\n🎫 Ticket ID: ${result.attendee.ticketId}`);
+            __hkxEvAlert(`✅ ${result.message}\n\n👤 Attendee: @${result.attendee.username}\n📅 Event: ${result.eventTitle}\n🎫 Ticket ID: ${result.attendee.ticketId}`, "Ticket Verified", "✅");
         } else {
-            alert(`❌ Verification Failed: ${result.error}`);
+            __hkxEvAlert(`❌ Verification Failed: ${result.error}`, "Verification Failed", "⚠️");
         }
     } catch (err) {
         console.error("Verification error:", err);
-        alert("❌ Error processing ticket verification.");
+        __hkxEvAlert("❌ Error processing ticket verification.", "Verification Error", "⚠️");
     }
 }
 
@@ -7532,7 +7580,7 @@ async function submitEnhancedEvent() {
     const author = localStorage.getItem('hoknex_user') || 'Guest';
 
     if (!title || !location) {
-        alert("Please fill in the title and location!");
+        __hkxEvAlert("Please fill in the title and location!", "Create Event", "📅");
         return;
     }
 
@@ -7569,7 +7617,7 @@ async function submitEnhancedEvent() {
             loadEvents('explore');
         } else {
             const errorData = await res.json();
-            alert("Database Error: " + (errorData.error || "Validation Failed."));
+            __hkxEvAlert("Database Error: " + (errorData.error || "Validation Failed."), "Event Error", "⚠️");
         }
     } catch (err) {
         console.error("Failed to create event", err);
@@ -7603,7 +7651,7 @@ async function handleRSVP(eventId, eventTitle, eventLoc, type, price, visibility
             "theme": { "color": "#3B82F6" },
             "prefill": { "name": username, "contact": "" },
             "handler": async function (response) {
-                alert(`Payment successful! UPI Ref: ${response.razorpay_payment_id}\nGenerating your secure ticket... 🎟️`);
+                __hkxEvAlert(`Payment successful! UPI Ref: ${response.razorpay_payment_id}\nGenerating your secure ticket... 🎟️`, "Payment Complete", "🎉");
                 await processRSVPAndGenerateTicket(eventId, eventTitle, eventLoc, type, username, campusUser, campusPass);
             }
         };
@@ -7625,7 +7673,7 @@ async function processRSVPAndGenerateTicket(eventId, eventTitle, eventLoc, type,
 
         if (!res.ok) {
             const data = await res.json();
-            alert("❌ ACCESS DENIED: " + (data.error || "RSVP failed"));
+            __hkxEvAlert("❌ ACCESS DENIED: " + (data.error || "RSVP failed"), "Access Denied", "⚠️");
             return; 
         }
 
@@ -7687,10 +7735,11 @@ function generateTicketQR(eventId, eventTitle, eventLoc, type, passedTicketId) {
 
 // --- 6. EVENT MANAGEMENT & UTILITIES ---
 async function deleteEvent(eventId) {
-    if(!confirm("Are you sure you want to delete this event?")) return;
+    const ok = await __hkxEvConfirm("Are you sure you want to delete this event?", "Delete Event", "🗑️");
+    if(!ok) return;
     const res = await fetch(`${API_URL}/api/events/${eventId}`, { method: 'DELETE' });
     if(res.ok) {
-        alert("Event Deleted 🗑️");
+        __hkxEvAlert("Event Deleted 🗑️", "Deleted", "🗑️");
         loadEvents('explore');
     }
 }
@@ -7698,7 +7747,7 @@ async function deleteEvent(eventId) {
 function copyInviteLink(eventId) {
     const inviteUrl = `${window.location.origin}${window.location.pathname}?invite=${eventId}`;
     navigator.clipboard.writeText(inviteUrl).then(() => {
-        alert(`🔒 Secret Invite Link Copied!\n\n${inviteUrl}\n\nSend this to your friends. They must use this link to see the event!`);
+        __hkxEvAlert(`🔒 Secret Invite Link Copied!\n\n${inviteUrl}\n\nSend this to your friends. They must use this link to see the event!`, "Invite Link Copied", "🔗");
     });
 }
 
@@ -7714,7 +7763,7 @@ function viewUserProfile(username) {
 function applyToHost() {
     const currentUser = localStorage.getItem('hoknex_user') || 'Guest';
     if (currentUser === 'Guest') {
-        alert("Please log in first to apply for Organizer status!");
+        __hkxEvAlert("Please log in first to apply for Organizer status!", "Organizer Status", "🔐");
         return;
     }
     const organizerModal = document.getElementById('organizerModal');
@@ -7727,7 +7776,7 @@ async function submitOrganizerApp() {
     const currentUser = localStorage.getItem('hoknex_user');
 
     if (!orgName || !desc) {
-        alert("Please fill in all fields!");
+        __hkxEvAlert("Please fill in all fields!", "Organizer Application", "🚀");
         return;
     }
 
@@ -7743,14 +7792,14 @@ async function submitOrganizerApp() {
             if (orgModal) orgModal.style.display = 'none';
             if(document.getElementById('appOrg')) document.getElementById('appOrg').value = '';
             if(document.getElementById('appDesc')) document.getElementById('appDesc').value = '';
-            alert(`🎉 Application Submitted! The Hoknex team will review your application for ${orgName} shortly.`);
+            __hkxEvAlert(`🎉 Application Submitted! The Hoknex team will review your application for ${orgName} shortly.`, "Application Sent", "🎉");
         } else {
             const errData = await res.json();
-            alert("Database Error: " + (errData.error || "Failed to submit."));
+            __hkxEvAlert("Database Error: " + (errData.error || "Failed to submit."), "Application Error", "⚠️");
         }
     } catch (err) {
         console.error("Submission failed", err);
-        alert("Network error.");
+        __hkxEvAlert("Network error.", "Network Error", "⚠️");
     }
 }
 
@@ -7821,7 +7870,7 @@ async function submitLostFoundItem() {
     const dropBox = document.getElementById('lnfDropBox').value;
     const author = localStorage.getItem('hoknex_user') || 'Student';
 
-    if (!title || !desc) return alert('Please provide an item name and description!');
+    if (!title || !desc) return __hkxEvAlert('Please provide an item name and description!', 'Lost & Found', '🎒');
 
     const newItem = {
         id: Date.now().toString(),
@@ -7854,7 +7903,7 @@ async function submitLostFoundItem() {
     const modal = document.getElementById('lnfModal');
     if (modal) modal.remove();
     loadLostFoundItems();
-    alert(`📢 ${type} report broadcasted to campus!`);
+    __hkxEvAlert(`📢 ${type} report broadcasted to campus!`, 'Report Broadcasted', '📢');
 }
 
 // 1. Secure Frontend Delete Handler
@@ -7866,11 +7915,12 @@ async function deleteLnfItem(itemId, itemAuthor) {
 
     // Prevent local tampering
     if (currentUser !== authorSafe) {
-        alert("🔒 Unauthorized: You can only delete your own Lost & Found reports.");
+        __hkxEvAlert("🔒 Unauthorized: You can only delete your own Lost & Found reports.", "Unauthorized", "🔒");
         return;
     }
 
-    if (!confirm("Are you sure you want to delete this report?")) return;
+    const ok = await __hkxEvConfirm("Are you sure you want to delete this report?", "Delete Report", "🗑️");
+    if (!ok) return;
 
     // Send delete request with the username for backend verification
     try {
@@ -7882,7 +7932,7 @@ async function deleteLnfItem(itemId, itemAuthor) {
 
         if (!res.ok) {
             const errData = await res.json();
-            alert("Delete failed: " + (errData.error || "Unauthorized"));
+            __hkxEvAlert("Delete failed: " + (errData.error || "Unauthorized"), "Delete Error", "⚠️");
             return;
         }
     } catch(e) {
@@ -7896,7 +7946,7 @@ async function deleteLnfItem(itemId, itemAuthor) {
     
     // Refresh UI
     loadLostFoundItems();
-    alert("Report deleted successfully! 🗑️");
+    __hkxEvAlert("Report deleted successfully! 🗑️", "Deleted", "🗑️");
 }
 
 // 2. Card Renderer with Safe, Native Owner Check
@@ -8185,7 +8235,7 @@ function togglePollCreator() {
                 </div>
                 <input type="text" id="pollQuestion" placeholder="Ask a poll question..." style="width:100%; padding:8px; margin-bottom:8px; border-radius:6px; border:1px solid var(--border); background:var(--paper); color:var(--ink); font-weight:600; outline:none;">
                 <input type="text" id="pollOpt1" placeholder="Option 1" style="width:100%; padding:6px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border); background:var(--paper); color:var(--ink); font-weight:600; outline:none;">
-                <input type="text" id="pollOpt2" placeholder="Option 2" style="width:100%; padding:6px; border-radius:6px; border:1px solid var(--border); background:var(--paper); color:var(--ink); font-weight:600; outline:none;">
+                <input type="text" id="pollOpt2" placeholder="Option 2" style="width:100%; padding:6px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border); background:var(--paper); color:var(--ink); font-weight:600; outline:none;">
                 <input type="text" id="pollOpt3" placeholder="Option 3 (Optional)" style="width:100%; padding:6px; border-radius:6px; border:1px solid var(--border); background:var(--paper); color:var(--ink); font-weight:600; outline:none;">
             </div>
         `;
@@ -8268,12 +8318,12 @@ async function votePoll(postId, optionIndex) {
         pollsState[currentUser] = optionIndex;
         localStorage.setItem(`hoknex_poll_votes_${postId}`, JSON.stringify(pollsState));
 
-        alert('Vote recorded successfully! 🗳️');
+        __hkxEvAlert('Vote recorded successfully! 🗳️', 'Poll Vote', '🗳️');
         if (typeof loadPosts === 'function') loadPosts();
         else location.reload(); // Instantly refresh feed to show updated vote counts
     } catch (err) {
         console.error('Vote error:', err);
-        alert('Error recording vote: ' + err.message);
+        __hkxEvAlert('Error recording vote: ' + err.message, 'Poll Error', '⚠️');
     }
 }
 
@@ -8534,33 +8584,33 @@ async function loadLostFoundItems() {
                         delBtn.style.cssText = 'background: rgba(239, 68, 68, 0.1); color: var(--accent-coral); border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; cursor: pointer; margin-left: 10px;';
                         
                         // Attach the secure click event
-                        delBtn.onclick = function() {
-                            if(confirm("Are you sure you want to delete this report?")) {
-                                // Secure Delete Request sent to Server with Username payload
-                              fetch(`${API_URL}/api/lostfound/${itemId}`, {
-                                    method: 'DELETE',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ username: currentUser })
-                                })
-                                .then(res => {
-                                    if (!res.ok) throw new Error("Unauthorized deletion");
-                                    return res.json();
-                                })
-                                .then(() => {
-                                    // Delete from Local Storage
-                                    let localItems = JSON.parse(localStorage.getItem('hoknex_lnf_items')) || [];
-                                    localItems = localItems.filter(item => item.id !== itemId);
-                                    localStorage.setItem('hoknex_lnf_items', JSON.stringify(localItems));
-                                    
-                                    // Remove card from screen instantly
-                                    card.remove();
-                                    alert("Report deleted successfully! 🗑️");
-                                })
-                                .catch(err => {
-                                    console.error(err);
-                                    alert("❌ Failed to delete: You can only delete your own reports.");
-                                });
-                            }
+                        delBtn.onclick = async function() {
+                            const ok = await __hkxEvConfirm("Are you sure you want to delete this report?", "Delete Report", "🗑️");
+                            if (!ok) return;
+                            // Secure Delete Request sent to Server with Username payload
+                            fetch(`${API_URL}/api/lostfound/${itemId}`, {
+                                method: 'DELETE',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ username: currentUser })
+                            })
+                            .then(res => {
+                                if (!res.ok) throw new Error("Unauthorized deletion");
+                                return res.json();
+                            })
+                            .then(() => {
+                                // Delete from Local Storage
+                                let localItems = JSON.parse(localStorage.getItem('hoknex_lnf_items')) || [];
+                                localItems = localItems.filter(item => item.id !== itemId);
+                                localStorage.setItem('hoknex_lnf_items', JSON.stringify(localItems));
+                                
+                                // Remove card from screen instantly
+                                card.remove();
+                                __hkxEvAlert("Report deleted successfully! 🗑️", "Deleted", "🗑️");
+                            })
+                            .catch(err => {
+                                console.error(err);
+                                __hkxEvAlert("❌ Failed to delete: You can only delete your own reports.", "Delete Error", "⚠️");
+                            });
                         };
                         
                         // Inject it into the screen!
@@ -8571,16 +8621,39 @@ async function loadLostFoundItems() {
         });
     }, 1000); // Scans the screen every 1 second
 
+    </script>
+
 // --- SERVER-CONNECTED CAMPUS HUB ENGINE ---
 
 // 1. Marketplace Functions
+<script>
+function __hkxHubAlert(msg, title = 'Hoknex', emoji = '✨') {
+    if (typeof window.showHoknexAlert === 'function') {
+        window.showHoknexAlert(msg, title, emoji);
+    } else if (typeof window.showHoknexAppPopup === 'function') {
+        window.showHoknexAppPopup(msg, title, emoji);
+    } else {
+        window.alert(msg);
+    }
+}
+
+async function __hkxHubConfirm(msg, title = 'Confirm Action', emoji = '⚡') {
+    if (typeof window.showHoknexConfirm === 'function') {
+        return await window.showHoknexConfirm(msg, title, emoji);
+    }
+    if (typeof window.showHoknexAppConfirm === 'function') {
+        return await window.showHoknexAppConfirm(msg, title, emoji);
+    }
+    return window.confirm(msg);
+}
+
 async function submitMarketItem() {
     const title = document.getElementById('marketTitle').value.trim();
     const price = document.getElementById('marketPrice').value.trim();
     const contact = document.getElementById('marketContact').value.trim();
     const author = localStorage.getItem('hoknex_user') || 'Student';
 
-    if (!title || !price) return alert('Please provide an item name and price!');
+    if (!title || !price) return __hkxHubAlert('Please provide an item name and price!', 'Marketplace', '🛍️');
 
     await fetch(`${API_URL}/api/market`, {
         method: 'POST',
@@ -8589,7 +8662,7 @@ async function submitMarketItem() {
     });
 
     loadMarketplaceItems();
-    alert('Listing published to server marketplace! 🛍️');
+    __hkxHubAlert('Listing published to server marketplace! 🛍️', 'Marketplace', '🎉');
 }
 
 async function loadMarketplaceItems() {
@@ -8621,7 +8694,7 @@ async function loadMarketplaceItems() {
 // 2. Whispers Functions
 async function submitWhisper() {
     const content = document.getElementById('whisperContent').value.trim();
-    if (!content) return alert('Whisper cannot be empty!');
+    if (!content) return __hkxHubAlert('Whisper cannot be empty!', 'Whispers Wall', '🤫');
 
     await fetch(`${API_URL}/api/whispers`, {
         method: 'POST',
@@ -8631,7 +8704,7 @@ async function submitWhisper() {
 
     document.getElementById('whisperContent').value = '';
     loadWhispers();
-    alert('Anonymous whisper posted live to the server wall! 🤫');
+    __hkxHubAlert('Anonymous whisper posted live to the server wall! 🤫', 'Whisper Posted', '🕶️');
 }
 
 async function loadWhispers() {
@@ -8662,7 +8735,7 @@ async function loadWhispers() {
 // 3. Study Jam & Leaderboard Functions
 async function logStudyHours() {
     const hours = parseFloat(document.getElementById('studyHoursInput').value);
-    if (isNaN(hours) || hours <= 0) return alert('Please enter valid study hours.');
+    if (isNaN(hours) || hours <= 0) return __hkxHubAlert('Please enter valid study hours.', 'Study Jam', '⏱️');
 
     const username = localStorage.getItem('hoknex_user') || 'Student';
 
@@ -8674,7 +8747,7 @@ async function logStudyHours() {
 
     document.getElementById('studyHoursInput').value = '';
     loadStudyLeaderboard();
-    alert(`Logged ${hours} focus hours to server database! 🚀`);
+    __hkxHubAlert(`Logged ${hours} focus hours to server database! 🚀`, 'Hours Logged', '🚀');
 }
 
 async function loadStudyLeaderboard() {
@@ -8771,7 +8844,7 @@ window.openPollCreatorModal = function() {
     const opt1 = prompt('Enter Option 1:');
     const opt2 = prompt('Enter Option 2:');
     if (!opt1 || !opt2) {
-        alert('A poll requires at least 2 options.');
+        __hkxHubAlert('A poll requires at least 2 options.', 'Create Poll', '📊');
         return;
     }
 
@@ -8783,7 +8856,7 @@ window.openPollCreatorModal = function() {
         ]
     };
 
-    alert('Poll attached successfully! Now click "Publish now" to share your post.');
+    __hkxHubAlert('Poll attached successfully! Now click "Publish now" to share your post.', 'Poll Attached', '📊');
 };
 
 
@@ -8890,7 +8963,7 @@ window.castUniversalVote = async function(postId, optionIndex) {
         }
     } catch (err) {
         console.error('Vote error:', err);
-        alert('Error recording vote.');
+        __hkxHubAlert('Error recording vote.', 'Poll Error', '⚠️');
     }
 };
 
@@ -8929,7 +9002,7 @@ window.publishPostWithPoll = async function(e) {
     }
 
     if (!content && !imageFile && !pollData) {
-        alert('Please write something, attach an image, or add a poll with at least 2 options!');
+        __hkxHubAlert('Please write something, attach an image, or add a poll with at least 2 options!', 'Publish Post', '💬');
         return;
     }
 
@@ -8962,12 +9035,12 @@ window.publishPostWithPoll = async function(e) {
         const pollWrapper = document.getElementById('pollCreatorWrapper');
         if (pollWrapper) pollWrapper.innerHTML = '';
 
-        alert('🚀 Published successfully for everyone!');
+        __hkxHubAlert('🚀 Published successfully for everyone!', 'Published', '🎉');
         if (typeof loadPosts === 'function') loadPosts();
         if (typeof fetchStats === 'function') fetchStats();
     } catch (err) {
         console.error('Publish error:', err);
-        alert('Error publishing post. Check your server connection.');
+        __hkxHubAlert('Error publishing post. Check your server connection.', 'Publish Error', '⚠️');
     }
 };
 
@@ -9052,7 +9125,7 @@ window.submitMarketItem = async function() {
     const contact = document.getElementById('marketContact').value.trim();
     const author = localStorage.getItem('hoknex_user') || 'Student';
 
-    if (!title || !price) return alert('Please provide an item name and price!');
+    if (!title || !price) return __hkxHubAlert('Please provide an item name and price!', 'Marketplace', '🛍️');
 
     await fetch(`${API_URL}/api/market`, {
         method: 'POST',
@@ -9061,7 +9134,7 @@ window.submitMarketItem = async function() {
     });
 
     loadMarketplaceItems();
-    alert('Listing published to server marketplace! 🛍️');
+    __hkxHubAlert('Listing published to server marketplace! 🛍️', 'Marketplace', '🎉');
 };
 
 window.loadMarketplaceItems = async function() {
@@ -9090,14 +9163,14 @@ window.loadMarketplaceItems = async function() {
 
 window.buyMarketItem = function(title, author) {
     const buyer = localStorage.getItem('hoknex_user') || 'Student';
-    if (buyer === author) return alert("You can't buy your own item! 😅");
-    alert(`🎉 Success! Interest sent to @${author} for "${title}". Please connect to the seller by the contact information! 🤝`);
+    if (buyer === author) return __hkxHubAlert("You can't buy your own item! 😅", 'Marketplace', '🛍️');
+    __hkxHubAlert(`🎉 Success! Interest sent to @${author} for "${title}". Please connect to the seller by the contact information! 🤝`, 'Interest Sent', '🤝');
 };
 
 // --- WHISPERS LOGIC ---
 window.submitWhisper = async function() {
     const content = document.getElementById('whisperContent').value.trim();
-    if (!content) return alert('Whisper cannot be empty!');
+    if (!content) return __hkxHubAlert('Whisper cannot be empty!', 'Whispers Wall', '🤫');
     await fetch(`${API_URL}/api/whispers`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -9105,7 +9178,7 @@ window.submitWhisper = async function() {
     });
     document.getElementById('whisperContent').value = '';
     loadWhispers();
-    alert('Anonymous whisper posted live! 🤫');
+    __hkxHubAlert('Anonymous whisper posted live to the server wall! 🤫', 'Whisper Posted', '🕶️');
 };
 
 window.loadWhispers = async function() {
@@ -9146,7 +9219,7 @@ window.startFocusTimer = function() {
         } else {
             clearInterval(timerInterval);
             timerInterval = null;
-            alert('🎉 Focus sprint completed! 0.5 hours logged to leaderboard!');
+            __hkxHubAlert('🎉 Focus sprint completed! 0.5 hours logged to leaderboard!', 'Sprint Complete', '🎉');
             document.getElementById('studyHoursInput').value = '0.5';
             logStudyHours();
             resetFocusTimer();
@@ -9164,7 +9237,7 @@ window.resetFocusTimer = function() {
 
 window.logStudyHours = async function() {
     const hours = parseFloat(document.getElementById('studyHoursInput').value);
-    if (isNaN(hours) || hours <= 0) return alert('Please enter valid study hours.');
+    if (isNaN(hours) || hours <= 0) return __hkxHubAlert('Please enter valid study hours.', 'Study Jam', '⏱️');
     const username = localStorage.getItem('hoknex_user') || 'Student';
     await fetch(`${API_URL}/api/study`, {
         method: 'POST',
@@ -9173,7 +9246,7 @@ window.logStudyHours = async function() {
     });
     document.getElementById('studyHoursInput').value = '';
     loadStudyLeaderboard();
-    alert(`Logged ${hours} focus hours! 🚀`);
+    __hkxHubAlert(`Logged ${hours} focus hours! 🚀`, 'Hours Logged', '🚀');
 };
 
 window.loadStudyLeaderboard = async function() {
@@ -9684,7 +9757,7 @@ window.openEditProfile = function() {
             __selectedLayerId = newId;
             renderDraggableLayers();
         } catch (err) {
-            alert('Photo insert failed: ' + err.message);
+            __hkxHubAlert('Photo insert failed: ' + err.message, 'Story Studio', '⚠️');
         } finally {
             input.value = '';
             if (btn) { btn.disabled = false; btn.innerText = 'Post Story 🚀'; }
@@ -9945,10 +10018,10 @@ window.openEditProfile = function() {
                 body: JSON.stringify({ friends: __closeFriendsCache })
             });
             if (!res.ok) throw new Error('Failed to save');
-            alert('Close Friends saved! 💚');
+            __hkxHubAlert('Close Friends saved! 💚', 'Close Friends', '💚');
             closeCloseFriendsModal();
         } catch (err) {
-            alert('Error saving Close Friends: ' + err.message);
+            __hkxHubAlert('Error saving Close Friends: ' + err.message, 'Close Friends', '⚠️');
         }
     };
 
@@ -10021,7 +10094,7 @@ window.openEditProfile = function() {
                 vidEl.style.display = 'block';
                 camCtrl.style.display = 'flex';
             } catch (_) {
-                alert('Camera permission denied or unavailable.');
+                __hkxHubAlert('Camera permission denied or unavailable.', 'Story Camera', '📷');
                 switchStoryCreatorMode('text');
             }
         }
@@ -10060,7 +10133,7 @@ window.openEditProfile = function() {
             await new Promise(resolve => { tempVid.onloadedmetadata = resolve; tempVid.onerror = resolve; });
             if (tempVid.duration && tempVid.duration > MAX_STORY_SECONDS) {
                 input.value = '';
-                return alert('Stories can be up to 60 seconds long (like Instagram). Please choose a video of 60s or shorter.');
+                return __hkxHubAlert('Stories can be up to 60 seconds long (like Instagram). Please choose a video of 60s or shorter.', 'Story Video Limit', '🎬');
             }
             imgEl.style.display = 'none';
             vidEl.srcObject = null;
@@ -10080,7 +10153,7 @@ window.openEditProfile = function() {
             __creatorMediaUrl = await uploadBlobToCloudinary(file, isVideo ? 'video' : 'image');
             __creatorMediaType = isVideo ? 'video' : 'image';
         } catch (err) {
-            alert('Upload failed: ' + err.message);
+            __hkxHubAlert('Upload failed: ' + err.message, 'Upload Error', '⚠️');
         } finally {
             btn.disabled = false;
             btn.innerText = 'Post Story 🚀';
@@ -10288,7 +10361,7 @@ window.openEditProfile = function() {
         const pollB = (document.getElementById('storyPollB')?.value || '').trim();
 
         if (!finalMediaUrl && !layersText && !pollQ) {
-            return alert('Add a photo, video, text, sticker, or poll first!');
+            return __hkxHubAlert('Add a photo, video, text, sticker, or poll first!', 'New Story', '✨');
         }
 
         const btn = document.getElementById('publishStoryBtn');
@@ -10327,7 +10400,7 @@ window.openEditProfile = function() {
             closeHoknexStoryCreator();
             await loadHoknexStories();
         } catch (err) {
-            alert('Error posting story: ' + err.message);
+            __hkxHubAlert('Error posting story: ' + err.message, 'Story Error', '⚠️');
         } finally {
             btn.disabled = false;
             btn.innerText = 'Post Story 🚀';
@@ -10616,7 +10689,7 @@ window.openEditProfile = function() {
         if (targetUsername && typeof window.loadMessages === 'function') {
             window.loadMessages(targetUsername);
         }
-        alert(`Sent ${emoji} to @${targetUsername} chat!`);
+        __hkxHubAlert(`Sent ${emoji} to @${targetUsername} chat!`, 'Story Reaction', emoji);
     };
 
     window.sendHoknexStoryReply = async function (storyId) {
@@ -10644,13 +10717,15 @@ window.openEditProfile = function() {
         if (targetUsername && typeof window.loadMessages === 'function') {
             window.loadMessages(targetUsername);
         }
-        alert(`Reply sent to @${targetUsername} chat!`);
+        __hkxHubAlert(`Reply sent to @${targetUsername} chat!`, 'Story Reply', '💬');
     };
 
     window.deleteCurrentHoknexStory = async function () {
         const group = __storyGroups[__activeGroupIdx];
         const story = group && group.items[__activeItemIdx];
-        if (!story || !confirm('Delete this story?')) return;
+        if (!story) return;
+        const ok = await __hkxHubConfirm('Delete this story?', 'Delete Story', '🗑️');
+        if (!ok) return;
         await fetch(`${STORY_API}/api/stories/${story._id}`, { method: 'DELETE' }).catch(() => {});
         closeHoknexStoryViewer();
     };
@@ -10670,7 +10745,7 @@ window.openEditProfile = function() {
         const group = __storyGroups[__activeGroupIdx];
         const story = group && group.items[__activeItemIdx];
         const me = currentUser();
-        if (!story || story.username !== me) return alert('You can only highlight your own stories.');
+        if (!story || story.username !== me) return __hkxHubAlert('You can only highlight your own stories.', 'Highlights', '★');
 
         const item = {
             type: story.type || 'image',
@@ -10692,7 +10767,7 @@ window.openEditProfile = function() {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: me, highlightId: __highlightsCache[num - 1]._id, item })
                 });
-                alert('Saved to Highlight! ★');
+                __hkxHubAlert('Saved to Highlight! ★', 'Highlights', '★');
                 await loadHighlightsAndCloseFriends();
                 return;
             }
@@ -10701,7 +10776,7 @@ window.openEditProfile = function() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username: me, title: pick.trim(), coverUrl: item.mediaUrl, item })
             });
-            alert(`Saved to new highlight "${pick.trim()}"! ★`);
+            __hkxHubAlert(`Saved to new highlight "${pick.trim()}"! ★`, 'Highlights', '★');
             await loadHighlightsAndCloseFriends();
         } else {
             const title = (prompt('Name your first Highlight:') || 'Favorites').trim();
@@ -10711,7 +10786,7 @@ window.openEditProfile = function() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username: me, title, coverUrl: item.mediaUrl, item })
             });
-            alert(`Saved to highlight "${title}"! ★`);
+            __hkxHubAlert(`Saved to highlight "${title}"! ★`, 'Highlights', '★');
             await loadHighlightsAndCloseFriends();
         }
     };
@@ -10756,7 +10831,8 @@ window.openEditProfile = function() {
     };
 
     window.deleteHighlightAlbum = async function (id) {
-        if (!confirm('Delete this Highlight album?')) return;
+        const ok = await __hkxHubConfirm('Delete this Highlight album?', 'Delete Highlight', '🗑️');
+        if (!ok) return;
         await fetch(`${STORY_API}/api/stories/highlights/${id}`, { method: 'DELETE' });
         closeHoknexStoryViewer();
         await loadHighlightsAndCloseFriends();
