@@ -9,6 +9,7 @@
     <meta name="description" content="Design, issue, and verify certificates, posters, banners, multi-page PDFs, and AI media in Hoknex Studio. Open to everyone worldwide.">
     <link rel="canonical" href="https://hoknex.com/studio.html">
     <link rel="icon" type="image/jpeg" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+    <link rel="apple-touch-icon" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
@@ -110,29 +111,34 @@
         .brand-mark {
             display: inline-flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.65rem;
             text-decoration: none;
             color: var(--ink-primary);
             font-family: 'Playfair Display', serif;
-            font-size: 1.3rem;
+            font-size: 1.32rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             cursor: pointer;
         }
 
-        .brand-monogram {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: var(--accent);
-            color: var(--accent-contrast);
+        .brand-logo-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #E6FFFF;
+            border: 2px solid #14C8C8;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Playfair Display', serif;
-            font-weight: 800;
-            font-size: 1rem;
+            overflow: hidden;
             flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(20, 200, 200, 0.24);
+        }
+        .brand-logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .header-right { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
@@ -387,32 +393,104 @@
         .qr-frame { background: #FFFFFF; padding: 7px; border-radius: 8px; display: inline-block; border: 1px solid var(--border-hairline); }
         .bg-preview-thumb { width: 100%; max-height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border-hairline); margin-bottom: 1rem; display: none; }
 
-        /* Hoknex Movement Banner in Studio Footer */
-        .studio-movement-footer {
-            background: var(--bg-surface);
-            border-top: 1px solid var(--border-strong);
-            padding: 2.25rem 2.5rem;
-            margin-top: 2.5rem;
+        /* ==========================================================================
+           HOKNEX UNIFIED DARK-TEAL ECOSYSTEM FOOTER (MATCHING HOME PAGE)
+           ========================================================================== */
+        .hoknex-footer-multi {
+            background: #081C24;
+            color: #F7FCFC;
+            padding: 3.8rem 3.5rem 2.4rem 3.5rem;
+            margin-top: 3rem;
+            border-top: 4px solid #14C8C8;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
         }
-        .studio-movement-inner {
-            max-width: 1280px;
-            margin: 0 auto;
+        .footer-newsletter {
+            max-width: 780px;
+            margin-bottom: 2.8rem;
+            padding-bottom: 2.2rem;
+            border-bottom: 1px solid rgba(110, 231, 231, 0.18);
+            position: relative;
+            z-index: 2;
+        }
+        .footer-newsletter h3 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+            color: #FFFFFF;
+        }
+        .footer-newsletter p {
+            color: rgba(230, 255, 255, 0.8);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 1.15rem;
+        }
+        .newsletter-input-group {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1.5rem;
+            gap: 0.7rem;
+            max-width: 560px;
             flex-wrap: wrap;
         }
-        .studio-movement-form {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-            min-width: 280px;
-        }
-        .studio-movement-form input {
+        .newsletter-input-group input {
+            flex: 1;
+            min-width: 200px;
+            background: #1E3A3F;
+            border: 1px solid rgba(20, 200, 200, 0.35);
+            padding: 12px 14px;
+            border-radius: 11px;
+            color: #FFFFFF;
+            font-weight: 600;
+            outline: none;
             margin-bottom: 0;
-            width: 240px;
+        }
+        .newsletter-input-group input::placeholder { color: rgba(230, 255, 255, 0.6); }
+        .btn-newsletter {
+            background: linear-gradient(135deg, #14C8C8 0%, #0F8F9A 100%);
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 1.75rem;
+            border-radius: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+        }
+        .btn-newsletter:hover { filter: brightness(1.06); }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            font-size: 0.86rem;
+            position: relative;
+            z-index: 2;
+        }
+        .footer-col h4 {
+            font-size: 0.88rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: #6EE7E7;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+        .footer-col a { color: rgba(247, 252, 252, 0.84); text-decoration: none; font-weight: 500; cursor: pointer; }
+        .footer-col a:hover { color: #14C8C8; }
+        .footer-col p { color: rgba(247, 252, 252, 0.8); font-size: 0.85rem; font-weight: 500; line-height: 1.55; }
+        .footer-watermark {
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 15vw;
+            font-weight: 900;
+            color: rgba(20, 200, 200, 0.05);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1;
+            letter-spacing: -0.02em;
         }
 
         .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 50000; padding: 1rem; }
@@ -449,7 +527,7 @@
             #toastStack { bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; left: 12px; align-items: center; }
             .studio-header { padding: 0.65rem 0.85rem; }
             .brand-mark { font-size: 1.12rem; gap: 0.45rem; }
-            .brand-monogram { width: 28px; height: 28px; font-size: 0.9rem; }
+            .brand-logo-box { width: 32px; height: 32px; border-radius: 9px; }
             .palette-btn { padding: 4px 8px; font-size: 0.68rem; }
             .perks-pill-btn, .btn-primary, .btn-secondary { padding: 0.5rem 0.8rem; font-size: 0.72rem; }
             .hub-container { padding: 1.1rem 0.85rem 2.2rem; }
@@ -463,9 +541,12 @@
             .panel-surface, .canvas-stage-box { padding: 1rem; border-radius: 14px; }
             .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
             .bg-gallery-grid { grid-template-columns: repeat(2, 1fr); }
-            .studio-movement-footer { padding: 1.5rem 1rem 2rem; }
-            .studio-movement-form { width: 100%; }
-            .studio-movement-form input { width: 100%; flex: 1; }
+            .hoknex-footer-multi { padding: 2rem 1rem 1.6rem !important; margin-top: 1.5rem; }
+            .footer-newsletter h3 { font-size: 1.35rem; }
+            .footer-newsletter p { font-size: 0.8rem; }
+            .newsletter-input-group input { min-width: 0; width: 100%; }
+            .footer-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 1.25rem !important; font-size: 0.8rem; }
+            .footer-col:first-child { grid-column: 1 / -1; }
             input[type="text"], input[type="email"], input[type="number"], input[type="password"], select, textarea { font-size: 16px !important; }
         }
     </style>
@@ -474,11 +555,23 @@
 
     <div id="toastStack"></div>
 
-    <!-- Header -->
+    <!-- Header with Clear Hoknex Logo -->
     <header class="studio-header">
         <div class="header-left">
             <a href="studio.html" class="brand-mark" onclick="openHub(); return false;">
-                <span class="brand-monogram">H</span>
+                <span class="brand-logo-box">
+                    <img src="hoknexlogo.png.jpeg.jpeg" alt="Hoknex Official Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <svg viewBox="0 0 100 100" width="28" height="28" style="display:none;" aria-hidden="true">
+                        <path d="M22 44 L44 26 A6 6 0 0 1 52 34 L30 52 A6 6 0 0 1 22 44 Z" fill="#00B4FF"/>
+                        <circle cx="46" cy="22" r="7" fill="#00B4FF"/>
+                        <path d="M54 16 L74 34 L74 52 L54 36 Z" fill="#FFB800"/>
+                        <rect x="46" y="42" width="14" height="22" rx="7" fill="#FF1E7A"/>
+                        <path d="M28 52 L42 44 L42 74 L28 66 Z" fill="#7B3FF2"/>
+                        <circle cx="23" cy="60" r="6" fill="#FF4D5E"/>
+                        <path d="M54 64 L78 52 A6 6 0 0 1 82 62 L58 68 Z" fill="#FF6B4A"/>
+                        <path d="M38 76 L64 64 A7 7 0 0 1 70 76 L44 86 A7 7 0 0 1 38 76 Z" fill="#00D68F"/>
+                    </svg>
+                </span>
                 <span>Hoknex Studio</span>
             </a>
             <button class="btn-secondary" id="backToHubBtn" style="display:none;" onclick="openHub()">
@@ -514,7 +607,7 @@
         </div>
     </header>
 
-    <!-- Mobile Quick Tool Strip (Every Studio Mode Reachable on Phone) -->
+    <!-- Mobile Quick Tool Strip -->
     <div class="mobile-tool-bar" aria-label="Studio Tool Switcher">
         <button type="button" class="mob-tool-pill active" id="pill-hub" onclick="openHub()">All Tools</button>
         <button type="button" class="mob-tool-pill" id="pill-aiStage" onclick="openStage('aiStage')">Prompt Studio</button>
@@ -1219,19 +1312,70 @@
         </div>
     </section>
 
-    <!-- Hoknex Movement Banner Footer -->
-    <footer class="studio-movement-footer">
-        <div class="studio-movement-inner">
-            <div>
-                <h3 style="font-family:'Playfair Display',serif; font-size:1.35rem;">Join the Hoknex Movement</h3>
-                <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">Open to everyone worldwide—get drops, events, and creator updates via any email.</p>
-            </div>
-            <div class="studio-movement-form">
+    <!-- HOKNEX UNIFIED ECOSYSTEM FOOTER WITH CLEAR HOKNEX LOGO -->
+    <footer class="hoknex-footer-multi">
+        <div class="footer-newsletter">
+            <h3>Join the Hoknex movement</h3>
+            <p>Get exclusive drops, global hackathon invites, and stories straight to your inbox.</p>
+            <div class="newsletter-input-group">
                 <input type="email" id="studioMovementEmail" placeholder="Enter any email address">
-                <button type="button" class="btn-primary" onclick="joinHoknexMovementFromStudio()">Join Movement</button>
-                <a href="index.html" class="btn-secondary">Hoknex Banner</a>
+                <button type="button" class="btn-newsletter" onclick="joinHoknexMovementFromStudio()">Join</button>
             </div>
         </div>
+
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:0.85rem;">
+                    <span class="brand-logo-box" style="width:40px; height:40px; border-radius:11px; background:#FFFFFF;">
+                        <img src="hoknexlogo.png.jpeg.jpeg" alt="Hoknex Official Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <svg viewBox="0 0 100 100" width="30" height="30" style="display:none;" aria-hidden="true">
+                            <path d="M22 44 L44 26 A6 6 0 0 1 52 34 L30 52 A6 6 0 0 1 22 44 Z" fill="#00B4FF"/>
+                            <circle cx="46" cy="22" r="7" fill="#00B4FF"/>
+                            <path d="M54 16 L74 34 L74 52 L54 36 Z" fill="#FFB800"/>
+                            <rect x="46" y="42" width="14" height="22" rx="7" fill="#FF1E7A"/>
+                            <path d="M28 52 L42 44 L42 74 L28 66 Z" fill="#7B3FF2"/>
+                            <circle cx="23" cy="60" r="6" fill="#FF4D5E"/>
+                            <path d="M54 64 L78 52 A6 6 0 0 1 82 62 L58 68 Z" fill="#FF6B4A"/>
+                            <path d="M38 76 L64 64 A7 7 0 0 1 70 76 L44 86 A7 7 0 0 1 38 76 Z" fill="#00D68F"/>
+                        </svg>
+                    </span>
+                    <strong style="color:#FFFFFF; font-size:1.25rem; font-weight:800; letter-spacing:-0.01em;">Hoknex</strong>
+                </div>
+                <p>Build Beyond. Open to everyone worldwide—connecting creators, learners, and innovators into one unified platform.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Ecosystem</h4>
+                <ul>
+                    <li><a href="feed.html">Global Feed 🌐</a></li>
+                    <li><a href="store.html">Hoknex Store 🛍️</a></li>
+                    <li><a href="magazine.html">Hoknex Magazine 📖</a></li>
+                    <li><a href="donation.html">Hoknex Fund 💖</a></li>
+                    <li><a href="studio.html">Design Studio 🎨</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="index.html#vision">Global Vision</a></li>
+                    <li><a href="index.html">Cookie Settings &amp; Permissions 🍪</a></li>
+                    <li><a onclick="openAuthModal('signup')">Sign In / Register</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal &amp; Support</h4>
+                <ul>
+                    <li><a href="index.html">Privacy Policy</a></li>
+                    <li><a href="index.html">Terms of Service</a></li>
+                    <li><a href="mailto:support@hoknex.com">Platform Support</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="margin-top: 2.2rem; border-top: 1px solid rgba(110,231,231,0.16); padding-top: 1.1rem; display: flex; justify-content: space-between; font-size: 0.78rem; color: rgba(247,252,252,0.82); position: relative; z-index: 2; flex-wrap: wrap; gap: 8px;">
+            <span>&copy; 2026 Hoknex Platform (hoknex.com). Build Beyond.</span>
+            <span>System Status: <span style="color:#14C8C8;">● Live &amp; Connected</span></span>
+        </div>
+        <div class="footer-watermark">hoknex</div>
     </footer>
 
     <!-- SAVED PROJECTS MODAL -->
@@ -1444,7 +1588,7 @@
                     body: JSON.stringify({ email, date: new Date().toLocaleString() })
                 });
                 input.value = '';
-                showToast('Joined the Hoknex movement!');
+                showToast('Joined the Hoknex movement! 🎉');
             } catch (_) {
                 showToast('Could not subscribe right now');
             }
