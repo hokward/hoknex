@@ -1,33 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://hoknex.com/</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://hoknex.com/hoknexlogo.png.jpeg.jpeg</image:loc>
+      <image:title>Hoknex — Build Beyond Global Social &amp; Creator Platform</image:title>
+      <image:caption>Open global platform for creators, learners, and innovators worldwide.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://hoknex.com/founder.png</image:loc>
+      <image:title>Aditya Kumar — Founder &amp; Lead Architect of Hoknex</image:title>
+      <image:caption>Building a borderless global ecosystem for everyone.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://hoknex.com/feed.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://hoknex.com/hoknexlogo.png.jpeg.jpeg</image:loc>
+      <image:title>Hoknex Global Feed — Trending Posts, Reels &amp; Community Spaces</image:title>
+      <image:caption>Explore live posts, short reels, polls, and projects from creators worldwide.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://hoknex.com/store.html</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://hoknex.com/hoknexlogo.png.jpeg.jpeg</image:loc>
+      <image:title>Hoknex Store — Official Merch, Tech Drops &amp; Creator Gear</image:title>
+      <image:caption>Shop official Hoknex apparel, limited-edition stickers, and creator tech gear.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://hoknex.com/magazine.html</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://hoknex.com/hoknexlogo.png.jpeg.jpeg</image:loc>
+      <image:title>Hoknex Magazine — Creator Interviews, Hackathon Stories &amp; Tech Spotlights</image:title>
+      <image:caption>Read founder stories, indie game spotlights, and breakthrough ideas from global creators.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://hoknex.com/donation.html</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://hoknex.com/hoknexlogo.png.jpeg.jpeg</image:loc>
+      <image:title>Hoknex Fund — Back Student &amp; Creator Hackathons and Open-Source Projects</image:title>
+      <image:caption>Support community hackathons, open-source tools, and youth innovation on Hoknex Fund.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://hoknex.com/studio.html</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://hoknex.com/hoknexlogo.png.jpeg.jpeg</image:loc>
+      <image:title>Hoknex Design Studio — Instant Verified Certificates, Posters &amp; Event Passes</image:title>
+      <image:caption>Generate verified event certificates, hackathon banners, and social graphics in seconds.</image:caption>
+    </image:image>
   </url>
 </urlset>
