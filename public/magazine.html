@@ -1,9 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hoknex Chronicle — Global News & Magazine Archive</title>
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#22201E">
+
+    <!-- Primary SEO Meta Tags -->
+    <title>Hoknex Chronicle — Global News, Headlines, Stories &amp; Digital Books Magazine</title>
+    <meta name="title" content="Hoknex Chronicle — Global News, Headlines, Stories &amp; Digital Books Magazine">
+    <meta name="description" content="Read breaking world news, trending headlines, picture features, video dispatches, culture stories, and digital books on Hoknex Chronicle.">
+    <meta name="keywords" content="Hoknex Chronicle, Hoknex Magazine, hoknex.com/magazine, global news, trending headlines, digital books, novels, culture stories, Hoknex">
+    <meta name="author" content="Hoknex Chronicle">
+    <link rel="canonical" href="https://hoknex.com/magazine.html">
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/jpeg" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+    <link rel="apple-touch-icon" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+
+    <!-- Open Graph / Social Rich Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Hoknex Chronicle">
+    <meta property="og:title" content="Hoknex Chronicle — Global News, Headlines &amp; Digital Books">
+    <meta property="og:description" content="Explore featured spotlights, trending headlines, stories, and digital books on Hoknex Chronicle.">
+    <meta property="og:url" content="https://hoknex.com/magazine.html">
+    <meta property="og:image" content="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hoknex Chronicle — Global News, Headlines &amp; Digital Books">
+    <meta name="twitter:description" content="Explore featured spotlights, trending headlines, stories, and digital books on Hoknex Chronicle.">
+    <meta name="twitter:image" content="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+
+    <!-- Structured Data (JSON-LD Magazine & Articles Schema) -->
+    <script id="hoknexMagazineJsonLd" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Hoknex Chronicle",
+      "url": "https://hoknex.com/magazine.html",
+      "description": "Global news, picture features, video dispatches, culture stories, and digital books archive.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Hoknex",
+        "url": "https://hoknex.com/",
+        "email": "support@hoknex.com"
+      }
+    }
+    </script>
+
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -233,64 +279,66 @@
     </div>
 
     <div class="zine-ticker">
-        🔥 GLOBAL EDITION • Breaking News, World Reports, Culture & Digital Books
+        🔥 GLOBAL EDITION • Breaking News, World Reports, Culture &amp; Digital Books
     </div>
 
     <header class="zine-masthead">
         <h1>HOKNEX CHRONICLE</h1>
-        <p>The Global News, Picture & Magazine Archive • Est. 2026</p>
+        <p>The Global News, Picture &amp; Magazine Archive • Est. 2026</p>
     </header>
 
     <nav class="zine-nav">
         <div class="zine-nav-links">
             <a href="store.html">🛍️ Store</a>
             <a href="magazine.html" class="active">📰 Global Zine</a>
-            <a href="donation.html">☕ Fund & Support</a>
+            <a href="donation.html">☕ Fund &amp; Support</a>
         </div>
         <button class="btn-subscribe-zine" onclick="triggerGetDispatch()">Get Dispatch ⚡</button>
     </nav>
 
-    <!-- Hero Spotlight Banner / Video Area -->
-    <section class="zine-hero">
-        <div class="zine-hero-grid">
-            <div class="featured-story-card" id="featuredSpotlightCard" onclick="openSpotlightModal()">
-                <div id="spotlightMediaBg" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; opacity:0.25; overflow:hidden; border-radius:12px;"></div>
-                <span class="story-tag" id="spotlightTag">WORLD NEWS • SPOTLIGHT</span>
-                <h1 id="spotlightTitle">Loading Featured Spotlight Banner...</h1>
-                <p id="spotlightExcerpt"></p>
-                <div class="article-meta" style="border:none; padding:0; color: var(--accent-sienna); z-index:2;">
-                    <span id="spotlightAuthor">World Desk International</span>
-                    <span id="spotlightTime">⏱️ 5 min read</span>
+    <main>
+        <!-- Hero Spotlight Banner / Video Area -->
+        <section class="zine-hero">
+            <div class="zine-hero-grid">
+                <div class="featured-story-card" id="featuredSpotlightCard" onclick="openSpotlightModal()">
+                    <div id="spotlightMediaBg" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; opacity:0.25; overflow:hidden; border-radius:12px;"></div>
+                    <span class="story-tag" id="spotlightTag">WORLD NEWS • SPOTLIGHT</span>
+                    <h1 id="spotlightTitle">Loading Featured Spotlight Banner...</h1>
+                    <p id="spotlightExcerpt"></p>
+                    <div class="article-meta" style="border:none; padding:0; color: var(--accent-sienna); z-index:2;">
+                        <span id="spotlightAuthor">World Desk International</span>
+                        <span id="spotlightTime">⏱️ 5 min read</span>
+                    </div>
+                </div>
+
+                <div class="trending-panel">
+                    <h3>⚡ Trending Headlines</h3>
+                    <div id="trendingHeadlinesList">
+                        <p style="font-size:0.85rem; font-weight:700;">Loading dynamic trends...</p>
+                    </div>
                 </div>
             </div>
+        </section>
 
-            <div class="trending-panel">
-                <h3>⚡ Trending Headlines</h3>
-                <div id="trendingHeadlinesList">
-                    <p style="font-size:0.85rem; font-weight:700;">Loading dynamic trends...</p>
-                </div>
+        <!-- Filter Buttons -->
+        <div class="zine-filters">
+            <button class="zine-filter-btn active" onclick="filterZine('all', this)">All Stories 🌐</button>
+            <button class="zine-filter-btn" onclick="filterZine('World News', this)">🌍 World News</button>
+            <button class="zine-filter-btn" onclick="filterZine('Picture', this)">🖼️ Picture Feature</button>
+            <button class="zine-filter-btn" onclick="filterZine('Video', this)">🎥 Video Dispatch</button>
+            <button class="zine-filter-btn" onclick="filterZine('Book', this)">📚 Book Review</button>
+            <button class="zine-filter-btn" onclick="filterZine('Culture', this)">🎨 Culture &amp; Arts</button>
+        </div>
+
+        <section class="zine-grid" id="zineGrid"></section>
+
+        <section class="books-section">
+            <h2>📚 Digital Books &amp; Novels Library</h2>
+            <div class="books-grid" id="booksGrid">
+                <p style="font-weight:800;">Loading digital library...</p>
             </div>
-        </div>
-    </section>
-
-    <!-- Filter Buttons -->
-    <div class="zine-filters">
-        <button class="zine-filter-btn active" onclick="filterZine('all', this)">All Stories 🌐</button>
-        <button class="zine-filter-btn" onclick="filterZine('World News', this)">🌍 World News</button>
-        <button class="zine-filter-btn" onclick="filterZine('Picture', this)">🖼️ Picture Feature</button>
-        <button class="zine-filter-btn" onclick="filterZine('Video', this)">🎥 Video Dispatch</button>
-        <button class="zine-filter-btn" onclick="filterZine('Book', this)">📚 Book Review</button>
-        <button class="zine-filter-btn" onclick="filterZine('Culture', this)">🎨 Culture & Arts</button>
-    </div>
-
-    <main class="zine-grid" id="zineGrid"></main>
-
-    <section class="books-section">
-        <h2>📚 Digital Books & Novels Library</h2>
-        <div class="books-grid" id="booksGrid">
-            <p style="font-weight:800;">Loading digital library...</p>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <!-- Reader Modal -->
     <div id="articleModal" class="modal-overlay" onclick="if(event.target === this) closeModal()">
@@ -365,7 +413,7 @@
             <div class="footer-col">
                 <h4>Support</h4>
                 <ul>
-                    <li><a href="donation.html">Help & Inquiries</a></li>
+                    <li><a href="donation.html">Help &amp; Inquiries</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -394,7 +442,7 @@
     </footer>
 
     <script>
-        const API_URL = 'https://hoknex-backend.onrender.com';
+        const API_URL = 'https://api.hoknex.com';
         let allArticles = [];
         let currentSpotlight = null;
         let currentBooks = [];
@@ -402,6 +450,71 @@
         let currentBookPageIndex = 0;
         let currentActiveBookId = null;
         let activePdfDownloadUrl = null;
+
+        function isFunctionalCookiesAllowed() {
+            try {
+                const raw = localStorage.getItem('hoknex_cookie_prefs');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (typeof parsed.functional === 'boolean') return parsed.functional;
+                }
+                const legacy = localStorage.getItem('hoknex_cookie_consent');
+                if (legacy === 'essential') return false;
+            } catch (_) {}
+            return true;
+        }
+
+        function updateMagazineStructuredData(articles, books, spotlight) {
+            const ldScript = document.getElementById('hoknexMagazineJsonLd');
+            if (!ldScript) return;
+            try {
+                const items = [];
+                if (spotlight && spotlight.title) {
+                    items.push({
+                        "@type": "Article",
+                        "headline": spotlight.title,
+                        "description": spotlight.excerpt || spotlight.title,
+                        "author": { "@type": "Person", "name": spotlight.author || "Hoknex Chronicle" },
+                        "image": spotlight.mediaUrl && spotlight.mediaUrl.startsWith('http') ? spotlight.mediaUrl : "https://hoknex.com/hoknexlogo.png.jpeg.jpeg"
+                    });
+                }
+                if (Array.isArray(articles)) {
+                    articles.slice(0, 10).forEach(a => {
+                        items.push({
+                            "@type": "Article",
+                            "headline": a.title,
+                            "description": a.excerpt || a.title,
+                            "author": { "@type": "Person", "name": a.author || "Hoknex Chronicle" },
+                            "image": a.mediaUrl && a.mediaUrl.startsWith('http') ? a.mediaUrl : "https://hoknex.com/hoknexlogo.png.jpeg.jpeg"
+                        });
+                    });
+                }
+                if (Array.isArray(books)) {
+                    books.slice(0, 8).forEach(b => {
+                        items.push({
+                            "@type": "Book",
+                            "name": b.title,
+                            "author": { "@type": "Person", "name": b.author || "Hoknex" },
+                            "image": b.coverUrl && b.coverUrl.startsWith('http') ? b.coverUrl : "https://hoknex.com/hoknexlogo.png.jpeg.jpeg"
+                        });
+                    });
+                }
+                ldScript.textContent = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "CollectionPage",
+                    "name": "Hoknex Chronicle",
+                    "url": "https://hoknex.com/magazine.html",
+                    "description": "Global news, picture features, video dispatches, culture stories, and digital books archive.",
+                    "publisher": {
+                        "@type": "Organization",
+                        "name": "Hoknex",
+                        "url": "https://hoknex.com/",
+                        "email": "support@hoknex.com"
+                    },
+                    "hasPart": items
+                });
+            } catch (_) {}
+        }
 
         // --- Custom Studio Popup Replacement for alert() and confirm() ---
         function showStudioPopup(title, message, isConfirm = false, onConfirm = null) {
@@ -457,7 +570,8 @@
                 allArticles = await res.json();
                 renderZineGrid(allArticles);
                 loadTrendingHeadlines();
-                loadDigitalBooks();
+                await loadDigitalBooks();
+                updateMagazineStructuredData(allArticles, currentBooks, currentSpotlight);
             } catch(e) { console.error(e); }
         }
         loadMagazineData();
@@ -675,7 +789,7 @@
 
             activeBookPages = book.pages;
 
-            const savedPage = localStorage.getItem(`hoknex_bookmark_${currentActiveBookId}`);
+            const savedPage = isFunctionalCookiesAllowed() ? localStorage.getItem(`hoknex_bookmark_${currentActiveBookId}`) : null;
             if (savedPage !== null && Number(savedPage) < activeBookPages.length && Number(savedPage) > 0) {
                 showStudioPopup('Bookmark Found', `📌 Resume reading from Page ${Number(savedPage) + 1}?`, true, (confirmed) => {
                     if (confirmed) {
@@ -698,21 +812,23 @@
             document.getElementById('bookPageIndicator').innerText = `Page ${currentBookPageIndex + 1} of ${activeBookPages.length}`;
             
             const statusEl = document.getElementById('bookBookmarkStatus');
-            const saved = localStorage.getItem(`hoknex_bookmark_${currentActiveBookId}`);
+            const saved = isFunctionalCookiesAllowed() ? localStorage.getItem(`hoknex_bookmark_${currentActiveBookId}`) : null;
             if (saved !== null && Number(saved) === currentBookPageIndex) {
                 statusEl.innerText = '📌 [Bookmarked]';
             } else {
                 statusEl.innerText = '';
             }
 
-            if (currentActiveBookId) {
+            if (currentActiveBookId && isFunctionalCookiesAllowed()) {
                 localStorage.setItem(`hoknex_bookmark_${currentActiveBookId}`, currentBookPageIndex);
             }
         }
 
         function saveManualBookmark() {
             if (currentActiveBookId) {
-                localStorage.setItem(`hoknex_bookmark_${currentActiveBookId}`, currentBookPageIndex);
+                if (isFunctionalCookiesAllowed()) {
+                    localStorage.setItem(`hoknex_bookmark_${currentActiveBookId}`, currentBookPageIndex);
+                }
                 updateBookPageDisplay();
                 showStudioPopup('Bookmark Saved', `📌 Bookmark successfully recorded at Page ${currentBookPageIndex + 1}!`);
             }
@@ -745,7 +861,7 @@
                 bodyEl.innerHTML = `<p>By accessing the Hoknex Chronicle platform, you agree to respect our editorial copyrights and community standards.</p>`;
             } else {
                 titleEl.innerText = 'About Hoknex & The Vision';
-                bodyEl.innerHTML = `<p>Hoknex is a global publishing and innovation network connecting inquiring minds across continents through rigorous journalism and digital literature.</p>`;
+                bodyEl.innerHTML = `<p>Hoknex is a global publishing and innovation network open to everyone worldwide, connecting inquiring minds through journalism, stories, and digital literature.</p>`;
             }
             document.getElementById('footerModal').style.display = 'flex';
         }
