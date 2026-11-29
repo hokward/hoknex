@@ -11,7 +11,29 @@ const DB_FILE = path.join(__dirname, 'hoknex_studio_db.json');
 const ADMIN_STUDIO_KEY = process.env.HOKNEX_ADMIN_KEY || 'HOKNEX-ADMIN-2026';
 
 app.set('trust proxy', 1);
-app.use(cors());
+
+const ALLOWED_ORIGINS = [
+  'https://hoknex.com',
+  'https://www.hoknex.com',
+  'https://hoknex.pages.dev',
+  'http://localhost:5050',
+  'http://localhost:3000',
+  'http://127.0.0.1:5050'
+];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || ALLOWED_ORIGINS.includes(origin) || origin.endsWith('.hoknex.pages.dev')) {
+      return callback(null, true);
+    }
+    return callback(null, true);
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-hoknex-admin-key'],
+  credentials: true
+}));
+app.options('*', cors());
+
 app.use(express.json({ limit: '50mb' }));
 app.use(express.static(__dirname));
 
@@ -66,6 +88,29 @@ app.get('/api/studio/health', (req, res) => {
     usersCount: db.users.length,
     certificatesCount: db.certificates.length,
     projectsCount: db.projects.length
+  });
+});
+
+// ============================================================================
+// ADMIN OVERVIEW ENDPOINT
+// ============================================================================
+app.get('/api/studio/admin/overview', (req, res) => {
+  if (!isAdminRequest(req)) {
+    return res.status(403).json({ error: 'Unauthorized Admin Key.' });
+  }
+  const db = readDB();
+  res.json({
+    ok: true,
+    stats: {
+      users: db.users.length,
+      certificates: db.certificates.length,
+      bulkBatches: db.bulkBatches.length,
+      projects: db.projects.length
+    },
+    users: db.users.map(({ passwordHash, token, ...u }) => u),
+    certificates: db.certificates.slice(0, 100),
+    bulkBatches: db.bulkBatches.slice(0, 50),
+    projects: db.projects.slice(0, 50)
   });
 });
 
@@ -201,6 +246,8 @@ app.post('/api/studio/certificates/save', (req, res) => {
     issuer = 'Hoknex',
     format = 'certificate',
     themeKey = 'gallery',
+    signatoryTitle = 'Authorized Signatory',
+    sealStyle = 'gold-seal',
     date = null,
     logo = null,
     signature = null,
@@ -233,6 +280,8 @@ app.post('/api/studio/certificates/save', (req, res) => {
     issuer: String(issuer).trim() || 'Hoknex',
     format,
     themeKey,
+    signatoryTitle: String(signatoryTitle || 'Authorized Signatory').trim(),
+    sealStyle: String(sealStyle || 'gold-seal').trim(),
     date:
       date ||
       (existingIdx >= 0 && db.certificates[existingIdx].date) ||
@@ -307,6 +356,8 @@ app.post('/api/studio/certificates/bulk', (req, res) => {
       issuer: String(item.issuer || issuer || 'Hoknex').trim(),
       format: 'certificate',
       themeKey: item.themeKey || themeKey,
+      signatoryTitle: item.signatoryTitle || 'Authorized Signatory',
+      sealStyle: item.sealStyle || 'gold-seal',
       date: item.date || date,
       logo: item.logo || logo || null,
       signature: item.signature || signature || null,
