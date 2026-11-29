@@ -1,9 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Hoknex — Official Global Store [Atelier Edition]</title>
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#2C1E16">
+
+    <!-- Primary SEO Meta Tags -->
+    <title>Hoknex Store — Official Merch, Apparel, Footwear &amp; Creator Gear [Atelier Edition]</title>
+    <meta name="title" content="Hoknex Store — Official Merch, Apparel, Footwear &amp; Creator Gear [Atelier Edition]">
+    <meta name="description" content="Shop the official Hoknex Store Atelier Edition. Explore heavyweight hoodies, collegiate sweatshirts, creator footwear, limited drops, and live order tracking with complimentary delivery on orders over ₹999.">
+    <meta name="keywords" content="Hoknex Store, hoknex.com/store, Hoknex merch, creator apparel, sweatshirts, hoodies, footwear, limited drops, Atelier Edition, Hoknex">
+    <meta name="author" content="Hoknex">
+    <link rel="canonical" href="https://hoknex.com/store.html">
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/jpeg" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+    <link rel="apple-touch-icon" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+
+    <!-- Open Graph / Social Rich Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Hoknex">
+    <meta property="og:title" content="Hoknex Store — Official Merch, Apparel &amp; Creator Gear">
+    <meta property="og:description" content="Explore Hoknex Store Atelier Edition apparel, footwear, upcoming drops, and live order tracking.">
+    <meta property="og:url" content="https://hoknex.com/store.html">
+    <meta property="og:image" content="https://hoknex.com/1794789114701~2.jpg.jpeg">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hoknex Store — Official Merch, Apparel &amp; Creator Gear">
+    <meta name="twitter:description" content="Explore Hoknex Store Atelier Edition apparel, footwear, upcoming drops, and live order tracking.">
+    <meta name="twitter:image" content="https://hoknex.com/1794789114701~2.jpg.jpeg">
+
+    <!-- Structured Data (JSON-LD Store Schema) -->
+    <script id="hoknexStoreJsonLd" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Store",
+      "name": "Hoknex Store",
+      "url": "https://hoknex.com/store.html",
+      "image": "https://hoknex.com/1794789114701~2.jpg.jpeg",
+      "email": "support@hoknex.com",
+      "description": "Official Hoknex Store Atelier Edition featuring apparel, hoodies, footwear, and limited creator releases."
+    }
+    </script>
+
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -534,9 +576,9 @@
     <div id="dropEmailPromptOverlay" onclick="if(event.target === this) closeDropEmailPrompt()">
         <div id="dropEmailPromptBox">
             <h3 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 0.4rem;">Enable Drop Alerts</h3>
-            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.5;">Enter your email once—future upcoming release alerts will enable automatically for you.</p>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.5;">Enter any email address once—future upcoming release alerts will enable automatically for you.</p>
             <form onsubmit="confirmFirstTimeDropAlert(event)" style="display:flex; flex-direction:column; gap:0.8rem;">
-                <input type="email" id="dropAlertEmailInput" placeholder="you@campus.edu" required style="padding:10px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main); font-size:16px !important; outline:none;">
+                <input type="email" id="dropAlertEmailInput" placeholder="you@gmail.com" required style="padding:10px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main); font-size:16px !important; outline:none;">
                 <div style="display:flex; gap:8px;">
                     <button type="button" onclick="closeDropEmailPrompt()" class="btn-add-bag" style="flex:1; padding:10px;">Cancel</button>
                     <button type="submit" class="btn-primary" style="flex:1; margin-top:0; padding:10px;">Enable Alert</button>
@@ -568,7 +610,7 @@
         <div class="nav-left-links">
             <a id="nav-all" onclick="filterCategory('all', event)" class="active">Featured</a>
             <a id="nav-apparel" onclick="filterCategory('Apparel', event)">Apparel</a>
-            <a id="nav-footwear" onclick="filterCategory('Footwear', event)">Footwear & Gear</a>
+            <a id="nav-footwear" onclick="filterCategory('Footwear', event)">Footwear &amp; Gear</a>
             <a href="index.html">Hoknex Hub</a>
         </div>
         <a href="index.html" class="store-logo-brand">HOKNEX<span>Store</span></a>
@@ -588,7 +630,7 @@
         <div class="mobile-cat-pills">
             <button type="button" class="mob-pill-btn" onclick="filterCategory('all', event)">Featured</button>
             <button type="button" class="mob-pill-btn" onclick="filterCategory('Apparel', event)">Apparel</button>
-            <button type="button" class="mob-pill-btn" onclick="filterCategory('Footwear', event)">Footwear & Gear</button>
+            <button type="button" class="mob-pill-btn" onclick="filterCategory('Footwear', event)">Footwear &amp; Gear</button>
         </div>
         <input type="text" class="mob-search-input" placeholder="Search products..." oninput="filterCatalogSearch(this.value)">
     </div>
@@ -602,74 +644,76 @@
         <button onclick="openTrackModal()" class="mob-nav-item"><span class="icon">📦</span>Track</button>
     </nav>
 
-    <!-- Full-Bleed Immersive Hero Banner (Loaded from Backend DB, LocalStorage, or Fallback) -->
-    <section class="store-hero-banner" id="storeHeroBannerContainer">
-        <img id="storeHeroBannerImg" src="1794789114701~2.jpg.jpeg" alt="Atelier Hero Banner">
-    </section>
+    <main>
+        <!-- Full-Bleed Immersive Hero Banner (Loaded from Backend DB, LocalStorage, or Fallback) -->
+        <section class="store-hero-banner" id="storeHeroBannerContainer">
+            <img id="storeHeroBannerImg" src="1794789114701~2.jpg.jpeg" alt="Hoknex Store Atelier Hero Banner">
+        </section>
 
-    <!-- Cool & Decent Upcoming Releases Section -->
-    <section class="coming-soon-container" id="comingSoonSection" style="display:none;">
-        <div class="coming-soon-card" id="comingSoonCardBox">
-            <div class="drop-top-bar">
-                <div>
-                    <div class="drop-live-pill"><span class="pulse-dot"></span> Limited Allocation • Atelier Vault</div>
-                    <h2 style="font-size: 2rem; font-weight: 500; margin-top: 0.5rem;">Upcoming Releases</h2>
-                </div>
-                <p style="font-size: 0.8rem; color: var(--text-muted); font-weight: 400; max-width: 360px;">Select any upcoming piece to inspect in the spotlight stage or lock in instant email alerts.</p>
-            </div>
-
-            <div class="celebration-banner" id="dropCelebrationBanner">
-                <div class="celebration-banner-inner">
+        <!-- Cool & Decent Upcoming Releases Section -->
+        <section class="coming-soon-container" id="comingSoonSection" style="display:none;">
+            <div class="coming-soon-card" id="comingSoonCardBox">
+                <div class="drop-top-bar">
                     <div>
-                        <div style="font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; color:#E5C158; font-weight:700;">Official Drop Unlocked</div>
-                        <div id="dropCelebrationText" style="font-size:0.95rem; font-weight:600; margin-top:2px;">This release is now live!</div>
+                        <div class="drop-live-pill"><span class="pulse-dot"></span> Limited Allocation • Atelier Vault</div>
+                        <h2 style="font-size: 2rem; font-weight: 500; margin-top: 0.5rem;">Upcoming Releases</h2>
                     </div>
-                    <a href="#catalog" class="celebration-cta-btn">Explore Collection ↓</a>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); font-weight: 400; max-width: 360px;">Select any upcoming piece to inspect in the spotlight stage or lock in instant email alerts.</p>
                 </div>
-            </div>
 
-            <div class="drop-spotlight-stage" id="dropSpotlightStage">
-                <div class="drop-stage-media" id="dropStageMedia" onclick="openSpotlightLightbox()"></div>
+                <div class="celebration-banner" id="dropCelebrationBanner">
+                    <div class="celebration-banner-inner">
+                        <div>
+                            <div style="font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; color:#E5C158; font-weight:700;">Official Drop Unlocked</div>
+                            <div id="dropCelebrationText" style="font-size:0.95rem; font-weight:600; margin-top:2px;">This release is now live!</div>
+                        </div>
+                        <a href="#catalog" class="celebration-cta-btn">Explore Collection ↓</a>
+                    </div>
+                </div>
+
+                <div class="drop-spotlight-stage" id="dropSpotlightStage">
+                    <div class="drop-stage-media" id="dropStageMedia" onclick="openSpotlightLightbox()"></div>
+                    <div>
+                        <span style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent-terracotta); font-weight: 700;">Featured Drop Preview</span>
+                        <h3 id="dropStageTitle" style="font-size: 1.55rem; margin: 0.4rem 0;"></h3>
+                        <p id="dropStageDesc" style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; font-weight: 400;"></p>
+                        <div class="drop-countdown-grid">
+                            <div class="countdown-box"><div class="countdown-num" id="cdDays">00</div><div class="countdown-lbl">Days</div></div>
+                            <div class="countdown-box"><div class="countdown-num" id="cdHours">00</div><div class="countdown-lbl">Hours</div></div>
+                            <div class="countdown-box"><div class="countdown-num" id="cdMins">00</div><div class="countdown-lbl">Mins</div></div>
+                            <div class="countdown-box"><div class="countdown-num" id="cdSecs">00</div><div class="countdown-lbl">Secs</div></div>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:0.8rem;">
+                            <button type="button" id="dropAlertBtn" onclick="toggleDropAlert()" class="btn-add-bag" style="padding:8px 16px;">Alert Enabled</button>
+                            <button type="button" onclick="openSpotlightLightbox()" class="btn-add-bag" style="color:var(--text-muted); border-color:var(--border-color); padding:8px 14px;">Inspect Full Frame</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="coming-soon-grid" id="comingSoonGrid"></div>
+            </div>
+        </section>
+
+        <!-- Product Catalog Section -->
+        <section class="product-catalog-section" id="catalog">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom: 1px solid var(--border-color); padding-bottom: 1.2rem;">
                 <div>
-                    <span style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent-terracotta); font-weight: 700;">Featured Drop Preview</span>
-                    <h3 id="dropStageTitle" style="font-size: 1.55rem; margin: 0.4rem 0;"></h3>
-                    <p id="dropStageDesc" style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; font-weight: 400;"></p>
-                    <div class="drop-countdown-grid">
-                        <div class="countdown-box"><div class="countdown-num" id="cdDays">00</div><div class="countdown-lbl">Days</div></div>
-                        <div class="countdown-box"><div class="countdown-num" id="cdHours">00</div><div class="countdown-lbl">Hours</div></div>
-                        <div class="countdown-box"><div class="countdown-num" id="cdMins">00</div><div class="countdown-lbl">Mins</div></div>
-                        <div class="countdown-box"><div class="countdown-num" id="cdSecs">00</div><div class="countdown-lbl">Secs</div></div>
-                    </div>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:0.8rem;">
-                        <button type="button" id="dropAlertBtn" onclick="toggleDropAlert()" class="btn-add-bag" style="padding:8px 16px;">Alert Enabled</button>
-                        <button type="button" onclick="openSpotlightLightbox()" class="btn-add-bag" style="color:var(--text-muted); border-color:var(--border-color); padding:8px 14px;">Inspect Full Frame</button>
-                    </div>
+                    <h3 style="font-size: 1.8rem; font-weight: 400;" id="activeCategoryTitle">Featured Collection</h3>
+                    <p style="color: var(--text-muted); font-weight: 300; font-size: 0.85rem; letter-spacing: 0.05em; margin-top: 4px;">Explore atelier specifications and select your size.</p>
                 </div>
             </div>
+            <div class="catalog-grid" id="catalogGrid"></div>
+        </section>
 
-            <div class="coming-soon-grid" id="comingSoonGrid"></div>
-        </div>
-    </section>
-
-    <!-- Product Catalog Section -->
-    <section class="product-catalog-section" id="catalog">
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom: 1px solid var(--border-color); padding-bottom: 1.2rem;">
-            <div>
-                <h3 style="font-size: 1.8rem; font-weight: 400;" id="activeCategoryTitle">Featured Collection</h3>
-                <p style="color: var(--text-muted); font-weight: 300; font-size: 0.85rem; letter-spacing: 0.05em; margin-top: 4px;">Explore atelier specifications and select your size.</p>
+        <!-- Editorial Visual Archive Showcase -->
+        <section class="campaign-showcase-section">
+            <div class="campaign-header">
+                <h2>The Visual Archive</h2>
+                <p>Glimpses into our studio spaces, silhouettes, and material craftsmanship.</p>
             </div>
-        </div>
-        <div class="catalog-grid" id="catalogGrid"></div>
-    </section>
-
-    <!-- Editorial Visual Archive Showcase -->
-    <section class="campaign-showcase-section">
-        <div class="campaign-header">
-            <h2>The Visual Archive</h2>
-            <p>Glimpses into our studio spaces, silhouettes, and material craftsmanship.</p>
-        </div>
-        <div class="campaign-grid-layout" id="campaignGridContainer"></div>
-    </section>
+            <div class="campaign-grid-layout" id="campaignGridContainer"></div>
+        </section>
+    </main>
 
     <!-- Footer -->
     <footer class="store-footer">
@@ -686,8 +730,8 @@
             <div class="footer-col">
                 <h4>Shop</h4>
                 <ul>
-                    <li><a onclick="filterCategory('Apparel', event)">Apparel & Hoodies</a></li>
-                    <li><a onclick="filterCategory('Footwear', event)">Footwear & Gear</a></li>
+                    <li><a onclick="filterCategory('Apparel', event)">Apparel &amp; Hoodies</a></li>
+                    <li><a onclick="filterCategory('Footwear', event)">Footwear &amp; Gear</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -761,14 +805,14 @@
             <!-- Customer Reviews & Read-Only Product FAQ Tabs -->
             <div class="pdp-extra-section">
                 <div class="pdp-extra-tabs">
-                    <button type="button" id="subtab-reviews" class="pdp-subtab-btn active" onclick="switchPdpSubtab('reviews')">Customer Reviews & Photos</button>
+                    <button type="button" id="subtab-reviews" class="pdp-subtab-btn active" onclick="switchPdpSubtab('reviews')">Customer Reviews &amp; Photos</button>
                     <button type="button" id="subtab-faq" class="pdp-subtab-btn" onclick="switchPdpSubtab('faq')">Product FAQ</button>
                 </div>
 
                 <!-- Reviews Panel -->
                 <div id="pdpReviewsPanel">
                     <form onsubmit="submitCustomerReview(event)" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:6px; padding:1rem; margin-bottom:1.2rem; display:flex; flex-direction:column; gap:0.7rem;">
-                        <h4 style="font-size:1rem; font-weight:600;">Write a Review & Share Your Photo</h4>
+                        <h4 style="font-size:1rem; font-weight:600;">Write a Review &amp; Share Your Photo</h4>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                             <input type="text" id="reviewerNameInput" placeholder="Your Name" required style="padding:8px 10px; border-radius:4px; border:1px solid var(--border-color); background:var(--bg-body); color:var(--text-main); font-size:0.82rem;">
                             <select id="reviewStarInput" style="padding:8px 10px; border-radius:4px; border:1px solid var(--border-color); background:var(--bg-body); color:var(--text-main); font-size:0.82rem;">
@@ -817,7 +861,7 @@
                 <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Full Name *</label><input type="text" id="shipName" placeholder="Alex Morgan" required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none;"></div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                     <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Phone *</label><input type="tel" id="shipPhone" placeholder="+91 9876543210" required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none;"></div>
-                    <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Email *</label><input type="email" id="shipEmail" placeholder="student@edu.in" required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none;"></div>
+                    <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Email *</label><input type="email" id="shipEmail" placeholder="you@gmail.com" required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none;"></div>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                     <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Country *</label><input type="text" id="shipCountry" value="India" required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none;"></div>
@@ -828,7 +872,7 @@
                     <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Pin Code *</label><input type="text" id="shipPin" placeholder="842001" required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none;"></div>
                 </div>
                 <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Landmark *</label><input type="text" id="shipLandmark" placeholder="Near Gate" required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none;"></div>
-                <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Full Address *</label><textarea id="shipAddress" rows="2" placeholder="Room 404..." required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none; resize:vertical;"></textarea></div>
+                <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Full Address *</label><textarea id="shipAddress" rows="2" placeholder="House / Flat / Street..." required style="width:100%; background:transparent; border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none; resize:vertical;"></textarea></div>
                 <div><label style="font-size:0.7rem; font-weight:600; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.15em;">Payment Mode *</label><select id="payMode" onchange="toggleQrScanner(this.value)" style="width:100%; background:var(--bg-body); border:1px solid var(--border-color); padding:10px; border-radius:2px; font-weight:400; color:var(--text-main); margin-top:4px; outline:none;"><option id="codOption" value="COD">Pay on Delivery</option><option value="DirectUPI">Direct Founder UPI (hoknex@upi)</option></select></div>
                 <div id="qrScannerSection" style="display:none; background:var(--bg-body); border:1px solid var(--accent-gold); padding:1.2rem; border-radius:2px; text-align:center; margin-top:0.5rem;">
                     <h4 style="font-size:0.85rem; font-weight:600; margin-bottom:0.4rem; color:var(--text-main); letter-spacing:0.05em;">Scan QR Code to Pay</h4>
@@ -846,10 +890,23 @@
     </div>
 
     <script>
-        const API_URL = 'https://hoknex-backend.onrender.com';
+        const API_URL = 'https://api.hoknex.com';
 
         function isVideoMedia(src) {
             return typeof src === 'string' && (src.includes('data:video') || /\.(mp4|webm|mov)(\?|$)/i.test(src));
+        }
+
+        function isFunctionalCookiesAllowed() {
+            try {
+                const raw = localStorage.getItem('hoknex_cookie_prefs');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (typeof parsed.functional === 'boolean') return parsed.functional;
+                }
+                const legacy = localStorage.getItem('hoknex_cookie_consent');
+                if (legacy === 'essential') return false;
+            } catch (_) {}
+            return true;
         }
 
         // --- Load Custom Hero Banner (Image or Video) from MongoDB (with LocalStorage & Fallback) ---
@@ -860,7 +917,7 @@
             if (isVideo) {
                 container.innerHTML = `<video src="${url}" autoplay muted loop playsinline></video>`;
             } else {
-                container.innerHTML = `<img id="storeHeroBannerImg" src="${url}" alt="Atelier Hero Banner">`;
+                container.innerHTML = `<img id="storeHeroBannerImg" src="${url}" alt="Hoknex Store Atelier Hero Banner">`;
             }
         }
 
@@ -880,10 +937,12 @@
                 const data = await res.json();
                 if (data && data.imageUrl) {
                     renderStoreHeroMedia(data.imageUrl, data.mediaType);
-                    localStorage.setItem('hoknex_store_hero_banner', JSON.stringify({
-                        imageUrl: data.imageUrl,
-                        mediaType: data.mediaType || 'image'
-                    }));
+                    if (isFunctionalCookiesAllowed()) {
+                        localStorage.setItem('hoknex_store_hero_banner', JSON.stringify({
+                            imageUrl: data.imageUrl,
+                            mediaType: data.mediaType || 'image'
+                        }));
+                    }
                 }
             } catch (e) {
                 console.warn('Could not load hero banner from server:', e);
@@ -948,10 +1007,10 @@
             {
                 id: '2', name: "Hoknex Seam XVIII X Sneaker", category: "Footwear", price: 6999, deliveryFee: 99,
                 emoji: "👟", badge: "Best Seller", inStock: true, sizes: ['7', '8', '9', '10'], ratings: [5, 5, 5], votes: 8, wishlistCount: 24,
-                description: "Hand-stitched premium leather lifestyle sneakers built for campus creators.",
+                description: "Hand-stitched premium leather lifestyle sneakers built for global creators.",
                 galleryImages: ["👟", "🥾", "🔎"],
                 faqs: [
-                    { q: "Are these comfortable for all-day campus walking?", a: "Yes, designed with cushioned insoles and reinforced stitching for everyday wear." },
+                    { q: "Are these comfortable for all-day walking?", a: "Yes, designed with cushioned insoles and reinforced stitching for everyday wear." },
                     { q: "How should I clean leather panels?", a: "Wipe gently with a damp soft cloth and avoid direct heat drying." }
                 ]
             }
@@ -973,6 +1032,37 @@
         let currentSlideIndex = 0;
         let selectedSize = 'S';
         let didSwipeMove = false;
+
+        function updateStoreStructuredData(items) {
+            const ldScript = document.getElementById('hoknexStoreJsonLd');
+            if (!ldScript || !Array.isArray(items) || items.length === 0) return;
+            try {
+                ldScript.textContent = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "Store",
+                    "name": "Hoknex Store",
+                    "url": "https://hoknex.com/store.html",
+                    "email": "support@hoknex.com",
+                    "hasOfferCatalog": {
+                        "@type": "OfferCatalog",
+                        "name": "Hoknex Atelier Collection",
+                        "itemListElement": items.slice(0, 12).map((item, idx) => ({
+                            "@type": "Offer",
+                            "position": idx + 1,
+                            "priceCurrency": "INR",
+                            "price": Number(item.price || 0),
+                            "availability": item.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+                            "itemOffered": {
+                                "@type": "Product",
+                                "name": item.name,
+                                "description": item.description || item.name,
+                                "image": item.image && item.image.startsWith('http') ? item.image : "https://hoknex.com/hoknexlogo.png.jpeg.jpeg"
+                            }
+                        }))
+                    }
+                });
+            } catch (_) {}
+        }
 
         async function syncServerDropCountdown() {
             try {
@@ -997,6 +1087,7 @@
                 const dbProducts = await prodRes.json();
                 catalog = (dbProducts && dbProducts.length > 0) ? dbProducts : defaultCatalog;
                 renderCatalog(catalog);
+                updateStoreStructuredData(catalog);
                 
                 const drops = await dropRes.json();
                 renderComingSoon(drops);
@@ -1007,6 +1098,7 @@
                 console.warn('API offline, falling back to default catalog.');
                 catalog = defaultCatalog;
                 renderCatalog(catalog);
+                updateStoreStructuredData(catalog);
                 renderCampaignShowcase([]);
             }
         }
@@ -1048,7 +1140,7 @@
             if (banner) {
                 banner.style.display = 'block';
                 if (celebText) {
-                    celebText.innerText = `"${d.title}" is officially live — alert emails sent from hoknex.in@gmail.com!`;
+                    celebText.innerText = `"${d.title}" is officially live — alert emails sent from support@hoknex.com!`;
                 }
             }
 
@@ -1076,12 +1168,12 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        fromEmail: 'hoknex.in@gmail.com',
+                        fromEmail: 'support@hoknex.com',
                         recipients,
                         productTitle: d.title,
                         productDesc: d.desc,
                         productImage: absoluteImg,
-                        storeUrl: 'https://hoknex.pages.dev/store'
+                        storeUrl: 'https://hoknex.com/store.html'
                     })
                 });
             } catch (e) {}
@@ -1191,7 +1283,7 @@
             closeDropEmailPrompt();
             renderDropSpotlight(activeDropIndex);
             await syncDropAlertToAdmin(d, email);
-            showProModal('Alert Enabled', `Email saved (${email})! Future release alerts will activate automatically, and we will send an email from hoknex.in@gmail.com when "${d.title}" launches.`);
+            showProModal('Alert Enabled', `Email saved (${email})! Future release alerts will activate automatically, and we will send an email from support@hoknex.com when "${d.title}" launches.`);
         }
 
         async function toggleDropAlert() {
@@ -1237,7 +1329,7 @@
             grid.innerHTML = drops.map((d, idx) => `
                 <div class="drop-preview-card ${idx === activeDropIndex ? 'selected' : ''}" onclick="renderDropSpotlight(${idx})">
                     <div class="drop-media">
-                        ${isVideoMedia(d.image) ? `<video src="${d.image}" autoplay loop muted style="width:100%;height:100%;object-fit:cover;"></video>` : `<img src="${d.image}" alt="Drop">`}
+                        ${isVideoMedia(d.image) ? `<video src="${d.image}" autoplay loop muted style="width:100%;height:100%;object-fit:cover;"></video>` : `<img src="${d.image}" alt="${d.title}">`}
                     </div>
                     <h4 style="font-weight:500; font-size:0.95rem; margin-bottom:4px; color:var(--text-main); font-family:'Playfair Display',serif;">${d.title}</h4>
                     <p style="font-size:0.78rem; color:var(--text-muted); font-weight:400;">${d.desc}</p>
@@ -1252,11 +1344,11 @@
             if (!container) return;
             
             let displayCamps = (camps && camps.length > 0) ? camps : [
-                { title: '01 / Campus Innovations', desc: 'Designed by students, field-tested in live hackathons.', image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700&auto=format&fit=crop&q=80' },
+                { title: '01 / Hoknex Atelier Innovations', desc: 'Designed for creators, field-tested in live events and daily life.', image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700&auto=format&fit=crop&q=80' },
                 { title: '02 / Heavyweight Fleece', desc: '450GSM organic cotton built for zero compromises.', image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700&auto=format&fit=crop&q=80' },
-                { title: '03 / Streetwear Aesthetics', desc: 'Neo-brutalist cuts that make a statement on every quad.', image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=700&auto=format&fit=crop&q=80' },
+                { title: '03 / Streetwear Aesthetics', desc: 'Neo-brutalist cuts that make a statement everywhere.', image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=700&auto=format&fit=crop&q=80' },
                 { title: '04 / Maker Culture', desc: 'Hardware prototyping meets high-end creator apparel.', image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=700&auto=format&fit=crop&q=80' },
-                { title: '05 / Global Creator Guild', desc: 'Worn by innovators across 50+ university campuses.', image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700&auto=format&fit=crop&q=80' },
+                { title: '05 / Global Creator Guild', desc: 'Worn by builders and creators across communities worldwide.', image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700&auto=format&fit=crop&q=80' },
                 { title: '06 / Uncompromising Drops', desc: 'Limited batch releases engineered for the relentless.', image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700&auto=format&fit=crop&q=80' }
             ];
 
