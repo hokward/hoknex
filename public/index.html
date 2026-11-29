@@ -5,9 +5,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Hoknex">
+    <meta name="application-name" content="Hoknex">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#14C8C8">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+    <!-- Primary SEO Meta Tags -->
     <title>Hoknex — Build Beyond. Connect Every Campus in the World</title>
+    <meta name="title" content="Hoknex — Build Beyond. Connect Every Campus in the World">
+    <meta name="description" content="Hoknex brings colleges, schools, and campus innovators from every corner of the planet into one unified platform. Join clubs, share reels and projects, launch hackathons, and explore Hoknex Store & Design Studio.">
+    <meta name="keywords" content="Hoknex, hoknex.com, campus network, student social platform, college clubs, hackathons, student builders, Hoknex Store, Hoknex Magazine, Hoknex Design Studio, Aditya Kumar">
+    <meta name="author" content="Aditya Kumar — Hoknex">
+    <link rel="canonical" href="https://hoknex.com/">
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/jpeg" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+    <link rel="apple-touch-icon" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+
+    <!-- Open Graph / WhatsApp / Instagram / LinkedIn / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Hoknex">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Hoknex — Build Beyond. Connect Every Campus in the World">
+    <meta property="og:description" content="Where students and creators shape the world. Connect across campuses, join clubs, showcase projects, and build beyond on Hoknex.">
+    <meta property="og:url" content="https://hoknex.com/">
+    <meta property="og:image" content="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+    <meta property="og:image:alt" content="Hoknex — Build Beyond Campus Platform">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hoknex — Build Beyond. Connect Every Campus in the World">
+    <meta name="twitter:description" content="Where students and creators shape the world. Connect across campuses, join clubs, showcase projects, and build beyond on Hoknex.">
+    <meta name="twitter:image" content="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+
+    <!-- Structured Data (JSON-LD for Google Search Rich Results) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://hoknex.com/#organization",
+          "name": "Hoknex",
+          "url": "https://hoknex.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://hoknex.com/hoknexlogo.png.jpeg.jpeg"
+          },
+          "founder": {
+            "@type": "Person",
+            "name": "Aditya Kumar"
+          },
+          "email": "support@hoknex.com",
+          "description": "Hoknex brings colleges, schools, and campus innovators from every corner of the planet into one unified, intelligent platform."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://hoknex.com/#website",
+          "url": "https://hoknex.com/",
+          "name": "Hoknex",
+          "publisher": {
+            "@id": "https://hoknex.com/#organization"
+          },
+          "inLanguage": "en"
+        }
+      ]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -646,40 +715,86 @@
             bottom: 18px;
             left: 18px;
             right: 18px;
-            max-width: 560px;
+            max-width: 620px;
             margin: 0 auto;
             background: var(--hkx-dark-bg);
             color: #FFFFFF;
             border: 1.5px solid rgba(20, 200, 200, 0.45);
             border-radius: 18px;
-            padding: 14px 16px;
+            padding: 15px 18px;
             z-index: 32000;
             box-shadow: 0 18px 44px rgba(8, 28, 36, 0.45);
             display: none;
             flex-direction: column;
-            gap: 10px;
+            gap: 11px;
             animation: fadeUpIn 0.35s var(--ease-spring);
         }
-        .cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
         .cookie-btn-accept {
             background: var(--grad-primary);
             color: #fff;
             border: none;
             border-radius: 10px;
-            padding: 7px 14px;
+            padding: 8px 15px;
             font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
+            transition: transform 0.2s var(--ease-spring);
         }
+        .cookie-btn-accept:hover { transform: translateY(-1px); }
         .cookie-btn-secondary {
             background: var(--hkx-dark-surface);
             color: var(--hkx-aqua);
             border: 1px solid rgba(20, 200, 200, 0.35);
             border-radius: 10px;
-            padding: 7px 12px;
+            padding: 8px 12px;
             font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
+        }
+
+        /* Cookie Switch Toggle */
+        .hkx-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .hkx-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .hkx-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #CBD5E1;
+            transition: .25s;
+            border-radius: 24px;
+        }
+        .hkx-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .hkx-switch input:checked + .hkx-slider {
+            background: var(--grad-primary);
+        }
+        .hkx-switch input:checked + .hkx-slider:before {
+            transform: translateX(20px);
+        }
+        .hkx-switch input:disabled + .hkx-slider {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         /* Modals & Bottom Sheets */
@@ -875,13 +990,14 @@
 
     <div id="hoknexToastContainer"></div>
 
-    <!-- Cookie Consent Banner -->
-    <div id="hoknexCookieBanner" class="cookie-banner">
-        <div style="font-size:0.82rem; line-height:1.45; color:#E6FFFF;">
-            🍪 <strong>Hoknex uses cookies</strong> to keep you signed in, remember your campus preferences, and improve app performance.
+    <!-- Real Granular Cookie Consent Banner -->
+    <div id="hoknexCookieBanner" class="cookie-banner" role="region" aria-label="Cookie Consent">
+        <div style="font-size:0.82rem; line-height:1.48; color:#E6FFFF;">
+            🍪 <strong>We value your privacy on Hoknex</strong><br>
+            <span style="color:rgba(230,255,255,0.82); font-size:0.77rem;">We use first-party cookies to keep your student session signed in, remember your campus preferences, and improve platform speed. <a onclick="openPrivacyModal()" style="color:#14C8C8; text-decoration:underline; cursor:pointer;">Read Privacy Policy</a></span>
         </div>
         <div class="cookie-actions">
-            <button type="button" class="cookie-btn-secondary" onclick="openPermissionsModal()">Device Permissions</button>
+            <button type="button" class="cookie-btn-secondary" onclick="openPermissionsModal()">Customize Cookies ⚙️</button>
             <button type="button" class="cookie-btn-secondary" onclick="acceptHoknexCookies('essential')">Essential Only</button>
             <button type="button" class="cookie-btn-accept" onclick="acceptHoknexCookies('all')">Accept All ✓</button>
         </div>
@@ -905,17 +1021,17 @@
             <strong>Hoknex</strong>
             <span class="nav-tagline">Build Beyond.</span>
         </a>
-        <nav class="nav-links">
+        <nav class="nav-links" aria-label="Main Navigation">
             <a href="store.html">Store 🛍️</a>
             <a href="magazine.html">Magazine 📖</a>
-            <a href="donation.html">Support & Fund 💖</a>
+            <a href="donation.html">Support &amp; Fund 💖</a>
             <a href="studio.html">Design Studio 🎨</a>
         </nav>
         <a href="#auth-box" class="btn-join">Join App</a>
     </header>
 
     <!-- Mobile App Bottom Navigation Bar (Includes Design Studio) -->
-    <nav class="mobile-bottom-bar">
+    <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
         <a href="index.html" class="mob-nav-item active"><span class="icon">🏠</span>Hub</a>
         <a href="store.html" class="mob-nav-item"><span class="icon">🛍️</span>Store</a>
         <a href="studio.html" class="mob-nav-item"><span class="icon">🎨</span>Studio</a>
@@ -924,160 +1040,162 @@
         <a href="#auth-box" class="mob-nav-item"><span class="icon">👤</span>Login</a>
     </nav>
 
-    <section class="hoknex-hero">
-        <div class="hero-orb hero-orb-1"></div>
-        <div class="hero-orb hero-orb-2"></div>
+    <main>
+        <section class="hoknex-hero">
+            <div class="hero-orb hero-orb-1"></div>
+            <div class="hero-orb hero-orb-2"></div>
 
-        <div class="hero-left">
-            <span class="pill-badge">✨ Build Beyond • Global Student &amp; Creator Network</span>
-            <h1>Where students and creators <span>shape the world.</span></h1>
-            <p class="hero-subtitle">Hoknex brings colleges, schools, and campus innovators from every corner of the planet into one unified, intelligent platform.</p>
+            <div class="hero-left">
+                <span class="pill-badge">✨ Build Beyond • Global Student &amp; Creator Network</span>
+                <h1>Where students and creators <span>shape the world.</span></h1>
+                <p class="hero-subtitle">Hoknex brings colleges, schools, and campus innovators from every corner of the planet into one unified, intelligent platform.</p>
 
-            <div class="mascot-container">
-                <div style="display:flex; align-items:center; gap:11px;">
-                    <div class="mascot-avatar">🦝</div>
-                    <div class="mascot-text" style="text-align:left;">
-                        <p style="font-weight:800; font-size:0.92rem; color:var(--hkx-deep-teal);">Raccoon Hacker says hello! 🦝✨</p>
-                        <span style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Ready to build, design &amp; connect across campuses</span>
+                <div class="mascot-container">
+                    <div style="display:flex; align-items:center; gap:11px;">
+                        <div class="mascot-avatar">🦝</div>
+                        <div class="mascot-text" style="text-align:left;">
+                            <p style="font-weight:800; font-size:0.92rem; color:var(--hkx-deep-teal);">Raccoon Hacker says hello! 🦝✨</p>
+                            <span style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Ready to build, design &amp; connect across campuses</span>
+                        </div>
+                    </div>
+                    <button type="button" class="perm-mini-btn" onclick="openPermissionsModal()">🔐 Permissions</button>
+                </div>
+
+                <div class="live-stats">
+                    <div class="stat-box">
+                        <h3 id="statPeople">0</h3>
+                        <p>Students</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="statPosts">0</h3>
+                        <p>Posts</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="statClubs">0</h3>
+                        <p>Spaces</p>
                     </div>
                 </div>
-                <button type="button" class="perm-mini-btn" onclick="openPermissionsModal()">🔐 Permissions</button>
             </div>
 
-            <div class="live-stats">
-                <div class="stat-box">
-                    <h3 id="statPeople">0</h3>
-                    <p>Students</p>
+            <div class="hero-right" id="auth-box">
+                <div class="portal-header">
+                    <h3 id="portalTitle">Welcome Back ✨</h3>
+                    <p id="portalSubtitle">Sign in to open your campus feed</p>
                 </div>
-                <div class="stat-box">
-                    <h3 id="statPosts">0</h3>
-                    <p>Posts</p>
+
+                <div class="auth-tabs" id="authTabsContainer">
+                    <div class="tab-glider"></div>
+                    <button type="button" class="tab-btn active" id="tabSignIn" onclick="switchTab('signin', this)">Sign In</button>
+                    <button type="button" class="tab-btn" id="tabSignUp" onclick="switchTab('signup', this)">Create Account</button>
                 </div>
-                <div class="stat-box">
-                    <h3 id="statClubs">0</h3>
-                    <p>Spaces</p>
+
+                <form id="signinForm" class="auth-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Username or Email</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="loginIdentifier" placeholder="e.g. alex_student" autocomplete="username" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+                            <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password">👁️</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="signInBtn">Sign In 🚀</button>
+                    <p id="loginError" class="error-msg" style="color:var(--hkx-coral); font-size:0.82rem; margin-top:2px; font-weight:700; text-align:center;"></p>
+                </form>
+
+                <form id="signupForm" class="auth-form" style="display:none;" onsubmit="handleCreateAccountSubmit(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" placeholder="Alex Morgan" autocomplete="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="regUsername" placeholder="alex_morgan" autocomplete="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Campus Email</label>
+                        <input type="email" id="regEmail" placeholder="alex@university.edu" autocomplete="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="regPassword" placeholder="••••••••" autocomplete="new-password" required>
+                            <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show password">👁️</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="otpGroup" style="display:none; animation: fadeUpIn 0.4s var(--ease-spring);">
+                        <label style="color: var(--hkx-deep-teal); font-weight: 800; text-align:center; margin-bottom:4px;">Enter 6-Digit OTP Sent to Your Email</label>
+                        <div class="otp-boxes-wrapper" id="otpBoxesWrapper">
+                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
+                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                        </div>
+                        <input type="hidden" id="otpInput">
+                    </div>
+
+                    <button type="submit" id="createAccountBtn" class="btn-primary" style="width:100%; margin-top:4px;">Create Account ✨</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Ecosystem Showcase (4 Cards: Store, Magazine, Fund, Design Studio) -->
+        <section class="hoknex-showcase reveal" id="vision">
+            <div class="showcase-header">
+                <h2>Explore the <span>Hoknex Ecosystem</span></h2>
+                <p>Everything students need to create, publish, fund, and build beyond—tap any card to launch:</p>
+            </div>
+
+            <div class="showcase-grid">
+                <div class="showcase-card" onclick="window.location.href='store.html'" style="cursor:pointer;">
+                    <span class="card-tag coral">🛍️ Hoknex Store</span>
+                    <h3>Campus Swag &amp; Gear</h3>
+                    <p>Rep your builder spirit with exclusive Hoknex apparel, limited-edition stickers, and creator tech drops delivered straight to your dorm.</p>
+                </div>
+                <div class="showcase-card" onclick="window.location.href='magazine.html'" style="cursor:pointer;">
+                    <span class="card-tag">📖 Hoknex Magazine</span>
+                    <h3>Global Student Stories</h3>
+                    <p>Dive into founder interviews, hackathon breakthroughs, indie game spotlights, and bold ideas written by student voices worldwide.</p>
+                </div>
+                <div class="showcase-card" onclick="window.location.href='donation.html'" style="cursor:pointer;">
+                    <span class="card-tag coral">💖 Hoknex Fund</span>
+                    <h3>Back Student Builders</h3>
+                    <p>Fuel the next big campus prototype—crowdfund student hackathons, open-source tools, and peer-led innovation with instant impact.</p>
+                </div>
+                <div class="showcase-card" onclick="window.location.href='studio.html'" style="cursor:pointer;">
+                    <span class="card-tag purple">🎨 Design Studio</span>
+                    <h3>Instant Posters &amp; Certs</h3>
+                    <p>Design verified event certificates, hackathon banners, ID passes, and viral social graphics in seconds with zero design experience.</p>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="hero-right" id="auth-box">
-            <div class="portal-header">
-                <h3 id="portalTitle">Welcome Back ✨</h3>
-                <p id="portalSubtitle">Sign in to open your campus feed</p>
-            </div>
-
-            <div class="auth-tabs" id="authTabsContainer">
-                <div class="tab-glider"></div>
-                <button type="button" class="tab-btn active" id="tabSignIn" onclick="switchTab('signin', this)">Sign In</button>
-                <button type="button" class="tab-btn" id="tabSignUp" onclick="switchTab('signup', this)">Create Account</button>
-            </div>
-
-            <form id="signinForm" class="auth-form" onsubmit="handleLogin(event)">
-                <div class="form-group">
-                    <label>Username or Email</label>
-                    <div class="input-wrapper">
-                        <input type="text" id="loginIdentifier" placeholder="e.g. alex_student" required>
+        <section class="hoknex-founder-section reveal">
+            <div class="founder-card-box">
+                <div class="founder-image-wrapper">
+                    <img src="founder.png" alt="Aditya Kumar - Founder of Hoknex">
+                </div>
+                <div class="founder-content">
+                    <span class="founder-tag">Visionary Statement ⚡</span>
+                    <h3>Building a borderless <span>student ecosystem</span> for the world.</h3>
+                    <p class="founder-quote">
+                        "When we started Hoknex, the goal was simple: break down the walls between college campuses and give every student, creator, and innovator a unified space to launch ideas, find true collaborators, and build real-world projects together."
+                    </p>
+                    <div class="founder-signature">
+                        Aditya Kumar
+                        <span>Founder &amp; Lead Architect, Hoknex</span>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <div class="input-wrapper">
-                        <input type="password" id="loginPassword" placeholder="••••••••" required>
-                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password">👁️</button>
-                    </div>
-                </div>
-                <button type="submit" class="btn-primary" id="signInBtn">Sign In 🚀</button>
-                <p id="loginError" class="error-msg" style="color:var(--hkx-coral); font-size:0.82rem; margin-top:2px; font-weight:700; text-align:center;"></p>
-            </form>
-
-            <form id="signupForm" class="auth-form" style="display:none;" onsubmit="handleCreateAccountSubmit(event)">
-                <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" id="regName" placeholder="Alex Morgan" required>
-                </div>
-                <div class="form-group">
-                    <label>Username</label>
-                    <input type="text" id="regUsername" placeholder="alex_morgan" required>
-                </div>
-                <div class="form-group">
-                    <label>Campus Email</label>
-                    <input type="email" id="regEmail" placeholder="alex@university.edu" required>
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <div class="input-wrapper">
-                        <input type="password" id="regPassword" placeholder="••••••••" required>
-                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show password">👁️</button>
-                    </div>
-                </div>
-
-                <div class="form-group" id="otpGroup" style="display:none; animation: fadeUpIn 0.4s var(--ease-spring);">
-                    <label style="color: var(--hkx-deep-teal); font-weight: 800; text-align:center; margin-bottom:4px;">Enter 6-Digit OTP Sent to Your Email</label>
-                    <div class="otp-boxes-wrapper" id="otpBoxesWrapper">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                        <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                    </div>
-                    <input type="hidden" id="otpInput">
-                </div>
-
-                <button type="submit" id="createAccountBtn" class="btn-primary" style="width:100%; margin-top:4px;">Create Account ✨</button>
-            </form>
-        </div>
-    </section>
-
-    <!-- Ecosystem Showcase (4 Cards: Store, Magazine, Fund, Design Studio) -->
-    <section class="hoknex-showcase reveal" id="vision">
-        <div class="showcase-header">
-            <h2>Explore the <span>Hoknex Ecosystem</span></h2>
-            <p>Everything students need to create, publish, fund, and build beyond—tap any card to launch:</p>
-        </div>
-
-        <div class="showcase-grid">
-            <div class="showcase-card" onclick="window.location.href='store.html'" style="cursor:pointer;">
-                <span class="card-tag coral">🛍️ Hoknex Store</span>
-                <h3>Campus Swag &amp; Gear</h3>
-                <p>Rep your builder spirit with exclusive Hoknex apparel, limited-edition stickers, and creator tech drops delivered straight to your dorm.</p>
             </div>
-            <div class="showcase-card" onclick="window.location.href='magazine.html'" style="cursor:pointer;">
-                <span class="card-tag">📖 Hoknex Magazine</span>
-                <h3>Global Student Stories</h3>
-                <p>Dive into founder interviews, hackathon breakthroughs, indie game spotlights, and bold ideas written by student voices worldwide.</p>
-            </div>
-            <div class="showcase-card" onclick="window.location.href='donation.html'" style="cursor:pointer;">
-                <span class="card-tag coral">💖 Hoknex Fund</span>
-                <h3>Back Student Builders</h3>
-                <p>Fuel the next big campus prototype—crowdfund student hackathons, open-source tools, and peer-led innovation with instant impact.</p>
-            </div>
-            <div class="showcase-card" onclick="window.location.href='studio.html'" style="cursor:pointer;">
-                <span class="card-tag purple">🎨 Design Studio</span>
-                <h3>Instant Posters &amp; Certs</h3>
-                <p>Design verified event certificates, hackathon banners, ID passes, and viral social graphics in seconds with zero design experience.</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="hoknex-founder-section reveal">
-        <div class="founder-card-box">
-            <div class="founder-image-wrapper">
-                <img src="founder.png" alt="Aditya Kumar - Founder of Hoknex">
-            </div>
-            <div class="founder-content">
-                <span class="founder-tag">Visionary Statement ⚡</span>
-                <h3>Building a borderless <span>student ecosystem</span> for the world.</h3>
-                <p class="founder-quote">
-                    "When we started Hoknex, the goal was simple: break down the walls between college campuses and give every student, creator, and innovator a unified space to launch ideas, find true collaborators, and build real-world projects together."
-                </p>
-                <div class="founder-signature">
-                    Aditya Kumar
-                    <span>Founder &amp; Lead Architect, Hoknex</span>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <footer class="hoknex-footer-multi reveal">
         <div class="footer-newsletter">
@@ -1112,7 +1230,7 @@
                 <h4>Platform</h4>
                 <ul>
                     <li><a href="#vision">Global Vision</a></li>
-                    <li><a onclick="openPermissionsModal()">Cookies &amp; Permissions</a></li>
+                    <li><a onclick="openPermissionsModal()">Cookie Settings &amp; Permissions 🍪</a></li>
                     <li><a href="#auth-box">Sign In / Register</a></li>
                 </ul>
             </div>
@@ -1126,48 +1244,84 @@
             </div>
         </div>
         <div style="margin-top: 2rem; border-top: 1px solid rgba(110,231,231,0.16); padding-top: 1.1rem; display: flex; justify-content: space-between; font-size: 0.78rem; color: rgba(247,252,252,0.8); position: relative; z-index: 2; flex-wrap: wrap; gap: 8px;">
-            <span>&copy; 2026 Hoknex Platform. Build Beyond.</span>
+            <span>&copy; 2026 Hoknex Platform (hoknex.com). Build Beyond.</span>
             <span>System Status: <span style="color:#14C8C8;">● Live &amp; Connected</span></span>
         </div>
         <div class="footer-watermark">hoknex</div>
     </footer>
 
-    <!-- Device Permissions & Cookies Modal -->
+    <!-- Granular Cookie Preferences & Device Permissions Modal -->
     <div id="permissionsModal" class="modal-overlay" onclick="if(event.target === this) closeModal('permissionsModal')">
         <div class="modal-content">
             <div class="sheet-handle"></div>
             <button class="close-modal" onclick="closeModal('permissionsModal')">&times;</button>
-            <h2>🔐 App Permissions &amp; Cookies</h2>
-            <p>Enable device permissions below so Stories, Camera, Location tags, and Gallery uploads work seamlessly on Hoknex:</p>
+            <h2>🍪 Cookie Settings &amp; Permissions</h2>
+            <p>Manage your first-party cookies on <strong>hoknex.com</strong> and enable device access for Stories, Camera, and Location tags:</p>
 
-            <div class="perm-row">
-                <div>
-                    <strong style="font-size:0.88rem; color:var(--hkx-dark-bg);">🍪 Cookies &amp; Session Storage</strong>
-                    <div id="permCookieStatus" style="font-size:0.74rem; color:var(--ink-muted);">Keeps you logged in &amp; saves preferences</div>
+            <div style="margin-bottom: 1rem;">
+                <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--hkx-deep-teal); margin-bottom:6px;">Cookie Preferences</div>
+
+                <div class="perm-row">
+                    <div>
+                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">🔒 Strictly Necessary Cookies</strong>
+                        <div style="font-size:0.73rem; color:var(--ink-muted);">Required for login authentication, CSRF protection, and OTP sessions</div>
+                    </div>
+                    <label class="hkx-switch" title="Always Active">
+                        <input type="checkbox" id="cookieToggleEssential" checked disabled>
+                        <span class="hkx-slider"></span>
+                    </label>
                 </div>
-                <button type="button" class="perm-mini-btn" onclick="acceptHoknexCookies('all')">Allow</button>
+
+                <div class="perm-row">
+                    <div>
+                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">⚙️ Functional &amp; Campus Preferences</strong>
+                        <div style="font-size:0.73rem; color:var(--ink-muted);">Remembers your username, theme settings, and widget placement</div>
+                    </div>
+                    <label class="hkx-switch">
+                        <input type="checkbox" id="cookieToggleFunctional" checked>
+                        <span class="hkx-slider"></span>
+                    </label>
+                </div>
+
+                <div class="perm-row">
+                    <div>
+                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">📊 Performance &amp; Feed Analytics</strong>
+                        <div id="permCookieStatus" style="font-size:0.73rem; color:var(--ink-muted);">Helps measure page load speed and feed reliability</div>
+                    </div>
+                    <label class="hkx-switch">
+                        <input type="checkbox" id="cookieToggleAnalytics" checked>
+                        <span class="hkx-slider"></span>
+                    </label>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button type="button" class="perm-mini-btn" style="flex:1; padding:9px;" onclick="saveCustomHoknexCookies()">Save Cookie Choices ✓</button>
+                    <button type="button" class="perm-mini-btn" style="background:var(--grad-primary); color:#fff; padding:9px 14px;" onclick="acceptHoknexCookies('all'); closeModal('permissionsModal');">Accept All</button>
+                </div>
             </div>
 
+            <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--hkx-deep-teal); margin-bottom:6px;">Device Permissions</div>
+
             <div class="perm-row">
                 <div>
-                    <strong style="font-size:0.88rem; color:var(--hkx-dark-bg);">📷 Camera Access</strong>
-                    <div id="permCameraStatus" style="font-size:0.74rem; color:var(--ink-muted);">Used for Stories &amp; QR ticket scanning</div>
+                    <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">📷 Camera Access</strong>
+                    <div id="permCameraStatus" style="font-size:0.73rem; color:var(--ink-muted);">Used for Stories &amp; QR ticket scanning</div>
                 </div>
                 <button type="button" class="perm-mini-btn" onclick="requestHoknexCameraPerm()">Allow Camera</button>
             </div>
 
             <div class="perm-row">
                 <div>
-                    <strong style="font-size:0.88rem; color:var(--hkx-dark-bg);">📍 Location Access</strong>
-                    <div id="permLocationStatus" style="font-size:0.74rem; color:var(--ink-muted);">Used for campus location stickers &amp; events</div>
+                    <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">📍 Location Access</strong>
+                    <div id="permLocationStatus" style="font-size:0.73rem; color:var(--ink-muted);">Used for campus location stickers &amp; events</div>
                 </div>
                 <button type="button" class="perm-mini-btn" onclick="requestHoknexLocationPerm()">Allow Location</button>
             </div>
 
             <div class="perm-row">
                 <div>
-                    <strong style="font-size:0.88rem; color:var(--hkx-dark-bg);">🖼️ Gallery &amp; Media Picker</strong>
-                    <div id="permGalleryStatus" style="font-size:0.74rem; color:var(--ink-muted);">Granted automatically when you pick a photo/video</div>
+                    <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">🖼️ Gallery &amp; Media Picker</strong>
+                    <div id="permGalleryStatus" style="font-size:0.73rem; color:var(--ink-muted);">Granted automatically when you pick a photo/video</div>
                 </div>
                 <button type="button" class="perm-mini-btn" onclick="document.getElementById('testGalleryPermInput').click()">Test Picker</button>
                 <input type="file" id="testGalleryPermInput" accept="image/*,video/*" style="display:none;" onchange="if(this.files[0]){document.getElementById('permGalleryStatus').innerText='✅ Gallery access working ('+this.files[0].name+')';}">
@@ -1194,7 +1348,7 @@
             <p>Last updated: 2026</p>
             <p>At Hoknex, we prioritize the privacy and security of students across global campuses.</p>
             <p><strong>1. Information Collection:</strong> We collect basic profile details (Name, Username, Department, and School Email) necessary to authenticate your student account and connect you with peers.</p>
-            <p><strong>2. Media &amp; Cookies:</strong> Uploaded profile pictures, stories, and cookies are used solely to keep your session active and personalize your campus experience.</p>
+            <p><strong>2. Media &amp; Cookies:</strong> Uploaded profile pictures, stories, and first-party cookies on <strong>hoknex.com</strong> are used solely to keep your session active, remember your consent choices, and personalize your campus experience.</p>
             <p><strong>3. Data Protection:</strong> We never sell student data to third parties. All passwords are encrypted securely using industry-standard hashing.</p>
         </div>
     </div>
@@ -1217,7 +1371,7 @@
             <button class="close-modal" onclick="closeModal('supportModal')">&times;</button>
             <h2>🛠️ Hoknex Platform Support</h2>
             <p>Need assistance or have queries? Reach out to our official team directly:</p>
-            <p>📧 <strong>Official Email:</strong> <a href="mailto:hoknex.in@gmail.com" style="color: var(--hkx-deep-teal); font-weight: 800; text-decoration: underline;">hoknex.in@gmail.com</a></p>
+            <p>📧 <strong>Official Email:</strong> <a href="mailto:support@hoknex.com" style="color: var(--hkx-deep-teal); font-weight: 800; text-decoration: underline;">support@hoknex.com</a></p>
             <p>📞 <strong>In-App Queries:</strong> Available inside My Queries (Mon–Sat, 9 AM – 8 PM)</p>
 
             <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 1.1rem 0;">
@@ -1242,33 +1396,133 @@
     </div>
 
     <script>
-        const API_URL = 'https://hoknex-backend.onrender.com';
+        const API_URL = 'https://api.hoknex.com';
         const CLOUDINARY_CLOUD_NAME = 'wnnotcmw';
         const CLOUDINARY_UPLOAD_PRESET = 'hoknex_uploads';
 
+        // Real First-Party Cookie Manager (reads/writes browser cookies + granular consent)
+        const HoknexCookieManager = {
+            set(name, value, days = 365) {
+                const maxAge = days * 86400;
+                const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+                document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax${secureFlag}`;
+            },
+            get(name) {
+                const prefix = encodeURIComponent(name) + '=';
+                const found = document.cookie.split('; ').find(row => row.startsWith(prefix));
+                return found ? decodeURIComponent(found.slice(prefix.length)) : null;
+            },
+            remove(name) {
+                document.cookie = `${encodeURIComponent(name)}=; max-age=0; path=/; SameSite=Lax`;
+            },
+            getPreferences() {
+                try {
+                    const raw = this.get('hoknex_cookie_prefs') || localStorage.getItem('hoknex_cookie_prefs');
+                    if (raw) return JSON.parse(raw);
+                } catch (_) {}
+                return null;
+            },
+            applyPreferences(prefs) {
+                const normalized = {
+                    essential: true,
+                    functional: Boolean(prefs.functional),
+                    analytics: Boolean(prefs.analytics),
+                    updatedAt: new Date().toISOString()
+                };
+                const serialized = JSON.stringify(normalized);
+                this.set('hoknex_cookie_prefs', serialized, 365);
+                this.set('hoknex_consent', normalized.functional && normalized.analytics ? 'all' : 'custom', 365);
+                localStorage.setItem('hoknex_cookie_prefs', serialized);
+                localStorage.setItem('hoknex_cookie_consent', normalized.functional && normalized.analytics ? 'all' : 'essential');
+
+                if (!normalized.functional) {
+                    this.remove('hoknex_saved_handle');
+                    this.remove('hoknex_tawk_pos');
+                    localStorage.removeItem('hoknex_tawk_pos');
+                } else {
+                    const currentUser = localStorage.getItem('hoknex_user');
+                    if (currentUser) this.set('hoknex_saved_handle', currentUser, 90);
+                }
+
+                if (!normalized.analytics) {
+                    this.remove('hoknex_session_metrics');
+                } else if (!this.get('hoknex_session_metrics')) {
+                    this.set('hoknex_session_metrics', 'v1_' + Date.now(), 30);
+                }
+
+                this.syncUI(normalized);
+                return normalized;
+            },
+            syncUI(prefs) {
+                const fEl = document.getElementById('cookieToggleFunctional');
+                const aEl = document.getElementById('cookieToggleAnalytics');
+                const st = document.getElementById('permCookieStatus');
+                if (fEl) fEl.checked = Boolean(prefs.functional);
+                if (aEl) aEl.checked = Boolean(prefs.analytics);
+                if (st) {
+                    const activeList = ['Essential'];
+                    if (prefs.functional) activeList.push('Functional');
+                    if (prefs.analytics) activeList.push('Analytics');
+                    st.innerText = `✅ Active cookies: ${activeList.join(', ')}`;
+                }
+            }
+        };
+
         // Cookie Consent Initialization
         (function initHoknexCookies() {
-            const consent = localStorage.getItem('hoknex_cookie_consent');
+            const savedPrefs = HoknexCookieManager.getPreferences();
+            const legacyConsent = HoknexCookieManager.get('hoknex_consent') || localStorage.getItem('hoknex_cookie_consent');
             const banner = document.getElementById('hoknexCookieBanner');
-            if (!consent && banner) {
-                setTimeout(() => { banner.style.display = 'flex'; }, 900);
-            } else if (consent) {
-                const st = document.getElementById('permCookieStatus');
-                if (st) st.innerText = `✅ Cookies enabled (${consent})`;
+
+            if (savedPrefs) {
+                HoknexCookieManager.syncUI(savedPrefs);
+            } else if (legacyConsent) {
+                const migrated = {
+                    essential: true,
+                    functional: legacyConsent === 'all',
+                    analytics: legacyConsent === 'all'
+                };
+                HoknexCookieManager.applyPreferences(migrated);
+            } else if (banner) {
+                setTimeout(() => { banner.style.display = 'flex'; }, 850);
+            }
+
+            // Pre-fill saved username handle if Functional cookies are enabled
+            const activePrefs = HoknexCookieManager.getPreferences();
+            if (activePrefs && activePrefs.functional) {
+                const savedHandle = HoknexCookieManager.get('hoknex_saved_handle') || localStorage.getItem('hoknex_user');
+                const loginInput = document.getElementById('loginIdentifier');
+                if (savedHandle && loginInput && !loginInput.value) {
+                    loginInput.value = savedHandle;
+                }
             }
         })();
 
         function acceptHoknexCookies(level = 'all') {
-            localStorage.setItem('hoknex_cookie_consent', level);
-            document.cookie = `hoknex_consent=${encodeURIComponent(level)}; max-age=31536000; path=/; SameSite=Lax`;
+            const isAll = level === 'all';
+            HoknexCookieManager.applyPreferences({
+                essential: true,
+                functional: isAll,
+                analytics: isAll
+            });
             const banner = document.getElementById('hoknexCookieBanner');
             if (banner) banner.style.display = 'none';
-            const st = document.getElementById('permCookieStatus');
-            if (st) st.innerText = `✅ Cookies enabled (${level})`;
-            showHoknexToast('Cookie preferences saved!', '🍪');
+            showHoknexToast(isAll ? 'All cookies accepted!' : 'Essential cookies saved!', '🍪');
+        }
+
+        function saveCustomHoknexCookies() {
+            const functional = Boolean(document.getElementById('cookieToggleFunctional')?.checked);
+            const analytics = Boolean(document.getElementById('cookieToggleAnalytics')?.checked);
+            HoknexCookieManager.applyPreferences({ essential: true, functional, analytics });
+            const banner = document.getElementById('hoknexCookieBanner');
+            if (banner) banner.style.display = 'none';
+            closeModal('permissionsModal');
+            showHoknexToast('Custom cookie settings saved!', '🍪');
         }
 
         function openPermissionsModal() {
+            const savedPrefs = HoknexCookieManager.getPreferences();
+            if (savedPrefs) HoknexCookieManager.syncUI(savedPrefs);
             document.getElementById('permissionsModal').style.display = 'flex';
         }
 
@@ -1501,7 +1755,7 @@
                 const data = await res.json();
 
                 if (res.ok) {
-                    showHoknexPopup('Query Sent Successfully!', 'Your support ticket has been sent to Hoknex Support (hoknex.in@gmail.com).', '🎉');
+                    showHoknexPopup('Query Sent Successfully!', 'Your support ticket has been sent to Hoknex Support (support@hoknex.com).', '🎉');
                     closeModal('supportModal');
                     document.getElementById('supportDesc').value = '';
                     clearSupportScreenshot();
@@ -1546,7 +1800,13 @@
                 });
                 const data = await res.json();
                 if (res.ok) {
-                    localStorage.setItem('hoknex_user', data.username || identifier);
+                    const loggedUser = data.username || identifier;
+                    localStorage.setItem('hoknex_user', loggedUser);
+                    HoknexCookieManager.set('hoknex_session_user', loggedUser, 30);
+                    const prefs = HoknexCookieManager.getPreferences();
+                    if (!prefs || prefs.functional) {
+                        HoknexCookieManager.set('hoknex_saved_handle', loggedUser, 90);
+                    }
                     showHoknexToast('Login successful! Opening Hoknex...', '🚀');
                     setTimeout(() => { window.location.href = 'feed.html'; }, 900);
                 } else {
@@ -1634,7 +1894,10 @@
                     const data = await res.json();
 
                     if (data.success) {
-                        localStorage.setItem('hoknex_user', document.getElementById('regUsername').value);
+                        const newUsername = document.getElementById('regUsername').value;
+                        localStorage.setItem('hoknex_user', newUsername);
+                        HoknexCookieManager.set('hoknex_session_user', newUsername, 30);
+                        HoknexCookieManager.set('hoknex_saved_handle', newUsername, 90);
                         showHoknexPopup('Welcome to Hoknex!', 'Your student account has been successfully verified and created.', '🎉');
                         setTimeout(() => { window.location.href = 'feed.html'; }, 1100);
                     } else {
