@@ -1,76 +1,127 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2C1E16">
     <title>Hoknex — Store Owner Command Center</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-body: #F5F2EB;
             --bg-card: #FFFFFF;
-            --text-main: #4C5844;
-            --text-muted: #6B7280;
-            --border-color: #4C5844;
-            --accent-terracotta: #C27D65;
-            --accent-ochre: #D9822B;
-            --shadow-brand: 4px 4px 0px #4C5844;
+            --bg-soft: #FAF9F6;
+            --text-main: #2C1E16;
+            --text-muted: #6E5D52;
+            --border-color: #2C1E16;
+            --accent-terracotta: #C05621;
+            --accent-ochre: #B8860B;
+            --accent-sage: #4C5844;
+            --shadow-brand: 4px 4px 0px #2C1E16;
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; padding: 2.5rem 2rem; }
+        body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; padding: 2rem 1.75rem calc(3rem + env(safe-area-inset-bottom)); }
 
         /* Password Protection Gate */
-        #authOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 99999; padding: 1rem; }
-        #authBox { background: #FAF9F6; border: 4px solid var(--border-color); border-radius: 24px; padding: 3rem; max-width: 440px; width: 100%; text-align: center; box-shadow: 10px 10px 0px var(--border-color); }
+        #authOverlay { position: fixed; inset: 0; background: rgba(44, 30, 22, 0.86); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 99999; padding: 1rem; }
+        #authBox { background: var(--bg-soft); border: 3px solid var(--border-color); border-radius: 22px; padding: 2.5rem 2rem; max-width: 430px; width: 100%; text-align: center; box-shadow: 8px 8px 0px var(--border-color); }
 
-        .admin-container { max-width: 1300px; margin: 0 auto; display: none; }
+        .admin-container { max-width: 1320px; margin: 0 auto; display: none; }
         .admin-header {
             display: flex; justify-content: space-between; align-items: center; background: var(--bg-card);
-            border: 3.5px solid var(--border-color); padding: 1.8rem 2.5rem; border-radius: 20px; box-shadow: var(--shadow-brand); margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;
+            border: 3px solid var(--border-color); padding: 1.5rem 2rem; border-radius: 20px; box-shadow: var(--shadow-brand); margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;
         }
+
+        /* Live KPI Strip */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.25rem;
+        }
+        .kpi-card {
+            background: var(--bg-card); border: 2.5px solid var(--border-color); border-radius: 16px;
+            padding: 1.1rem 1.25rem; box-shadow: 3px 3px 0px var(--border-color);
+        }
+        .kpi-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+        .kpi-value { font-size: 1.55rem; font-weight: 900; font-family: 'Playfair Display', serif; margin-top: 4px; color: var(--text-main); }
+
+        /* Quick Section Jump Bar (Phone & Desktop) */
+        .quick-jump-bar {
+            display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+            padding: 8px 10px; background: var(--bg-card); border: 2.5px solid var(--border-color);
+            border-radius: 14px; margin-bottom: 1.75rem; position: sticky; top: 8px; z-index: 90;
+            box-shadow: 3px 3px 0px var(--border-color);
+        }
+        .quick-jump-bar::-webkit-scrollbar { display: none; }
+        .jump-chip {
+            background: var(--bg-soft); color: var(--text-main); border: 1.5px solid var(--border-color);
+            border-radius: 999px; padding: 6px 12px; font-size: 0.72rem; font-weight: 800;
+            text-decoration: none; white-space: nowrap; flex-shrink: 0;
+        }
+        .jump-chip:hover { background: var(--text-main); color: #FAF6F0; }
+
         .admin-section {
-            background: var(--bg-card); border: 3.5px solid var(--border-color);
-            border-radius: 20px; padding: 2.5rem; box-shadow: var(--shadow-brand); margin-bottom: 2.5rem;
+            background: var(--bg-card); border: 3px solid var(--border-color);
+            border-radius: 20px; padding: 2rem; box-shadow: var(--shadow-brand); margin-bottom: 2rem;
+            scroll-margin-top: 64px;
         }
-        h2 { font-size: 1.5rem; font-weight: 900; margin-bottom: 1rem; color: var(--text-main); border-bottom: 2px solid #F3F4F6; padding-bottom: 8px; font-family: 'Playfair Display', serif; }
+        h2 { font-size: 1.45rem; font-weight: 900; margin-bottom: 1rem; color: var(--text-main); border-bottom: 2px solid #EDE6DA; padding-bottom: 8px; font-family: 'Playfair Display', serif; }
         
-        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
-        .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.2rem; }
-        .form-group label { font-size: 0.8rem; font-weight: 900; text-transform: uppercase; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+        .form-group label { font-size: 0.76rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
         .form-group input, .form-group textarea, .form-group select {
-            background: #FAF9F6; border: 2.5px solid var(--border-color); padding: 12px; border-radius: 12px; font-weight: 800; outline: none; width: 100%; color: var(--text-main); font-size: 16px !important;
+            background: var(--bg-soft); border: 2px solid var(--border-color); padding: 11px 12px; border-radius: 12px; font-weight: 700; outline: none; width: 100%; color: var(--text-main); font-size: 16px !important;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--accent-terracotta); background: #FFFFFF;
         }
         .btn-action {
-            background: var(--accent-terracotta); color: #fff; border: 2.5px solid var(--border-color);
-            padding: 0.85rem 1.6rem; border-radius: 12px; font-weight: 900; cursor: pointer; box-shadow: 2px 2px 0px var(--border-color);
-            transition: transform 0.15s, box-shadow 0.15s; text-decoration: none; display: inline-block; text-transform: uppercase; letter-spacing: 0.05em;
+            background: var(--accent-terracotta); color: #fff; border: 2px solid var(--border-color);
+            padding: 0.78rem 1.35rem; border-radius: 12px; font-weight: 800; cursor: pointer; box-shadow: 2px 2px 0px var(--border-color);
+            transition: transform 0.15s, box-shadow 0.15s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.78rem; min-height: 42px;
         }
-        .btn-action:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0px var(--border-color); }
-        table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.88rem; }
-        th, td { border: 2.5px solid var(--border-color); padding: 12px; text-align: left; font-weight: 800; }
-        th { background: #FAF9F6; font-weight: 900; }
+        .btn-action:hover { transform: translate(-1.5px, -1.5px); box-shadow: 3.5px 3.5px 0px var(--border-color); }
+        .btn-action:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border-color); }
+
+        .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.85rem; min-width: 640px; }
+        th, td { border: 2px solid var(--border-color); padding: 10px 12px; text-align: left; font-weight: 700; vertical-align: middle; }
+        th { background: var(--bg-soft); font-weight: 900; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.04em; }
 
         .faq-admin-card {
-            background: #FAF9F6; border: 2px solid var(--border-color); border-radius: 12px;
-            padding: 12px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+            background: var(--bg-soft); border: 2px solid var(--border-color); border-radius: 12px;
+            padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
         }
 
-        #proModalOverlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(6px);
+        #proModalOverlay, #editProductModalOverlay {
+            position: fixed; inset: 0;
+            background: rgba(44, 30, 22, 0.72); backdrop-filter: blur(6px);
             display: none; justify-content: center; align-items: center; z-index: 9999; padding: 1rem;
         }
-        #proModalBox {
-            background: #FAF9F6; border: 3.5px solid var(--border-color); border-radius: 20px;
-            padding: 2.2rem; max-width: 420px; width: 100%; text-align: center; box-shadow: 8px 8px 0px var(--border-color);
+        #proModalBox, #editProductModalBox {
+            background: var(--bg-soft); border: 3px solid var(--border-color); border-radius: 20px;
+            padding: 2rem; max-width: 460px; width: 100%; text-align: left; box-shadow: 7px 7px 0px var(--border-color);
+            max-height: 88vh; overflow-y: auto;
         }
+        #proModalBox { text-align: center; }
 
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
         @media (max-width: 768px) {
-            body { padding: 1.2rem 1rem; }
+            body { padding: 0.9rem 0.8rem calc(2.5rem + env(safe-area-inset-bottom)); }
             .form-grid { grid-template-columns: 1fr; }
-            .admin-section { padding: 1.5rem; }
-            .admin-header { padding: 1.2rem; }
+            .form-group[style*="grid-column: span 2"] { grid-column: span 1 !important; }
+            .admin-section { padding: 1.25rem 1rem; border-radius: 16px; }
+            .admin-header { padding: 1.15rem 1rem; border-radius: 16px; }
+            h2 { font-size: 1.22rem; }
+            .kpi-value { font-size: 1.25rem; }
+            .faq-admin-card { flex-direction: column; }
+            input, select, textarea { font-size: 16px !important; }
         }
     </style>
 </head>
@@ -80,58 +131,135 @@
     <div id="authOverlay">
         <div id="authBox">
             <h2 style="font-size: 1.6rem; margin-bottom: 0.5rem; border:none;">🔐 Store Admin Access</h2>
-            <p style="font-size: 0.88rem; color: var(--text-muted); font-weight: 700; margin-bottom: 1.5rem;">Enter your owner password to access the Hoknex Store Command Center.</p>
-            <input type="password" id="adminPasswordInput" placeholder="Enter owner password..." style="background:#fff; border:2.5px solid var(--border-color); padding:12px; border-radius:10px; font-weight:800; width:100%; margin-bottom:1rem; outline:none; text-align:center; font-size:16px !important;">
+            <p style="font-size: 0.86rem; color: var(--text-muted); font-weight: 700; margin-bottom: 1.4rem;">Enter your owner password to access the Hoknex Store Command Center.</p>
+            <input type="password" id="adminPasswordInput" placeholder="Enter owner password..." onkeydown="if(event.key==='Enter') verifyAdminPassword()" style="background:#fff; border:2px solid var(--border-color); padding:12px; border-radius:12px; font-weight:800; width:100%; margin-bottom:1rem; outline:none; text-align:center; font-size:16px !important;">
             <button onclick="verifyAdminPassword()" class="btn-action" style="width:100%;">Unlock Store Dashboard 🔓</button>
         </div>
     </div>
 
     <!-- Modern Notification Modal -->
-    <div id="proModalOverlay">
+    <div id="proModalOverlay" onclick="if(event.target === this) closeProModal()">
         <div id="proModalBox">
             <h3 id="proModalTitle" style="font-size: 1.3rem; font-weight: 900; margin-bottom: 0.5rem; font-family:'Playfair Display',serif;">Hoknex Admin</h3>
-            <p id="proModalMessage" style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 1.5rem;"></p>
-            <div id="proModalButtons" style="display:flex; gap:10px; justify-content:center;">
+            <p id="proModalMessage" style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted); margin-bottom: 1.4rem; line-height: 1.5;"></p>
+            <div id="proModalButtons" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                 <button onclick="closeProModal()" class="btn-action" style="padding: 0.6rem 1.5rem;">Okay 👍</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Quick Edit Product Modal -->
+    <div id="editProductModalOverlay" onclick="if(event.target === this) closeEditProductModal()">
+        <div id="editProductModalBox">
+            <h3 style="font-size: 1.25rem; font-weight: 900; margin-bottom: 1rem; font-family:'Playfair Display',serif;">✏️ Quick Edit Product</h3>
+            <form onsubmit="saveEditedProduct(event)">
+                <input type="hidden" id="editProdId">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="editProdName" required>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="editProdPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Charge (₹)</label>
+                        <input type="number" id="editProdDelivery" required>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Badge Label</label>
+                        <input type="text" id="editProdBadge" placeholder="e.g. Best Seller, New Drop">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Status</label>
+                        <select id="editProdStock">
+                            <option value="true">In Stock ✅</option>
+                            <option value="false">Out of Stock ❌</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:0.5rem; flex-wrap:wrap;">
+                    <button type="button" onclick="closeEditProductModal()" class="btn-action" style="background:#6E5D52;">Cancel</button>
+                    <button type="submit" class="btn-action" style="background:var(--accent-sage);">Save Changes 💾</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <div class="admin-container" id="adminMainContent">
         <div class="admin-header">
             <div>
-                <h1 style="font-size: 1.8rem; font-weight: 900; font-family:'Playfair Display',serif;">⚡ Hoknex Professional Store Command Center</h1>
-                <p style="color: var(--text-muted); font-weight: 700; margin-top: 4px;">Manage store hero banners, announcements, campaigns, upcoming drops, store QR codes, products, and FAQs.</p>
+                <h1 style="font-size: 1.65rem; font-weight: 900; font-family:'Playfair Display',serif;">⚡ Hoknex Store Command Center</h1>
+                <p style="color: var(--text-muted); font-weight: 700; margin-top: 4px; font-size: 0.85rem;">Manage store hero banners, announcements, campaigns, upcoming drops, store QR codes, products, orders &amp; FAQs.</p>
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <a href="store.html" class="btn-action" style="background:var(--accent-ochre);">View Store 🛍️</a>
                 <a href="magazine-admin.html" class="btn-action" style="background:#232D2F;">Zine Admin 📰</a>
+                <button type="button" onclick="lockAdminSession()" class="btn-action" style="background:#6E5D52;">Lock 🔒</button>
             </div>
         </div>
 
+        <!-- Live Store KPI Overview -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Store Revenue</div>
+                <div class="kpi-value" id="kpiRevenue">₹0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Customer Orders</div>
+                <div class="kpi-value" id="kpiOrders">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Catalog Products</div>
+                <div class="kpi-value" id="kpiProducts">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Newsletter &amp; Alerts</div>
+                <div class="kpi-value" id="kpiSubscribers">0</div>
+            </div>
+        </div>
+
+        <!-- Sticky Section Jump Bar (Great on Phone & Desktop) -->
+        <div class="quick-jump-bar" aria-label="Jump to section">
+            <a href="#sec-hero" class="jump-chip">🖼️ Hero Banner</a>
+            <a href="#sec-notice" class="jump-chip">📢 Notice</a>
+            <a href="#sec-campaigns" class="jump-chip">🎨 Archive</a>
+            <a href="#sec-drops" class="jump-chip">🚀 Drops</a>
+            <a href="#sec-qr" class="jump-chip">📷 QR Codes</a>
+            <a href="#sec-launch" class="jump-chip">📦 New Product</a>
+            <a href="#sec-catalog" class="jump-chip">🗂️ Catalog</a>
+            <a href="#sec-analytics" class="jump-chip">📈 Analytics</a>
+            <a href="#sec-faq" class="jump-chip">❓ FAQs</a>
+            <a href="#sec-orders" class="jump-chip">🚚 Orders</a>
+            <a href="#sec-leads" class="jump-chip">💌 Subscribers</a>
+        </div>
+
         <!-- 0. Store Hero Banner Uploader -->
-        <div class="admin-section" style="background:#FAF9F6; border-color:#232D2F;">
+        <div class="admin-section" id="sec-hero" style="background:#FAF9F6; border-color:#232D2F;">
             <h2>🖼️ 0. Store Hero Banner Uploader (Photo or Video)</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted); font-weight:700; margin-bottom:1.5rem;">Upload a full-size image or video for the store hero banner section.</p>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem;">
-                <input type="file" id="heroBannerFile" accept="image/*,video/*" style="background:#FAF9F6; border:2.5px solid var(--border-color); padding:10px; border-radius:12px; font-weight:800; flex:1; min-width:280px; font-size:16px !important;">
-                <button onclick="uploadStoreHeroBanner()" class="btn-action" style="background:#111827;">Upload Hero Banner 🚀</button>
+            <p style="font-size:0.84rem; color:var(--text-muted); font-weight:700; margin-bottom:1.2rem;">Upload a full-size image or video for the store hero banner section.</p>
+            <div style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem;">
+                <input type="file" id="heroBannerFile" accept="image/*,video/*" style="background:#FAF9F6; border:2px solid var(--border-color); padding:10px; border-radius:12px; font-weight:800; flex:1; min-width:240px; font-size:16px !important;">
+                <button onclick="uploadStoreHeroBanner()" class="btn-action" style="background:#2C1E16;">Upload Hero Banner 🚀</button>
             </div>
             <div id="currentHeroPreview" style="margin-top:1rem;"></div>
         </div>
 
         <!-- 1. Store Announcement Banner -->
-        <div class="admin-section">
+        <div class="admin-section" id="sec-notice">
             <h2>📢 1. Store Announcement Banner</h2>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-                <input type="text" id="announcementInput" placeholder="Enter new banner notice..." style="flex:1; min-width:280px; background:#FAF9F6; border:2.5px solid var(--border-color); padding:12px; border-radius:12px; font-weight:800; outline:none; font-size:16px !important;">
+            <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+                <input type="text" id="announcementInput" placeholder="Enter new banner notice..." style="flex:1; min-width:240px; background:#FAF9F6; border:2px solid var(--border-color); padding:11px 12px; border-radius:12px; font-weight:800; outline:none; font-size:16px !important;">
                 <button onclick="updateAnnouncement()" class="btn-action">Publish Notice 🚀</button>
             </div>
         </div>
 
         <!-- 2. Visual Campaign Showcase Manager -->
-        <div class="admin-section">
-            <h2>🖼️ 2. Visual Campaign & Banner Showcase Manager</h2>
+        <div class="admin-section" id="sec-campaigns">
+            <h2>🖼️ 2. Visual Campaign &amp; Banner Showcase Manager</h2>
             <form onsubmit="handleCampaignUpload(event)">
                 <div class="form-grid">
                     <div class="form-group"><label>Title</label><input type="text" id="campTitle" placeholder="Title" required></div>
@@ -144,12 +272,12 @@
         </div>
 
         <!-- 3. Upcoming Drops & Countdown Control -->
-        <div class="admin-section">
-            <h2>🚀 3. Upcoming Drops ("Coming Soon") & Countdown</h2>
-            <div style="background:#FAF9F6; border:2.5px solid var(--border-color); border-radius:14px; padding:1.2rem; margin-bottom:1.5rem;">
-                <label style="font-size:0.8rem; font-weight:900; text-transform:uppercase; display:block; margin-bottom:0.5rem;">Drop Release Countdown Target (Date & Time)</label>
-                <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
-                    <input type="datetime-local" id="dropCountdownTargetInput" style="flex:1; min-width:240px; background:#fff; border:2.5px solid var(--border-color); padding:10px 12px; border-radius:10px; font-weight:800; color:var(--text-main); font-size:16px !important;">
+        <div class="admin-section" id="sec-drops">
+            <h2>🚀 3. Upcoming Drops ("Coming Soon") &amp; Countdown</h2>
+            <div style="background:#FAF9F6; border:2px solid var(--border-color); border-radius:14px; padding:1.1rem; margin-bottom:1.4rem;">
+                <label style="font-size:0.78rem; font-weight:900; text-transform:uppercase; display:block; margin-bottom:0.5rem;">Drop Release Countdown Target (Date &amp; Time)</label>
+                <div style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:center;">
+                    <input type="datetime-local" id="dropCountdownTargetInput" style="flex:1; min-width:220px; background:#fff; border:2px solid var(--border-color); padding:10px 12px; border-radius:10px; font-weight:800; color:var(--text-main); font-size:16px !important;">
                     <button type="button" onclick="saveDropCountdownTarget()" class="btn-action" style="background:var(--accent-ochre);">Save Countdown ⏳</button>
                 </div>
             </div>
@@ -162,29 +290,29 @@
                 <button type="submit" class="btn-action">Publish Drop ✨</button>
             </form>
             <div id="comingSoonListContainer" style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;"></div>
-            <div style="margin-top:1.8rem;">
-                <h3 style="font-size:1.1rem; font-weight:900; margin-bottom:0.5rem;">🔔 Drop Alert Emails & Requested Products</h3>
-                <div id="dropAlertsListWrap" style="overflow-x:auto;"><p style="color:var(--text-muted); font-weight:800;">Loading drop alerts...</p></div>
+            <div style="margin-top:1.6rem;">
+                <h3 style="font-size:1.05rem; font-weight:900; margin-bottom:0.5rem;">🔔 Drop Alert Emails &amp; Requested Products</h3>
+                <div id="dropAlertsListWrap" class="table-scroll-wrap"><p style="color:var(--text-muted); font-weight:800;">Loading drop alerts...</p></div>
             </div>
         </div>
 
         <!-- 4. QR Code Manager -->
-        <div class="admin-section">
+        <div class="admin-section" id="sec-qr">
             <h2>📷 4. Store QR Code Manager</h2>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center; margin-bottom:1.5rem;">
-                <input type="file" id="newQrFile" accept="image/*" style="background:#FAF9F6; border:2.5px solid var(--border-color); padding:10px; border-radius:10px; font-weight:800; font-size:16px !important;">
+            <div style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:center; margin-bottom:1.5rem;">
+                <input type="file" id="newQrFile" accept="image/*" style="background:#FAF9F6; border:2px solid var(--border-color); padding:10px; border-radius:10px; font-weight:800; font-size:16px !important;">
                 <button onclick="uploadNewQrCode()" class="btn-action">Upload QR Code ➕</button>
             </div>
             <div id="qrListContainer" style="display:flex; gap:1rem; flex-wrap:wrap;"></div>
         </div>
 
         <!-- 5. Launch Product (Images + Optional Video) -->
-        <div class="admin-section">
+        <div class="admin-section" id="sec-launch">
             <h2>📦 5. Launch Product</h2>
             <form onsubmit="handleNewProduct(event)">
                 <div class="form-grid">
                     <div class="form-group"><label>Product Name</label><input type="text" id="prodName" placeholder="Name" required></div>
-                    <div class="form-group"><label>Category</label><select id="prodCategory"><option value="Apparel">Apparel</option><option value="Footwear">Footwear & Gear</option></select></div>
+                    <div class="form-group"><label>Category</label><select id="prodCategory"><option value="Apparel">Apparel</option><option value="Footwear">Footwear &amp; Gear</option></select></div>
                     <div class="form-group"><label>Price (₹)</label><input type="number" id="prodPrice" placeholder="1499" required></div>
                     <div class="form-group"><label>Delivery Charge (₹)</label><input type="number" id="prodDelivery" placeholder="49" value="0" required></div>
                     <div class="form-group"><label>Gallery Images</label><input type="file" id="prodGalleryFiles" accept="image/*" multiple required style="background:#fff;"></div>
@@ -196,22 +324,22 @@
         </div>
 
         <!-- 6. Catalog Manager -->
-        <div class="admin-section">
-            <h2>🗂️ 6. Catalog Stock, Sizes & Demand Voting Manager</h2>
-            <div id="productsTableWrap" style="overflow-x:auto;"><p>Loading catalog...</p></div>
+        <div class="admin-section" id="sec-catalog">
+            <h2>🗂️ 6. Catalog Stock, Sizes &amp; Demand Voting Manager</h2>
+            <div id="productsTableWrap" class="table-scroll-wrap"><p>Loading catalog...</p></div>
         </div>
 
         <!-- 6.2. Product Order History & Customer Taste Analytics -->
-        <div class="admin-section" style="background:#FAF9F6; border-color:#232D2F;">
-            <h2>📈 6.2. Product Order History & Customer Taste Analytics</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted); font-weight:700; margin-bottom:1rem;">Track which products get the most orders, units sold, and revenue to spot customer preferences.</p>
-            <div id="productTasteAnalyticsWrap" style="overflow-x:auto;"><p style="color:var(--text-muted); font-weight:800;">Loading product order history...</p></div>
+        <div class="admin-section" id="sec-analytics" style="background:#FAF9F6; border-color:#232D2F;">
+            <h2>📈 6.2. Product Order History &amp; Customer Taste Analytics</h2>
+            <p style="font-size:0.84rem; color:var(--text-muted); font-weight:700; margin-bottom:1rem;">Track which products get the most orders, units sold, and revenue to spot customer preferences.</p>
+            <div id="productTasteAnalyticsWrap" class="table-scroll-wrap"><p style="color:var(--text-muted); font-weight:800;">Loading product order history...</p></div>
         </div>
 
         <!-- 6.5. Product FAQ Manager -->
-        <div class="admin-section" style="background:#FAF9F6; border-color:#232D2F;">
+        <div class="admin-section" id="sec-faq" style="background:#FAF9F6; border-color:#232D2F;">
             <h2>❓ 6.5. Product FAQ Manager</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted); font-weight:700; margin-bottom:1.2rem;">Add and manage Frequently Asked Questions for any product in your store.</p>
+            <p style="font-size:0.84rem; color:var(--text-muted); font-weight:700; margin-bottom:1.1rem;">Add and manage Frequently Asked Questions for any product in your store.</p>
             <div class="form-group">
                 <label>Select Product</label>
                 <select id="faqProductSelect" onchange="loadSelectedProductFaqs()"></select>
@@ -221,21 +349,27 @@
                     <div class="form-group"><label>Question</label><input type="text" id="adminFaqQuestion" placeholder="e.g. Is this oversized tee pre-shrunk?" required></div>
                     <div class="form-group"><label>Answer</label><input type="text" id="adminFaqAnswer" placeholder="e.g. Yes, made with 100% pre-shrunk heavyweight cotton." required></div>
                 </div>
-                <button type="submit" class="btn-action" style="background:#111827;">Add Product FAQ ➕</button>
+                <button type="submit" class="btn-action" style="background:#2C1E16;">Add Product FAQ ➕</button>
             </form>
-            <div id="adminFaqListWrap" style="margin-top:1.5rem;"><p style="color:var(--text-muted); font-weight:800;">Select a product to view FAQs.</p></div>
+            <div id="adminFaqListWrap" style="margin-top:1.4rem;"><p style="color:var(--text-muted); font-weight:800;">Select a product to view FAQs.</p></div>
         </div>
 
         <!-- 7. Customer Orders -->
-        <div class="admin-section">
-            <h2>🚚 7. Customer Orders, Payment Proofs & Invoices</h2>
-            <div id="ordersTableWrap" style="overflow-x:auto;"><p>Loading orders...</p></div>
+        <div class="admin-section" id="sec-orders">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.75rem;">
+                <h2 style="margin-bottom:0; border:none; padding-bottom:0;">🚚 7. Customer Orders, Payment Proofs &amp; Invoices</h2>
+                <button type="button" onclick="exportOrdersCsv()" class="btn-action" style="background:var(--accent-sage);">Export Orders CSV ⬇️</button>
+            </div>
+            <div id="ordersTableWrap" class="table-scroll-wrap"><p>Loading orders...</p></div>
         </div>
 
         <!-- 8. Newsletter Subscribers -->
-        <div class="admin-section">
-            <h2>💌 8. Newsletter Subscribers</h2>
-            <div id="leadsTableWrap" style="overflow-x:auto;"><p>Loading leads...</p></div>
+        <div class="admin-section" id="sec-leads">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.75rem;">
+                <h2 style="margin-bottom:0; border:none; padding-bottom:0;">💌 8. Newsletter Subscribers</h2>
+                <button type="button" onclick="exportSubscribersCsv()" class="btn-action" style="background:var(--accent-sage);">Export CSV ⬇️</button>
+            </div>
+            <div id="leadsTableWrap" class="table-scroll-wrap"><p>Loading leads...</p></div>
         </div>
     </div>
 
@@ -249,6 +383,61 @@
 
         let adminCatalogCache = [];
         let adminOrdersCache = [];
+        let adminSubscribersCache = [];
+
+        function updateKpiCards() {
+            const totalRevenue = (adminOrdersCache || []).reduce((sum, o) => sum + Number(o.total || 0), 0);
+            const revEl = document.getElementById('kpiRevenue');
+            const ordEl = document.getElementById('kpiOrders');
+            const prdEl = document.getElementById('kpiProducts');
+            const subEl = document.getElementById('kpiSubscribers');
+            if (revEl) revEl.innerText = '₹' + totalRevenue.toLocaleString('en-IN');
+            if (ordEl) ordEl.innerText = String((adminOrdersCache || []).length);
+            if (prdEl) prdEl.innerText = String((adminCatalogCache || []).length);
+            if (subEl) subEl.innerText = String((adminSubscribersCache || []).length);
+        }
+
+        function downloadCsvFile(filename, rows) {
+            if (!rows || !rows.length) {
+                showProModal('Nothing to Export', 'No records available yet.');
+                return;
+            }
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportOrdersCsv() {
+            const rows = [
+                ['Order ID', 'Date', 'Customer Name', 'Phone', 'Email', 'Total (INR)', 'Payment Mode', 'Status', 'Address'],
+                ...(adminOrdersCache || []).map(o => [
+                    o.orderId, o.date, o.name, o.phone, o.email || '', o.total || 0, o.payMode || '', o.status || '', o.address || ''
+                ])
+            ];
+            downloadCsvFile('hoknex-store-orders.csv', rows);
+        }
+
+        function exportSubscribersCsv() {
+            const rows = [
+                ['Email', 'Registered / Note'],
+                ...(adminSubscribersCache || []).map(l => [l.email || '', l.date || ''])
+            ];
+            downloadCsvFile('hoknex-store-subscribers.csv', rows);
+        }
+
+        function lockAdminSession() {
+            localStorage.removeItem('hoknex_store_login_time');
+            document.getElementById('adminMainContent').style.display = 'none';
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('authOverlay').style.display = 'flex';
+        }
 
         async function uploadDirectToCloudinary(file) {
             const maxMb = 25;
@@ -283,7 +472,7 @@
                 document.getElementById('adminMainContent').style.display = 'block';
                 loadAllAdminData();
             } else {
-                alert('Incorrect owner password! Please try again.');
+                showProModal('Access Denied', 'Incorrect owner password! Please try again.');
             }
         }
 
@@ -315,6 +504,46 @@
             document.getElementById('proModalOverlay').style.display = 'flex';
         }
         function closeProModal() { document.getElementById('proModalOverlay').style.display = 'none'; }
+
+        function openEditProductModal(prodId) {
+            const prod = adminCatalogCache.find(p => String(p._id) === String(prodId));
+            if (!prod) return;
+            document.getElementById('editProdId').value = prod._id;
+            document.getElementById('editProdName').value = prod.name || '';
+            document.getElementById('editProdPrice').value = prod.price ?? 0;
+            document.getElementById('editProdDelivery').value = prod.deliveryFee ?? 0;
+            document.getElementById('editProdBadge').value = prod.badge || '';
+            document.getElementById('editProdStock').value = prod.inStock ? 'true' : 'false';
+            document.getElementById('editProductModalOverlay').style.display = 'flex';
+        }
+
+        function closeEditProductModal() {
+            document.getElementById('editProductModalOverlay').style.display = 'none';
+        }
+
+        async function saveEditedProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('editProdId').value;
+            const name = document.getElementById('editProdName').value.trim();
+            const price = Number(document.getElementById('editProdPrice').value);
+            const deliveryFee = Number(document.getElementById('editProdDelivery').value);
+            const badge = document.getElementById('editProdBadge').value.trim();
+            const inStock = document.getElementById('editProdStock').value === 'true';
+
+            try {
+                const res = await fetch(`${API_URL}/api/store/products/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, price, deliveryFee, badge, inStock })
+                });
+                if (!res.ok) throw new Error('Update failed');
+                closeEditProductModal();
+                await renderProductsTable();
+                showProModal('Product Updated', `"${name}" has been updated in the store.`);
+            } catch (err) {
+                showProModal('Error', err.message || 'Could not update product.');
+            }
+        }
 
         // --- Hero Banner Uploader Logic (Image & Video Persisted in MongoDB + LocalStorage) ---
         async function uploadStoreHeroBanner() {
@@ -621,6 +850,7 @@
                 const res = await fetch(`${API_URL}/api/store/products`);
                 const catalog = await res.json();
                 adminCatalogCache = catalog || [];
+                updateKpiCards();
                 populateFaqProductSelect(adminCatalogCache);
                 renderProductTasteAnalytics();
 
@@ -631,7 +861,7 @@
                             ${adminCatalogCache.map((p) => `
                                 <tr>
                                     <td style="width:50px; text-align:center;"><img src="${p.image}" style="width:35px;height:35px;object-fit:cover;border-radius:6px;"></td>
-                                    <td><b>${p.name}</b><br><small>₹${p.price} | Del: ₹${p.deliveryFee || 0}</small></td>
+                                    <td><b>${p.name}</b><br><small>₹${p.price} | Del: ₹${p.deliveryFee || 0} ${p.badge ? '• ' + p.badge : ''}</small></td>
                                     <td>
                                         <select onchange="toggleStock('${p._id}', this.value)" style="padding:4px; font-weight:800;">
                                             <option value="true" ${p.inStock?'selected':''}>In Stock ✅</option>
@@ -640,7 +870,10 @@
                                     </td>
                                     <td><input type="text" value="${(p.sizes || ['S','M','L','XL']).join(',')}" onchange="updateSizes('${p._id}', this.value)" style="padding:4px; width:100px;"></td>
                                     <td>🔥 ${p.votes || 0} user votes • ❤️ ${p.wishlistCount || 0}</td>
-                                    <td><button onclick="deleteProduct('${p._id}')" class="btn-action" style="background:#C27D65; padding:4px 8px; font-size:0.75rem;">Delete</button></td>
+                                    <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                                        <button onclick="openEditProductModal('${p._id}')" class="btn-action" style="background:var(--accent-ochre); padding:4px 8px; font-size:0.75rem;">Edit ✏️</button>
+                                        <button onclick="deleteProduct('${p._id}')" class="btn-action" style="background:#C27D65; padding:4px 8px; font-size:0.75rem;">Delete</button>
+                                    </td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -832,6 +1065,7 @@
                 const res = await fetch(`${API_URL}/api/store/orders`);
                 const orders = await res.json();
                 adminOrdersCache = orders || [];
+                updateKpiCards();
                 renderProductTasteAnalytics();
 
                 const wrap = document.getElementById('ordersTableWrap');
@@ -1027,13 +1261,15 @@
             try {
                 const res = await fetch(`${API_URL}/api/store/subscribers`);
                 const leads = await res.json();
+                adminSubscribersCache = leads || [];
+                updateKpiCards();
                 const wrap = document.getElementById('leadsTableWrap');
-                if(!leads || leads.length === 0) { wrap.innerHTML = `<p style="color:var(--text-muted); font-weight:800;">No subscribers yet.</p>`; return; }
+                if(!adminSubscribersCache || adminSubscribersCache.length === 0) { wrap.innerHTML = `<p style="color:var(--text-muted); font-weight:800;">No subscribers yet.</p>`; return; }
                 wrap.innerHTML = `
                     <table>
                         <thead><tr><th>Subscriber Email</th><th>Registered Time</th><th>Action</th></tr></thead>
                         <tbody>
-                            ${leads.map((l) => `
+                            ${adminSubscribersCache.map((l) => `
                                 <tr>
                                     <td><b>${l.email}</b></td><td>${l.date}</td>
                                     <td><button onclick="deleteLead('${l._id}')" class="btn-action" style="background:#C27D65; padding:4px 8px; font-size:0.75rem;">Delete</button></td>
