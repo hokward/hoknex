@@ -3835,31 +3835,211 @@ app.post('/api/study', async (req, res) => {
 });
 
 // --- BREVO HTTP API OTP ROUTE (Bypasses Render SMTP Blocking) ---
-const otpStore = {};
+const crypto = require('crypto');
+
+// --- HARDENED BREVO HTTP API OTP SYSTEM ---
+const otpStore = new Map();
+
+const OTP_EXPIRY_MS = 5 * 60 * 1000;      // 5 minutes validity
+const RESEND_COOLDOWN_MS = 45 * 1000;     // 45 seconds resend timer
+const MAX_OTP_ATTEMPTS = 5;               // Lock out after 5 wrong tries
+
+// Clean up expired OTP records every 2 minutes to prevent memory leaks
+setInterval(() => {
+    const now = Date.now();
+    for (const [email, record] of otpStore.entries()) {
+        if (now > record.expiresAt) {
+            otpStore.delete(email);
+        }
+    }
+}, 2 * 60 * 1000);
+
+function hashOtp(email, otp) {
+    return crypto
+        .createHmac('sha256', process.env.JWT_SECRET || process.env.BREVO_API_KEY || 'hoknex-otp-secret')
+        .update(`${email}:${otp}`)
+        .digest('hex');
+}
+
+function buildOtpEmailHtml(name, otp, expiryMinutes) {
+    const safeName = String(name || 'Hoknex User').replace(/[<>&"']/g, '');
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoknex Verification Code</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #070b0e; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #070b0e; padding: 36px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 540px; background-color: #0d1419; border: 1px solid #1e2d36; border-radius: 16px; overflow: hidden;">
+          
+          <!-- Top Accent Bar -->
+          <tr>
+            <td style="height: 4px; background: linear-gradient(90deg, #14C8C8 0%, #8b5cf6 50%, #fb7185 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+          </tr>
+
+          <!-- Header / Brand -->
+          <tr>
+            <td style="padding: 32px 36px 20px 36px; text-align: center;">
+              <div style="display: inline-block; padding: 6px 14px; border-radius: 999px; background-color: rgba(20, 200, 200, 0.12); border: 1px solid rgba(20, 200, 200, 0.35); color: #14C8C8; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 14px;">
+                Account Security
+              </div>
+              <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #ffffff;">
+                HOKNEX
+              </h1>
+              <p style="margin: 4px 0 0 0; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #14C8C8; font-weight: 600;">
+                Build Beyond.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Main Body Copy -->
+          <tr>
+            <td style="padding: 8px 36px 24px 36px; text-align: center;">
+              <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; color: #f8fafc;">
+                Verify Your Identity
+              </h2>
+              <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #94a3b8;">
+                Hi <strong style="color: #f8fafc;">${safeName}</strong>, we received a request to create and verify your <strong style="color: #f8fafc;">Hoknex</strong> account. Enter the one-time verification code below to continue:
+              </p>
+            </td>
+          </tr>
+
+          <!-- Big OTP Box -->
+          <tr>
+            <td style="padding: 0 36px 24px 36px; text-align: center;">
+              <div style="background-color: #070b0e; border: 1.5px solid #14C8C8; border-radius: 12px; padding: 24px 16px;">
+                <span style="display: block; font-family: 'Courier New', Courier, monospace; font-size: 40px; font-weight: 800; letter-spacing: 10px; color: #14C8C8; padding-left: 10px;">
+                  ${otp}
+                </span>
+              </div>
+              <p style="margin: 12px 0 0 0; font-size: 13px; color: #94a3b8;">
+                This code will expire in <strong style="color: #f8fafc;">${expiryMinutes} minutes</strong>.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Security Warning Box -->
+          <tr>
+            <td style="padding: 0 36px 32px 36px;">
+              <div style="background-color: rgba(251, 113, 133, 0.08); border-left: 3px solid #fb7185; border-radius: 6px; padding: 14px 16px; text-align: left;">
+                <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #cbd5e1;">
+                  <strong style="color: #fb7185;">Security Notice:</strong> Never share this code with anyone. Hoknex team members will never ask you for your verification code or password via email, chat, or phone. If you did not request this code, you can safely ignore this email.
+                </p>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Enterprise Legal & No-Reply Footer -->
+          <tr>
+            <td style="background-color: #090e12; border-top: 1px solid #1e2d36; padding: 24px 36px; text-align: center;">
+              <p style="margin: 0 0 10px 0; font-size: 12px; line-height: 1.6; color: #64748b;">
+                This is an automated security notification sent from <strong style="color: #94a3b8;">noreply@hoknex.com</strong>. Please do not reply to this message, as this inbox is unmonitored.
+              </p>
+              <p style="margin: 0 0 14px 0; font-size: 12px; color: #64748b;">
+                Need assistance? Contact
+                <a href="mailto:support@hoknex.com" style="color: #14C8C8; text-decoration: none; font-weight: 600;">support@hoknex.com</a>
+                &nbsp;•&nbsp;
+                <a href="https://www.hoknex.com" style="color: #14C8C8; text-decoration: none; font-weight: 600;">www.hoknex.com</a>
+              </p>
+              <p style="margin: 0; font-size: 11px; line-height: 1.6; color: #475569;">
+                © 2026 Hoknex. All rights reserved.<br />
+                Hoknex Account Security &amp; Identity Verification
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+    `;
+}
 
 app.post('/api/send-otp', async (req, res) => {
-    const name = req.body.name || req.body.fullName || req.body.fullname || 'Hoknex User';
-    const username = req.body.username;
-    const email = req.body.email || req.body.campusEmail;
-    const password = req.body.password;
-
-    if (!username || !email || !password) {
-        return res.status(400).json({ error: 'Missing required fields.' });
-    }
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    otpStore[email] = { otp, name, username, password };
-
-    const apiKey = process.env.BREVO_API_KEY;
-    if (!apiKey) {
-        console.log(`🔑 [DEV FALLBACK] BREVO_API_KEY missing. OTP for ${email}: ${otp}`);
-        return res.json({
-            success: true,
-            message: 'OTP generated! (Check Render logs)'
-        });
-    }
-
     try {
+        const rawName = req.body.name || req.body.fullName || req.body.fullname || 'Hoknex User';
+        const rawUsername = req.body.username;
+        const rawEmail = req.body.email || req.body.campusEmail;
+        const password = req.body.password;
+
+        if (!rawUsername || !rawEmail || !password) {
+            return res.status(400).json({ error: 'Missing required fields.' });
+        }
+
+        const name = String(rawName).trim().slice(0, 80);
+        const cleanUsername = String(rawUsername).trim().replace(/^@+/, '').toLowerCase();
+        const email = String(rawEmail).trim().toLowerCase();
+
+        // Basic format & password validation
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ error: 'Please enter a valid email address.' });
+        }
+        if (cleanUsername.length < 3 || cleanUsername.length > 30) {
+            return res.status(400).json({ error: 'Username must be between 3 and 30 characters.' });
+        }
+        if (String(password).length < 6) {
+            return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+        }
+
+        // Prevent OTP spam (45-second cooldown per email)
+        const now = Date.now();
+        const existingRecord = otpStore.get(email);
+        if (existingRecord && now < existingRecord.resendAvailableAt) {
+            const waitSeconds = Math.ceil((existingRecord.resendAvailableAt - now) / 1000);
+            return res.status(429).json({
+                error: `Please wait ${waitSeconds}s before requesting a new code.`,
+                resendAfter: waitSeconds
+            });
+        }
+
+        // Check if email or username already exists BEFORE sending OTP
+        const existingUser = await User.findOne({
+            $or: [{ email }, { username: cleanUsername }]
+        });
+        if (existingUser) {
+            return res.status(400).json({ error: 'This email or username is already registered.' });
+        }
+
+        // Cryptographically secure 6-digit OTP + hash password immediately
+        const otp = crypto.randomInt(100000, 1000000).toString();
+        const otpHash = hashOtp(email, otp);
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(String(password), salt);
+
+        const expiresAt = now + OTP_EXPIRY_MS;
+        const resendAvailableAt = now + RESEND_COOLDOWN_MS;
+
+        otpStore.set(email, {
+            otpHash,
+            name,
+            username: cleanUsername,
+            hashedPassword,
+            expiresAt,
+            resendAvailableAt,
+            attempts: 0
+        });
+
+        const expiryMinutes = Math.round(OTP_EXPIRY_MS / 60000);
+        const apiKey = process.env.BREVO_API_KEY;
+
+        if (!apiKey) {
+            console.log(`🔑 [DEV FALLBACK] BREVO_API_KEY missing. OTP for ${email}: ${otp}`);
+            return res.json({
+                success: true,
+                message: 'OTP generated! (Check Render logs)',
+                expiresAt,
+                expiresIn: Math.floor(OTP_EXPIRY_MS / 1000),
+                resendAfter: Math.floor(RESEND_COOLDOWN_MS / 1000)
+            });
+        }
+
         const response = await fetch('https://api.brevo.com/v3/smtp/email', {
             method: 'POST',
             headers: {
@@ -3868,63 +4048,100 @@ app.post('/api/send-otp', async (req, res) => {
                 'content-type': 'application/json'
             },
             body: JSON.stringify({
-                sender: { name: "Hoknex Platform", email: "noreply@hoknex.com" },
+                sender: { name: "Hoknex", email: "noreply@hoknex.com" },
                 to: [{ email: email, name: name }],
-                subject: "Hoknex Account Verification",
-                textContent: `Hello ${name},\n\nYour secure 6-digit verification code for Hoknex is: ${otp}\n\nIt will expire soon.`
+                subject: `${otp} is your Hoknex verification code`,
+                htmlContent: buildOtpEmailHtml(name, otp, expiryMinutes),
+                textContent: `Hello ${name},\n\nYour Hoknex verification code is: ${otp}\n\nThis code expires in ${expiryMinutes} minutes. Never share this code with anyone.\n\n© 2026 Hoknex. All rights reserved.`
             })
         });
 
         const data = await response.json();
 
         if (response.ok) {
-            res.json({ success: true, message: 'OTP sent to email via Brevo!' });
+            return res.json({
+                success: true,
+                message: 'Verification code sent to your email!',
+                expiresAt,
+                expiresIn: Math.floor(OTP_EXPIRY_MS / 1000),
+                resendAfter: Math.floor(RESEND_COOLDOWN_MS / 1000)
+            });
         } else {
             console.error("Brevo API Error:", data);
-            console.log(`🔑 [BREVO FALLBACK] OTP for ${email}: ${otp}`);
-            res.json({
-                success: true,
-                message: 'OTP generated! (Check Render logs)'
-            });
+            return res.status(502).json({ error: 'Failed to send verification email. Please try again.' });
         }
     } catch (error) {
-        console.error("Fetch Error:", error.message);
-        console.log(`🔑 [NETWORK FALLBACK] OTP for ${email}: ${otp}`);
-        res.json({
-            success: true,
-            message: 'OTP generated! (Check Render logs)'
-        });
+        console.error("Send OTP Error:", error);
+        return res.status(500).json({ error: 'Server error while sending verification code.' });
     }
 });
 
 app.post('/api/verify-otp', async (req, res) => {
-    const { email, otp } = req.body;
-    const record = otpStore[email];
-
-    if (!record) return res.status(400).json({ error: 'OTP expired or email not found.' });
-    if (record.otp !== otp) return res.status(400).json({ error: 'Incorrect verification code.' });
-
     try {
-        const cleanUsername = String(record.username).replace('@', '');
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(record.password, salt);
+        const email = String(req.body.email || req.body.campusEmail || '').trim().toLowerCase();
+        const submittedOtp = String(req.body.otp || '').trim();
 
+        if (!email || !submittedOtp) {
+            return res.status(400).json({ error: 'Email and verification code are required.' });
+        }
+
+        const record = otpStore.get(email);
+        if (!record) {
+            return res.status(400).json({ error: 'No active verification code found. Please request a new one.' });
+        }
+
+        // Check expiration
+        if (Date.now() > record.expiresAt) {
+            otpStore.delete(email);
+            return res.status(400).json({ error: 'Verification code has expired. Please request a new code.' });
+        }
+
+        // Check brute-force attempts
+        if (record.attempts >= MAX_OTP_ATTEMPTS) {
+            otpStore.delete(email);
+            return res.status(429).json({ error: 'Too many failed attempts. Please request a new verification code.' });
+        }
+
+        // Constant-time comparison of HMAC-hashed OTP
+        const submittedHash = hashOtp(email, submittedOtp);
+        const isMatch = crypto.timingSafeEqual(
+            Buffer.from(record.otpHash, 'hex'),
+            Buffer.from(submittedHash, 'hex')
+        );
+
+        if (!isMatch) {
+            record.attempts += 1;
+            const remaining = MAX_OTP_ATTEMPTS - record.attempts;
+            if (remaining <= 0) {
+                otpStore.delete(email);
+                return res.status(429).json({ error: 'Too many failed attempts. Please request a new verification code.' });
+            }
+            return res.status(400).json({
+                error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`
+            });
+        }
+
+        // OTP verified — save user with pre-hashed password
         const newUser = new User({
             name: record.name,
-            username: cleanUsername,
+            username: record.username,
             email: email,
-            password: hashedPassword
+            password: record.hashedPassword
         });
         await newUser.save();
 
-        delete otpStore[email];
-        res.json({ success: true, message: 'Account saved!', username: cleanUsername });
+        otpStore.delete(email);
+        return res.json({
+            success: true,
+            message: 'Account verified and created!',
+            username: record.username
+        });
     } catch (error) {
         if (error.code === 11000) {
             return res.status(400).json({ error: 'This email or username is already registered.' });
         }
         console.error("DB Save Error:", error);
-        res.status(500).json({ error: 'Error saving account to database.' });
+        return res.status(500).json({ error: 'Error saving account to database.' });
     }
 });
 
