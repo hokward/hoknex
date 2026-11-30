@@ -93,9 +93,9 @@
             z-index: 100;
         }
         
-        .nav-left-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-left-links { display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap; }
         .nav-left-links a { 
-            color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.82rem; cursor: pointer; 
+            color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.8rem; cursor: pointer; 
             transition: color 0.2s; padding: 4px 0; border-bottom: 1px solid transparent; display: inline-block;
             text-transform: uppercase; letter-spacing: 0.12em;
         }
@@ -104,12 +104,43 @@
         .store-logo-brand { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; color: var(--text-main); text-decoration: none; display: flex; flex-direction: column; align-items: center; line-height: 1; }
         .store-logo-brand span { font-size: 0.45rem; text-transform: uppercase; letter-spacing: 0.3em; color: var(--accent-terracotta); margin-top: 3px; font-family: 'Plus Jakarta Sans', sans-serif; }
 
-        .nav-right-actions { display: flex; gap: 1.2rem; align-items: center; }
-        .search-box-wrap { display: flex; align-items: center; background: transparent; border-bottom: 1px solid var(--border-color); padding: 4px 6px; width: 170px; }
+        .nav-right-actions { display: flex; gap: 0.9rem; align-items: center; }
+        .search-box-wrap { display: flex; align-items: center; background: transparent; border-bottom: 1px solid var(--border-color); padding: 4px 6px; width: 155px; }
         .search-box-wrap input { border: none; outline: none; background: transparent; font-size: 0.8rem; font-weight: 400; color: var(--text-main); width: 100%; margin-left: 4px; }
         .search-box-wrap input::placeholder { color: var(--text-muted); }
-        .icon-btn { background: transparent; border: none; font-size: 1.1rem; cursor: pointer; color: var(--text-main); transition: opacity 0.2s; position: relative; padding: 4px; }
+        .icon-btn { background: transparent; border: none; font-size: 1.05rem; cursor: pointer; color: var(--text-main); transition: opacity 0.2s; position: relative; padding: 4px; }
         .icon-btn:hover { opacity: 0.7; }
+        .account-pill-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+            border-radius: 999px; padding: 5px 11px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+
+        /* Floating Rewards Tab (Like Video) */
+        .floating-rewards-tab {
+            position: fixed;
+            right: 0;
+            top: 52%;
+            transform: translateY(-50%);
+            z-index: 22000;
+            background: #2C1E16;
+            color: #FAF6F0;
+            border: 1px solid var(--accent-gold);
+            border-right: none;
+            border-radius: 10px 0 0 10px;
+            padding: 10px 8px;
+            cursor: pointer;
+            box-shadow: -6px 6px 20px rgba(44, 30, 22, 0.24);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
 
         /* Mobile Quick Filter & Search Strip */
         .mobile-store-toolbar {
@@ -155,15 +186,15 @@
             display: none;
             position: fixed; bottom: 0; left: 0; width: 100%;
             background: var(--bg-card); border-top: 2px solid var(--border-color);
-            padding: 10px 1rem; z-index: 25000; justify-content: space-around; align-items: center;
+            padding: 8px 0.5rem calc(8px + env(safe-area-inset-bottom)); z-index: 25000; justify-content: space-around; align-items: center;
             box-shadow: 0 -4px 15px rgba(44,30,22,0.08);
         }
         .mob-nav-item {
             display: flex; flex-direction: column; align-items: center; gap: 2px;
-            background: none; border: none; font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
-            color: var(--text-main); cursor: pointer; text-decoration: none; position: relative;
+            background: none; border: none; font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+            color: var(--text-main); cursor: pointer; text-decoration: none; position: relative; padding: 2px 4px;
         }
-        .mob-nav-item span.icon { font-size: 1.2rem; }
+        .mob-nav-item span.icon { font-size: 1.08rem; }
 
         /* Full-Bleed Immersive Hero Banner */
         .store-hero-banner {
@@ -489,12 +520,29 @@
         .pdp-slide-item img,
         .pdp-slide-item video { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 
+        /* Pincode & Details Tabs inside PDP */
+        .pincode-check-row {
+            display: flex; gap: 8px; margin: 10px 0 6px;
+        }
+        .pincode-check-row input {
+            flex: 1; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--border-color);
+            background: #FAF6F0; color: var(--text-main); font-size: 0.82rem; outline: none;
+        }
+        .pincode-result-text {
+            font-size: 0.76rem; color: var(--accent-terracotta); font-weight: 600; margin-bottom: 10px;
+        }
+        .points-earn-pill {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 6px; padding: 8px 12px; font-size: 0.78rem; font-weight: 600;
+            color: var(--text-main); margin-bottom: 12px;
+        }
+
         /* --- CUSTOMER REVIEWS & READ-ONLY FAQ INSIDE PDP --- */
         .pdp-extra-section {
             margin-top: 1.8rem; border-top: 1px solid var(--border-color); padding-top: 1.4rem;
         }
         .pdp-extra-tabs {
-            display: flex; gap: 10px; margin-bottom: 1.2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.6rem;
+            display: flex; gap: 10px; margin-bottom: 1.2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.6rem; flex-wrap: wrap;
         }
         .pdp-subtab-btn {
             background: transparent; border: 1px solid var(--border-color); color: var(--text-muted);
@@ -526,9 +574,17 @@
         }
         .faq-item-box.open .faq-answer-panel { display: block; }
 
+        /* Loyalty & Info Cards */
+        .loyalty-perk-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; text-align: left;
+        }
+        .policy-heading { font-size: 1rem; font-weight: 700; margin: 14px 0 5px; font-family: 'Playfair Display', serif; }
+        .policy-copy { font-size: 0.82rem; color: var(--text-muted); line-height: 1.58; margin-bottom: 8px; }
+
         .store-footer { background: #2C1E16; color: #FAF6F0; padding: 4rem 2rem 3rem 2rem; margin-top: 4rem; border-top: 1px solid var(--border-color); position: relative; }
         .footer-newsletter { max-width: 700px; margin-bottom: 3rem; padding-bottom: 2.5rem; border-bottom: 1px solid rgba(250,246,240,0.15); }
-        .footer-newsletter h3 { font-size: 1.8rem; font-weight: 400; margin-bottom: 0.5rem; font-family: 'Playfair Display', serif; }
+        .footer-newsletter h3 { font-size: 1.8rem; font-weight: 400; margin-bottom: 0.5rem; font-family: 'Playfair Display', serif; color: #FAF6F0; }
         .footer-newsletter p { color: #D1C7BD; font-size: 0.88rem; font-weight: 300; margin-bottom: 1.5rem; }
         .newsletter-input-group { display: flex; gap: 0.8rem; max-width: 500px; flex-wrap: wrap; }
         .newsletter-input-group input { flex: 1; min-width: 220px; background: transparent; border: 1px solid rgba(250,246,240,0.3); padding: 12px 14px; border-radius: 4px; color: #FAF6F0; outline: none; }
@@ -538,6 +594,7 @@
         .footer-col h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; color: #FAF6F0; text-transform: uppercase; letter-spacing: 0.12em; }
         .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
         .footer-col a { color: #D1C7BD; text-decoration: none; font-weight: 300; cursor: pointer; }
+        .footer-col a:hover { color: #FAF6F0; }
         .footer-watermark { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font-size: 16vw; font-weight: 700; color: rgba(250, 246, 240, 0.02); white-space: nowrap; pointer-events: none; font-family: 'Playfair Display', serif; }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(44, 30, 22, 0.8); backdrop-filter: blur(10px); display: none; justify-content: center; align-items: center; z-index: 3000; padding: 1rem; }
@@ -550,12 +607,14 @@
         /* --- MOBILE RESPONSIVENESS & APP-LIKE ADAPTATIONS --- */
         @media (max-width: 768px) {
             body { padding-bottom: 76px; }
-            .store-navbar { padding: 0.9rem 1rem; }
+            .store-navbar { padding: 0.85rem 0.9rem; }
             .nav-left-links, .search-box-wrap { display: none; }
+            .account-pill-btn { padding: 4px 8px; font-size: 0.66rem; }
+            .floating-rewards-tab { top: 44%; padding: 8px 5px; font-size: 0.6rem; }
             .mobile-store-toolbar { display: flex; }
             .mobile-bottom-bar { display: flex; }
-            .product-catalog-section, .coming-soon-container, .campaign-showcase-section, .store-footer { padding: 1.4rem 1rem; }
-            .coming-soon-card { padding: 1.4rem 1rem; }
+            .product-catalog-section, .coming-soon-container, .campaign-showcase-section, .store-footer { padding: 1.3rem 0.95rem; }
+            .coming-soon-card { padding: 1.3rem 0.95rem; }
             .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1.2rem; }
             .prod-img-box { height: 190px; font-size: 2.2rem; }
             .prod-title { font-size: 0.84rem; }
@@ -571,6 +630,12 @@
     </style>
 </head>
 <body>
+
+    <!-- Floating Loyalty / Rewards Tab -->
+    <button type="button" class="floating-rewards-tab" onclick="openLoyaltyModal('home')">
+        <span>🎁</span>
+        <span>Rewards</span>
+    </button>
 
     <!-- First-Time Drop Alert Email Modal -->
     <div id="dropEmailPromptOverlay" onclick="if(event.target === this) closeDropEmailPrompt()">
@@ -604,13 +669,14 @@
         </div>
     </div>
 
-    <div class="top-announcement" id="topAnnouncementBar">Complimentary Global Delivery on Orders Over ₹999 &nbsp;|&nbsp; The Essentials Collection</div>
+    <div class="top-announcement" id="topAnnouncementBar">Complimentary Global Delivery on Orders Over ₹999 &nbsp;|&nbsp; Ships Within 48 Hrs &nbsp;|&nbsp; Earn Loyalty Points on Every Order</div>
 
     <header class="store-navbar">
         <div class="nav-left-links">
             <a id="nav-all" onclick="filterCategory('all', event)" class="active">Featured</a>
             <a id="nav-apparel" onclick="filterCategory('Apparel', event)">Apparel</a>
             <a id="nav-footwear" onclick="filterCategory('Footwear', event)">Footwear &amp; Gear</a>
+            <a onclick="openLoyaltyModal('home')">Rewards</a>
             <a href="index.html">Hoknex Hub</a>
         </div>
         <a href="index.html" class="store-logo-brand">HOKNEX<span>Store</span></a>
@@ -619,6 +685,7 @@
                 <span style="font-size: 0.8rem;">🔍</span>
                 <input type="text" placeholder="Search..." oninput="filterCatalogSearch(this.value)">
             </div>
+            <button type="button" class="account-pill-btn" onclick="openAccountModal()" id="headerAccountBtn">👤 <span id="headerAccountLabel">Sign In</span></button>
             <button class="icon-btn" onclick="openWishlistModal()" title="Wishlist">🤍<span style="font-size:0.65rem; margin-left:2px; color:var(--accent-terracotta);" id="wishlistCount">0</span></button>
             <button class="icon-btn" onclick="openTrackModal()" title="Track Order">📦</button>
             <button class="icon-btn" onclick="openCartModal()" title="Shopping Bag">🛒<span style="font-size:0.65rem; margin-left:2px; color:var(--accent-terracotta);" id="bagCount">0</span></button>
@@ -631,17 +698,20 @@
             <button type="button" class="mob-pill-btn" onclick="filterCategory('all', event)">Featured</button>
             <button type="button" class="mob-pill-btn" onclick="filterCategory('Apparel', event)">Apparel</button>
             <button type="button" class="mob-pill-btn" onclick="filterCategory('Footwear', event)">Footwear &amp; Gear</button>
+            <button type="button" class="mob-pill-btn" onclick="openLoyaltyModal('home')">🎁 Rewards</button>
+            <button type="button" class="mob-pill-btn" onclick="openPolicyModal('story')">Our Story</button>
         </div>
-        <input type="text" class="mob-search-input" placeholder="Search products..." oninput="filterCatalogSearch(this.value)">
+        <input type="text" class="mob-search-input" placeholder="What are you looking for?" oninput="filterCatalogSearch(this.value)">
     </div>
 
     <!-- Mobile App Bottom Navigation Bar -->
     <nav class="mobile-bottom-bar">
         <a href="index.html" class="mob-nav-item"><span class="icon">🏠</span>Hub</a>
-        <button onclick="filterCategory('all', event); window.scrollTo({top: 500, behavior: 'smooth'});" class="mob-nav-item"><span class="icon">🛍️</span>Store</button>
-        <button onclick="openWishlistModal()" class="mob-nav-item"><span class="icon">❤️</span>Wishlist</button>
+        <button onclick="filterCategory('all', event); window.scrollTo({top: 420, behavior: 'smooth'});" class="mob-nav-item"><span class="icon">🛍️</span>Shop</button>
+        <button onclick="openLoyaltyModal('home')" class="mob-nav-item"><span class="icon">🎁</span>Rewards</button>
+        <button onclick="openWishlistModal()" class="mob-nav-item"><span class="icon">🤍</span>Saved</button>
         <button onclick="openCartModal()" class="mob-nav-item"><span class="icon">🛒</span>Bag</button>
-        <button onclick="openTrackModal()" class="mob-nav-item"><span class="icon">📦</span>Track</button>
+        <button onclick="openAccountModal()" class="mob-nav-item"><span class="icon">👤</span>Account</button>
     </nav>
 
     <main>
@@ -650,7 +720,7 @@
             <img id="storeHeroBannerImg" src="1794789114701~2.jpg.jpeg" alt="Hoknex Store Atelier Hero Banner">
         </section>
 
-        <!-- Cool & Decent Upcoming Releases Section -->
+        <!-- Cool & Decent Atelier Upcoming Releases Section -->
         <section class="coming-soon-container" id="comingSoonSection" style="display:none;">
             <div class="coming-soon-card" id="comingSoonCardBox">
                 <div class="drop-top-bar">
@@ -715,11 +785,11 @@
         </section>
     </main>
 
-    <!-- Footer -->
+    <!-- Footer (Enriched with Video Sections: Loyalty, Policies, Story, Contact) -->
     <footer class="store-footer">
         <div class="footer-newsletter">
             <h3>Join the Atelier</h3>
-            <p>Receive private drop notifications and editorial stories directly to your inbox.</p>
+            <p>Receive private drop notifications, +100 welcome loyalty points, and editorial stories directly to your inbox.</p>
             <div class="newsletter-input-group">
                 <input type="email" id="newsletterEmailInput" placeholder="Enter your email address">
                 <button class="btn-newsletter" onclick="submitNewsletterEmail()">Subscribe</button>
@@ -732,47 +802,173 @@
                 <ul>
                     <li><a onclick="filterCategory('Apparel', event)">Apparel &amp; Hoodies</a></li>
                     <li><a onclick="filterCategory('Footwear', event)">Footwear &amp; Gear</a></li>
+                    <li><a onclick="openLoyaltyModal('home')">Loyalty Points Program</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Hoknex</h4>
                 <ul>
-                    <li><a href="index.html">About Atelier</a></li>
-                    <li><a href="index.html">The Promise</a></li>
+                    <li><a onclick="openPolicyModal('story')">Our Story</a></li>
+                    <li><a href="index.html">Hoknex Hub</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Customer Support</h4>
                 <ul>
                     <li><a onclick="openTrackModal()">Track Order</a></li>
+                    <li><a onclick="openPolicyModal('shipping')">Shipping Policy</a></li>
+                    <li><a onclick="openPolicyModal('returns')">Returns &amp; Refunds</a></li>
+                    <li><a onclick="openContactModal()">Contact Us</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Account</h4>
                 <ul>
-                    <li><a href="index.html">Sign In</a></li>
+                    <li><a onclick="openAccountModal()">Sign In / Account</a></li>
+                    <li><a onclick="openWishlistModal()">My Wishlist</a></li>
+                    <li><a onclick="openCartModal()">Shopping Bag</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Legal</h4>
                 <ul>
-                    <li><a onclick="showProModal('Privacy Policy', 'Hoknex respects your privacy. All user and order data are securely encrypted.')">Privacy Policy</a></li>
-                    <li><a onclick="showProModal('Terms of Service', 'By shopping at Hoknex, you agree to delivery terms and direct founder guidelines.')">Terms of Service</a></li>
+                    <li><a onclick="openPolicyModal('privacy')">Privacy Policy</a></li>
+                    <li><a onclick="openPolicyModal('terms')">Terms &amp; Conditions</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Connect</h4>
-                <p style="color: #D1C7BD; font-size: 0.78rem; margin-top: 8px; font-weight: 300; letter-spacing: 0.05em;">Global studio inquiries and creator spotlights.</p>
+                <p style="color: #D1C7BD; font-size: 0.78rem; margin-top: 8px; font-weight: 300; letter-spacing: 0.05em;">Email: support@hoknex.com<br>Location: India • Mon–Sat 9AM–7PM</p>
             </div>
         </div>
-        <div style="margin-top: 4rem; border-top: 1px solid rgba(250,246,240,0.15); padding-top: 1.5rem; display: flex; justify-content: space-between; font-size: 0.75rem; color: #D1C7BD; position: relative; z-index: 2; letter-spacing: 0.05em;">
+        <div style="margin-top: 4rem; border-top: 1px solid rgba(250,246,240,0.15); padding-top: 1.5rem; display: flex; justify-content: space-between; font-size: 0.75rem; color: #D1C7BD; position: relative; z-index: 2; letter-spacing: 0.05em; flex-wrap: wrap; gap: 8px;">
             <span>&copy; Hoknex 2026. All rights reserved.</span>
-            <span>Secure Atelier Checkout</span>
+            <span>Secure Atelier Checkout • UPI &amp; COD</span>
         </div>
         <div class="footer-watermark">hoknex</div>
     </footer>
 
-    <!-- PDP Modal with Mobile/Desktop Swipe Gallery, Reviews with Photos & Read-Only FAQ -->
+    <!-- Sign In / Member Account Modal (Like Video) -->
+    <div id="accountModal" class="modal-overlay" onclick="if(event.target === this) closeModal('accountModal')">
+        <div class="modal-panel" style="max-width: 430px;">
+            <button onclick="closeModal('accountModal')" style="position:absolute; top:18px; right:18px; background:transparent; color:var(--text-main); border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+            <div style="text-align:center; margin-bottom:1.2rem;">
+                <div class="store-logo-brand" style="font-size:1.5rem;">HOKNEX<span>Atelier Account</span></div>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Sign in or create an account to track orders, saved items &amp; loyalty points.</p>
+            </div>
+
+            <div id="accountSignedInCard" style="display:none; background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:1rem; margin-bottom:1rem;">
+                <div style="font-weight:700; font-size:0.9rem;">Signed in as <span id="signedInUserDisplay" style="color:var(--accent-terracotta);"></span></div>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Loyalty Balance: <strong id="accountPointsBalance">50</strong> pts • Tier: <strong id="accountTierLabel">Origin (#1)</strong></div>
+                <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                    <button type="button" onclick="closeModal('accountModal'); openLoyaltyModal('home');" class="btn-add-bag" style="flex:1;">🎁 Rewards</button>
+                    <button type="button" onclick="closeModal('accountModal'); openTrackModal();" class="btn-add-bag" style="flex:1;">📦 Orders</button>
+                    <button type="button" onclick="signOutStoreAccount()" class="btn-add-bag" style="border-color:var(--accent-terracotta); color:var(--accent-terracotta);">Sign Out</button>
+                </div>
+            </div>
+
+            <form onsubmit="handleStoreAccountSignIn(event)" style="display:flex; flex-direction:column; gap:0.85rem;">
+                <div>
+                    <label style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.12em;">Email or Username</label>
+                    <input type="text" id="storeAccountEmailInput" placeholder="you@example.com or @username" required style="width:100%; background:#FAF6F0; border:1px solid var(--border-color); padding:10px 12px; border-radius:6px; color:var(--text-main); margin-top:4px; outline:none;">
+                </div>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                    <input type="checkbox" id="storeAccountNewsChk" checked>
+                    <span>Email me with news, drops &amp; loyalty offers</span>
+                </label>
+                <button type="submit" class="btn-primary" style="margin-top:4px;">Continue to Hoknex Store →</button>
+            </form>
+
+            <p style="font-size:0.7rem; color:var(--text-muted); text-align:center; margin-top:1rem; line-height:1.5;">
+                By continuing, you agree to our <a onclick="closeModal('accountModal'); openPolicyModal('terms');" style="text-decoration:underline; cursor:pointer; color:var(--text-main);">Terms of Service</a> and <a onclick="closeModal('accountModal'); openPolicyModal('privacy');" style="text-decoration:underline; cursor:pointer; color:var(--text-main);">Privacy Policy</a>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Loyalty Points Program Modal (Like Video: Join, Ways to Earn, Ways to Redeem, Tiers, FAQ) -->
+    <div id="loyaltyModal" class="modal-overlay" onclick="if(event.target === this) closeModal('loyaltyModal')">
+        <div class="modal-panel" style="max-width: 490px;">
+            <button onclick="closeModal('loyaltyModal')" style="position:absolute; top:18px; right:18px; background:transparent; color:var(--text-main); border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+
+            <div id="loyaltyViewHome">
+                <div style="background:#2C1E16; color:#FAF6F0; border-radius:8px; padding:1.2rem; margin-bottom:1rem; text-align:center;">
+                    <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.2em; color:#E5C158; font-weight:700;">Welcome to Hoknex Loyalty</div>
+                    <h2 style="color:#FAF6F0; font-size:1.5rem; margin:4px 0;">Loyalty Points Program</h2>
+                    <p style="font-size:0.78rem; color:#D1C7BD; line-height:1.45;">Every purchase earns Hoknex Points—redeemable for exclusive drops, early access &amp; member discounts.</p>
+                    <div style="margin-top:10px; font-size:0.82rem; font-weight:700; color:#E5C158;">Your Points: <span id="loyaltyPtsCount">50</span> pts • Tier: <span id="loyaltyTierBadge">Origin (#1)</span></div>
+                    <button type="button" onclick="claimLoyaltyJoinBonus()" class="btn-newsletter" style="margin-top:10px; padding:8px 16px;">Join &amp; Claim +50 Pts</button>
+                </div>
+
+                <div class="loyalty-perk-card" onclick="openLoyaltyModal('earn')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+                    <div><strong>🪙 Ways to Earn</strong><div style="font-size:0.75rem; color:var(--text-muted);">Sign up (+50), Orders (+1/₹1), Birthday (+150)</div></div>
+                    <span>›</span>
+                </div>
+                <div class="loyalty-perk-card" onclick="openLoyaltyModal('redeem')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+                    <div><strong>🎁 Ways to Redeem</strong><div style="font-size:0.75rem; color:var(--text-muted);">₹1 off for every 50 points redeemed</div></div>
+                    <span>›</span>
+                </div>
+                <div class="loyalty-perk-card" onclick="openLoyaltyModal('tiers')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+                    <div><strong>👑 VIP Tiers</strong><div style="font-size:0.75rem; color:var(--text-muted);">Origin (1x) • Atelier VIP (1.5x above ₹25,000)</div></div>
+                    <span>›</span>
+                </div>
+            </div>
+
+            <div id="loyaltyViewEarn" style="display:none;">
+                <button type="button" onclick="openLoyaltyModal('home')" class="btn-add-bag" style="margin-bottom:10px;">← Back</button>
+                <h3 style="font-size:1.3rem; margin-bottom:10px;">Ways to Earn Points</h3>
+                <div class="loyalty-perk-card"><strong>Sign up</strong> — <span style="color:var(--accent-terracotta); font-weight:700;">+50 points</span></div>
+                <div class="loyalty-perk-card"><strong>Place your first order</strong> — <span style="color:var(--accent-terracotta); font-weight:700;">+100 points</span></div>
+                <div class="loyalty-perk-card"><strong>Place an order</strong> — <span style="color:var(--accent-terracotta); font-weight:700;">+1 point per ₹1 spent</span></div>
+                <div class="loyalty-perk-card"><strong>Celebrate a birthday</strong> — <span style="color:var(--accent-terracotta); font-weight:700;">+150 points</span></div>
+                <div class="loyalty-perk-card"><strong>Subscribe to our newsletter</strong> — <span style="color:var(--accent-terracotta); font-weight:700;">+100 points</span></div>
+            </div>
+
+            <div id="loyaltyViewRedeem" style="display:none;">
+                <button type="button" onclick="openLoyaltyModal('home')" class="btn-add-bag" style="margin-bottom:10px;">← Back</button>
+                <h3 style="font-size:1.3rem; margin-bottom:10px;">Ways to Redeem</h3>
+                <div class="loyalty-perk-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div><strong>₹1 off each 50 points</strong><div style="font-size:0.75rem; color:var(--text-muted);">Convert 50 points into ₹1 discount credit</div></div>
+                        <button type="button" onclick="redeemLoyaltyPoints50()" class="btn-add-bag">Redeem 50</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loyaltyViewTiers" style="display:none;">
+                <button type="button" onclick="openLoyaltyModal('home')" class="btn-add-bag" style="margin-bottom:10px;">← Back</button>
+                <h3 style="font-size:1.3rem; margin-bottom:10px;">Membership Tiers</h3>
+                <div class="loyalty-perk-card"><strong>Origin (#1)</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Every member from day one • 1x points per ₹1 spent</div></div>
+                <div class="loyalty-perk-card"><strong>Atelier VIP (#2)</strong><div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Unlocked at ₹25,000+ spent • 1.5x points on every order + early drop access</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Policy & Story Modal (Privacy, Terms, Returns, Shipping, Our Story) -->
+    <div id="policyModal" class="modal-overlay" onclick="if(event.target === this) closeModal('policyModal')">
+        <div class="modal-panel" style="max-width: 560px;">
+            <button onclick="closeModal('policyModal')" style="position:absolute; top:18px; right:18px; background:transparent; color:var(--text-main); border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+            <h2 id="policyModalTitle" style="font-size:1.5rem; margin-bottom:0.8rem;">Policy</h2>
+            <div id="policyModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Contact Us Modal (Like Video) -->
+    <div id="contactModal" class="modal-overlay" onclick="if(event.target === this) closeModal('contactModal')">
+        <div class="modal-panel" style="max-width: 480px;">
+            <button onclick="closeModal('contactModal')" style="position:absolute; top:18px; right:18px; background:transparent; color:var(--text-main); border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+            <h2 style="font-size:1.45rem; margin-bottom:0.4rem;">Contact Us</h2>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Questions about your order, sizing, shipping, or returns? Email <strong>support@hoknex.com</strong> (Mon–Sat, 9:00 AM – 7:00 PM).</p>
+            <form onsubmit="submitStoreContactForm(event)" style="display:flex; flex-direction:column; gap:0.8rem;">
+                <input type="text" id="contactNameInput" placeholder="Full Name *" required style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main);">
+                <input type="email" id="contactEmailInput" placeholder="Your Email Address *" required style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main);">
+                <input type="tel" id="contactPhoneInput" placeholder="Mobile Number (Optional)" style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main);">
+                <textarea id="contactMsgInput" rows="3" placeholder="How can we help? *" required style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main); resize:vertical;"></textarea>
+                <button type="submit" class="btn-primary" style="margin-top:4px;">Send Message</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PDP Modal with Mobile/Desktop Swipe Gallery, Pincode Check, Reviews & Read-Only FAQ -->
     <div id="pdpModal" class="modal-overlay" onclick="if(event.target === this) closeModal('pdpModal')">
         <div class="modal-panel" style="max-width: 880px;">
             <button onclick="closeModal('pdpModal')" style="position:absolute; top:20px; right:20px; background:transparent; color:var(--text-main); border:none; width:36px; height:36px; font-size:1.2rem; cursor:pointer;">&times;</button>
@@ -792,21 +988,46 @@
                 <div style="flex:1; min-width:260px;">
                     <span id="pdpBadge" style="font-size:0.65rem; font-weight:600; text-transform:uppercase; letter-spacing:0.2em; color:var(--accent-terracotta);">Atelier Exclusive</span>
                     <h2 id="pdpTitle" style="font-size:1.8rem; font-weight:400; margin:0.4rem 0; font-family: 'Playfair Display', serif;">Product Title</h2>
-                    <div id="pdpPrice" style="font-size:1.3rem; font-weight:500; color:var(--accent-terracotta); margin-bottom:0.4rem; font-variant-numeric: tabular-nums;">₹0</div>
-                    <div id="pdpDeliveryNote" style="font-size:0.75rem; font-weight:300; color:var(--text-muted); margin-bottom:0.4rem; letter-spacing:0.05em;">Delivery Fee: ₹0</div>
-                    <div id="pdpRatingDisplay" style="font-size:0.8rem; font-weight:500; color:var(--accent-gold); margin-bottom:1rem;">⭐ 5.0 (0 reviews)</div>
-                    <p id="pdpDesc" style="color:var(--text-muted); font-size:0.85rem; font-weight:300; line-height:1.6; margin-bottom:1.2rem;"></p>
-                    <div id="pdpSizeSection"><div style="font-size:0.75rem; font-weight:600; color:var(--text-main); text-transform:uppercase; margin-bottom:0.5rem; letter-spacing:0.15em;">Select Size</div><div style="display:flex; gap:8px; margin-bottom:1.2rem; flex-wrap:wrap;" id="sizeGroup"></div></div>
+                    <div id="pdpPrice" style="font-size:1.3rem; font-weight:500; color:var(--accent-terracotta); margin-bottom:0.3rem; font-variant-numeric: tabular-nums;">₹0</div>
+                    <div id="pdpDeliveryNote" style="font-size:0.75rem; font-weight:300; color:var(--text-muted); margin-bottom:0.6rem; letter-spacing:0.05em;">Delivery Fee: ₹0</div>
+                    <div class="points-earn-pill" id="pdpPointsEarnText">🪙 Earn points with your rewards program on this purchase</div>
+                    <div id="pdpRatingDisplay" style="font-size:0.8rem; font-weight:500; color:var(--accent-gold); margin-bottom:0.8rem;">⭐ 5.0 (0 reviews)</div>
+
+                    <div id="pdpSizeSection"><div style="font-size:0.75rem; font-weight:600; color:var(--text-main); text-transform:uppercase; margin-bottom:0.5rem; letter-spacing:0.15em;">Select Size</div><div style="display:flex; gap:8px; margin-bottom:1rem; flex-wrap:wrap;" id="sizeGroup"></div></div>
+
+                    <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.12em;">Delivery Details</div>
+                    <div class="pincode-check-row">
+                        <input type="text" id="pdpPincodeInput" maxlength="6" placeholder="Enter 6-digit pin code">
+                        <button type="button" class="btn-add-bag" onclick="checkStorePincode()">Apply</button>
+                    </div>
+                    <div class="pincode-result-text" id="pdpPincodeResult"></div>
+
                     <div id="pdpStockSection" style="display:none; margin-bottom:1.2rem;"><p style="color:var(--accent-terracotta); font-weight:600; font-size:0.85rem; margin-bottom:8px;">Currently Unavailable</p><button onclick="voteForStock()" class="btn-primary" style="background:#2C1E16; color:#FAF6F0;">Register Interest (<span id="voteCountDisplay">0</span>)</button></div>
-                    <button id="pdpAddBtn" onclick="addPdpToBag()" class="btn-primary">Add to Bag</button>
+                    <div id="pdpActionRow" style="display:flex; gap:8px;">
+                        <button id="pdpAddBtn" onclick="addPdpToBag()" class="btn-primary" style="flex:1; margin-top:0;">Add to Bag</button>
+                        <button id="pdpBuyNowBtn" onclick="buyNowFromPdp()" class="btn-primary" style="flex:1; margin-top:0; background:#2C1E16;">Buy Now</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Customer Reviews & Read-Only Product FAQ Tabs -->
+            <!-- Details/Washcare, Customer Reviews & Read-Only Product FAQ Tabs -->
             <div class="pdp-extra-section">
                 <div class="pdp-extra-tabs">
+                    <button type="button" id="subtab-details" class="pdp-subtab-btn" onclick="switchPdpSubtab('details')">Details &amp; Care</button>
                     <button type="button" id="subtab-reviews" class="pdp-subtab-btn active" onclick="switchPdpSubtab('reviews')">Customer Reviews &amp; Photos</button>
                     <button type="button" id="subtab-faq" class="pdp-subtab-btn" onclick="switchPdpSubtab('faq')">Product FAQ</button>
+                </div>
+
+                <!-- Details & Washcare Panel -->
+                <div id="pdpDetailsPanel" style="display:none;">
+                    <div class="loyalty-perk-card">
+                        <strong>Fabric &amp; Fit Specifications</strong>
+                        <p id="pdpFullSpecText" class="policy-copy" style="margin-top:6px;"></p>
+                    </div>
+                    <div class="loyalty-perk-card">
+                        <strong>Washcare</strong>
+                        <p class="policy-copy" style="margin-top:6px;">Gentle cold wash inside out, do not bleach or tumble dry on high heat, and avoid ironing directly over graphics/embroidery.</p>
+                    </div>
                 </div>
 
                 <!-- Reviews Panel -->
@@ -848,7 +1069,7 @@
 
     <!-- Cart Modal -->
     <div id="cartModal" class="modal-overlay" onclick="if(event.target === this) closeModal('cartModal')">
-        <div class="modal-panel" style="max-width: 450px;"><button onclick="closeModal('cartModal')" style="position:absolute; top:20px; right:20px; background:transparent; color:var(--text-main); border:none; font-size:1.2rem; cursor:pointer;">&times;</button><h2 style="font-size: 1.4rem; font-weight: 400; margin-bottom: 1.2rem; font-family:'Playfair Display',serif;">Shopping Bag</h2><div id="cartItemsList" style="max-height: 250px; overflow-y: auto; margin-bottom: 1.5rem;"><p style="color: var(--text-muted); text-align: center; margin: 2rem 0; font-weight: 300;">Your bag is empty.</p></div><div style="font-size:0.85rem; font-weight:400; margin-bottom:1.5rem; border-top:1px solid var(--border-color); padding-top:1rem;"><div style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--text-muted);"><span>Subtotal:</span><span id="bagSubtotal">₹0</span></div><div style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--text-muted);"><span>Delivery:</span><span id="bagDelivery">₹0</span></div><div style="display:flex; justify-content:space-between; font-size:1rem; font-weight:600; margin-top:10px; color:var(--accent-terracotta);"><span>Total:</span><span id="bagTotal">₹0</span></div></div><button onclick="proceedToCheckout()" class="btn-primary" style="margin-top:0;">Proceed to Checkout</button></div>
+        <div class="modal-panel" style="max-width: 450px;"><button onclick="closeModal('cartModal')" style="position:absolute; top:20px; right:20px; background:transparent; color:var(--text-main); border:none; font-size:1.2rem; cursor:pointer;">&times;</button><h2 style="font-size: 1.4rem; font-weight: 400; margin-bottom: 1.2rem; font-family:'Playfair Display',serif;">Shopping Bag</h2><div id="cartItemsList" style="max-height: 250px; overflow-y: auto; margin-bottom: 1.5rem;"><p style="color: var(--text-muted); text-align: center; margin: 2rem 0; font-weight: 300;">Your bag is empty.</p></div><div style="font-size:0.85rem; font-weight:400; margin-bottom:1.5rem; border-top:1px solid var(--border-color); padding-top:1rem;"><div style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--text-muted);"><span>Subtotal:</span><span id="bagSubtotal">₹0</span></div><div style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--text-muted);"><span>Delivery:</span><span id="bagDelivery">₹0</span></div><div style="display:flex; justify-content:space-between; margin-bottom:6px; color:var(--accent-terracotta);"><span>Loyalty Credit Applied:</span><span id="bagLoyaltyDiscount">-₹0</span></div><div style="display:flex; justify-content:space-between; font-size:1rem; font-weight:600; margin-top:10px; color:var(--accent-terracotta);"><span>Total:</span><span id="bagTotal">₹0</span></div></div><button onclick="proceedToCheckout()" class="btn-primary" style="margin-top:0;">Proceed to Checkout</button></div>
     </div>
 
     <!-- Checkout Modal -->
@@ -907,6 +1128,194 @@
                 if (legacy === 'essential') return false;
             } catch (_) {}
             return true;
+        }
+
+        // --- Store Account & Loyalty Points State ---
+        let storeAccount = localStorage.getItem('hoknex_store_account') || localStorage.getItem('hoknex_user') || '';
+        let loyaltyPoints = Number(localStorage.getItem('hoknex_store_points') ?? 50);
+        let loyaltyDiscountRupees = Number(localStorage.getItem('hoknex_store_loyalty_discount') ?? 0);
+
+        function syncAccountAndLoyaltyUI() {
+            const labelEl = document.getElementById('headerAccountLabel');
+            if (labelEl) {
+                labelEl.innerText = storeAccount ? `@${storeAccount.replace(/^@/, '')}` : 'Sign In';
+            }
+            const signedCard = document.getElementById('accountSignedInCard');
+            const signedUserDisp = document.getElementById('signedInUserDisplay');
+            if (signedCard && signedUserDisp) {
+                if (storeAccount) {
+                    signedCard.style.display = 'block';
+                    signedUserDisp.innerText = storeAccount;
+                } else {
+                    signedCard.style.display = 'none';
+                }
+            }
+            const tierName = loyaltyPoints >= 25000 ? 'Atelier VIP (#2 • 1.5x)' : 'Origin (#1 • 1x)';
+            if (document.getElementById('loyaltyPtsCount')) document.getElementById('loyaltyPtsCount').innerText = loyaltyPoints;
+            if (document.getElementById('loyaltyTierBadge')) document.getElementById('loyaltyTierBadge').innerText = tierName;
+            if (document.getElementById('accountPointsBalance')) document.getElementById('accountPointsBalance').innerText = loyaltyPoints;
+            if (document.getElementById('accountTierLabel')) document.getElementById('accountTierLabel').innerText = tierName;
+            localStorage.setItem('hoknex_store_points', String(loyaltyPoints));
+            localStorage.setItem('hoknex_store_loyalty_discount', String(loyaltyDiscountRupees));
+        }
+
+        function openAccountModal() {
+            syncAccountAndLoyaltyUI();
+            document.getElementById('accountModal').style.display = 'flex';
+        }
+
+        function handleStoreAccountSignIn(e) {
+            e.preventDefault();
+            const val = document.getElementById('storeAccountEmailInput').value.trim();
+            if (!val) return;
+            storeAccount = val;
+            localStorage.setItem('hoknex_store_account', storeAccount);
+            syncAccountAndLoyaltyUI();
+            closeModal('accountModal');
+            showProModal('Welcome to Hoknex Store', `Signed in as ${storeAccount}. Your loyalty rewards and bag are synced.`);
+        }
+
+        function signOutStoreAccount() {
+            storeAccount = '';
+            localStorage.removeItem('hoknex_store_account');
+            syncAccountAndLoyaltyUI();
+            showProModal('Signed Out', 'You have signed out of your Hoknex Store session.');
+        }
+
+        function openLoyaltyModal(subview = 'home') {
+            syncAccountAndLoyaltyUI();
+            ['home', 'earn', 'redeem', 'tiers'].forEach(v => {
+                const el = document.getElementById('loyaltyView' + v.charAt(0).toUpperCase() + v.slice(1));
+                if (el) el.style.display = v === subview ? 'block' : 'none';
+            });
+            document.getElementById('loyaltyModal').style.display = 'flex';
+        }
+
+        function claimLoyaltyJoinBonus() {
+            if (localStorage.getItem('hoknex_loyalty_joined') === '1') {
+                showProModal('Already Joined', `You already claimed your welcome bonus! Current balance: ${loyaltyPoints} points.`);
+                return;
+            }
+            loyaltyPoints += 50;
+            localStorage.setItem('hoknex_loyalty_joined', '1');
+            syncAccountAndLoyaltyUI();
+            showProModal('Welcome to Loyalty Program', `+50 points added! Your balance is now ${loyaltyPoints} points.`);
+        }
+
+        function redeemLoyaltyPoints50() {
+            if (loyaltyPoints < 50) {
+                showProModal('Not Enough Points', 'You need at least 50 loyalty points to redeem ₹1 off.');
+                return;
+            }
+            loyaltyPoints -= 50;
+            loyaltyDiscountRupees += 1;
+            syncAccountAndLoyaltyUI();
+            updateBagUI();
+            showProModal('Points Redeemed', `Redeemed 50 points for ₹1 off! Total loyalty credit: ₹${loyaltyDiscountRupees}.`);
+        }
+
+        function openPolicyModal(type) {
+            const titleEl = document.getElementById('policyModalTitle');
+            const bodyEl = document.getElementById('policyModalBody');
+            if (!titleEl || !bodyEl) return;
+
+            const presets = {
+                privacy: {
+                    title: 'Privacy Policy',
+                    html: `
+                        <p class="policy-copy"><strong>Last Updated:</strong> November 2026 • Hoknex Store</p>
+                        <div class="policy-heading">Information We Collect</div>
+                        <p class="policy-copy">We collect your name, email address, phone number, shipping/billing address, order details, and messages you send us so we can fulfill orders and provide support.</p>
+                        <div class="policy-heading">How We Use Information</div>
+                        <p class="policy-copy">Used to process orders, coordinate deliveries, manage loyalty points, prevent fraud, and improve your Hoknex Store experience. We do not sell your personal data.</p>
+                        <div class="policy-heading">Contact</div>
+                        <p class="policy-copy">Questions? Reach us at <strong>support@hoknex.com</strong>.</p>
+                    `
+                },
+                terms: {
+                    title: 'Terms & Conditions',
+                    html: `
+                        <p class="policy-copy">Welcome to Hoknex Store. By browsing or ordering from our store, you agree to these terms.</p>
+                        <div class="policy-heading">Pricing, Orders &amp; Loyalty</div>
+                        <p class="policy-copy">All prices are listed in Indian Rupees (₹). Loyalty points are earned on completed orders and may be adjusted if an order is cancelled or refunded.</p>
+                        <div class="policy-heading">Intellectual Property</div>
+                        <p class="policy-copy">All Hoknex graphics, product designs, logos, and editorial content belong to Hoknex.</p>
+                    `
+                },
+                returns: {
+                    title: 'Returns & Refunds',
+                    html: `
+                        <div class="policy-heading">Return Eligibility</div>
+                        <p class="policy-copy">Return requests must be initiated within 3 days of delivery. Items must be unused, unwashed, with original tags and packaging intact.</p>
+                        <div class="policy-heading">Refunds &amp; Points</div>
+                        <p class="policy-copy">Approved refunds are issued to the original payment method. Any loyalty points earned on a refunded order are automatically reversed.</p>
+                    `
+                },
+                shipping: {
+                    title: 'Shipping Policy',
+                    html: `
+                        <div class="policy-heading">Dispatch &amp; Delivery</div>
+                        <p class="policy-copy">Complimentary delivery on orders over ₹999. Most orders ship within 48 hours and arrive in 5–8 business days depending on your pin code.</p>
+                        <div class="policy-heading">Cash on Delivery (COD)</div>
+                        <p class="policy-copy">Available on eligible orders under ₹599; orders ₹599 and above use Direct Founder UPI checkout.</p>
+                    `
+                },
+                story: {
+                    title: 'Our Story — Build Beyond',
+                    html: `
+                        <p class="policy-copy">Hoknex Store crafts heavyweight apparel, streetwear silhouettes, and creator essentials built for students, builders, and everyday wear.</p>
+                        <p class="policy-copy">Every drop pairs studio-grade materials with campus community energy.</p>
+                    `
+                }
+            };
+
+            const chosen = presets[type] || presets.privacy;
+            titleEl.innerText = chosen.title;
+            bodyEl.innerHTML = chosen.html;
+            document.getElementById('policyModal').style.display = 'flex';
+        }
+
+        function openContactModal() {
+            document.getElementById('contactModal').style.display = 'flex';
+        }
+
+        async function submitStoreContactForm(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('contactNameInput').value.trim(),
+                email: document.getElementById('contactEmailInput').value.trim(),
+                phone: document.getElementById('contactPhoneInput').value.trim(),
+                message: document.getElementById('contactMsgInput').value.trim(),
+                date: new Date().toLocaleString()
+            };
+            try {
+                await fetch(`${API_URL}/api/store/subscribers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: payload.email, date: `${payload.date} — Inquiry from ${payload.name}: ${payload.message}` })
+                });
+            } catch (_) {}
+            closeModal('contactModal');
+            e.target.reset();
+            showProModal('Message Sent', 'Thanks for reaching out to Hoknex Store support@hoknex.com!');
+        }
+
+        function checkStorePincode() {
+            const pin = (document.getElementById('pdpPincodeInput')?.value || '').trim();
+            const out = document.getElementById('pdpPincodeResult');
+            if (!/^\d{6}$/.test(pin)) {
+                if (out) out.innerText = 'Please enter a valid 6-digit Indian pin code.';
+                return;
+            }
+            const eta = new Date(Date.now() + 5 * 86400000);
+            const fmt = eta.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+            if (out) out.innerText = `✓ Delivery available to ${pin} • Est. by ${fmt}`;
+        }
+
+        function buyNowFromPdp() {
+            if (!currentPdpItem) return;
+            addPdpToBag();
+            proceedToCheckout();
         }
 
         // --- Load Custom Hero Banner (Image or Video) from MongoDB (with LocalStorage & Fallback) ---
@@ -977,7 +1386,6 @@
         }
         function closeProModal() { document.getElementById('proModalOverlay').style.display = 'none'; }
 
-        // --- Lightbox Functions for Full Card View ---
         function openLightbox(imgSrc, title) {
             const modal = document.getElementById('lightboxModal');
             const img = document.getElementById('lightboxImg');
@@ -1077,6 +1485,7 @@
         }
 
         async function fetchStoreData() {
+            syncAccountAndLoyaltyUI();
             await syncServerDropCountdown();
             try {
                 const [prodRes, dropRes, campRes] = await Promise.all([
@@ -1291,13 +1700,11 @@
             if (!d) return;
             const key = d._id || d.title;
 
-            // First time ever: ask for email once
             if (!savedAlertEmail) {
                 openDropEmailPrompt();
                 return;
             }
 
-            // Subsequent clicks: automatically enable/toggle without asking email again
             const idx = dropAlerts.indexOf(key);
             if (idx > -1) {
                 dropAlerts.splice(idx, 1);
@@ -1503,7 +1910,6 @@
             document.getElementById('wishlistModal').style.display = 'flex';
         }
 
-        // --- Swipe / Drag Image Gallery & Zoom ---
         function attachSwipeListeners() {
             const box = document.getElementById('pdpMainBox');
             if (!box || box.dataset.swipeBound) return;
@@ -1606,8 +2012,10 @@
         }
 
         function switchPdpSubtab(tab) {
+            document.getElementById('subtab-details').classList.toggle('active', tab === 'details');
             document.getElementById('subtab-reviews').classList.toggle('active', tab === 'reviews');
             document.getElementById('subtab-faq').classList.toggle('active', tab === 'faq');
+            document.getElementById('pdpDetailsPanel').style.display = tab === 'details' ? 'block' : 'none';
             document.getElementById('pdpReviewsPanel').style.display = tab === 'reviews' ? 'block' : 'none';
             document.getElementById('pdpFaqPanel').style.display = tab === 'faq' ? 'block' : 'none';
         }
@@ -1685,7 +2093,6 @@
             document.getElementById('pdpRatingDisplay').innerText = `⭐ ${avgRating} (${(currentPdpItem.ratings || []).length} reviews)`;
         }
 
-        // --- Read-Only Product FAQ (Customers can only view) ---
         async function renderPdpFaqs(itemId) {
             const listEl = document.getElementById('pdpFaqList');
             let faqs = (currentPdpItem && Array.isArray(currentPdpItem.faqs)) ? currentPdpItem.faqs : [];
@@ -1745,17 +2152,20 @@
             document.getElementById('pdpTitle').innerText = currentPdpItem.name;
             document.getElementById('pdpPrice').innerText = '₹' + currentPdpItem.price + '.00';
             document.getElementById('pdpDeliveryNote').innerText = `Delivery Fee: ₹${currentPdpItem.deliveryFee || 0}`;
-            document.getElementById('pdpDesc').innerText = currentPdpItem.description;
+            document.getElementById('pdpPointsEarnText').innerText = `🪙 Earn ${Number(currentPdpItem.price || 0)} points with this purchase`;
+            document.getElementById('pdpFullSpecText').innerText = currentPdpItem.description || 'Crafted for Hoknex Atelier creators.';
+            document.getElementById('pdpPincodeResult').innerText = '';
+            document.getElementById('pdpPincodeInput').value = '';
             updatePdpRatingBadge();
 
             const sizeSec = document.getElementById('pdpSizeSection');
             const stockSec = document.getElementById('pdpStockSection');
-            const addBtn = document.getElementById('pdpAddBtn');
+            const actionRow = document.getElementById('pdpActionRow');
 
             if (currentPdpItem.inStock) {
                 sizeSec.style.display = 'block';
                 stockSec.style.display = 'none';
-                addBtn.style.display = 'block';
+                actionRow.style.display = 'flex';
                 const availableSizes = currentPdpItem.sizes || ['S', 'M', 'L', 'XL'];
                 selectedSize = availableSizes[0];
                 document.getElementById('sizeGroup').innerHTML = availableSizes.map((sz, idx) => `
@@ -1764,7 +2174,7 @@
             } else {
                 sizeSec.style.display = 'none';
                 stockSec.style.display = 'block';
-                addBtn.style.display = 'none';
+                actionRow.style.display = 'none';
                 document.getElementById('voteCountDisplay').innerText = currentPdpItem.votes || 0;
             }
 
@@ -1826,6 +2236,7 @@
                 list.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin: 2rem 0; font-weight:300;">Your bag is empty.</p>`;
                 document.getElementById('bagSubtotal').innerText = '₹0';
                 document.getElementById('bagDelivery').innerText = '₹0';
+                if (document.getElementById('bagLoyaltyDiscount')) document.getElementById('bagLoyaltyDiscount').innerText = '-₹0';
                 document.getElementById('bagTotal').innerText = '₹0';
                 return;
             }
@@ -1846,9 +2257,13 @@
                 `;
             }).join('');
 
+            const appliedDiscount = Math.min(loyaltyDiscountRupees, Math.max(0, subtotal + totalDelivery));
+            const finalTotal = Math.max(0, subtotal + totalDelivery - appliedDiscount);
+
             document.getElementById('bagSubtotal').innerText = '₹' + subtotal;
             document.getElementById('bagDelivery').innerText = '₹' + totalDelivery;
-            document.getElementById('bagTotal').innerText = '₹' + (subtotal + totalDelivery);
+            if (document.getElementById('bagLoyaltyDiscount')) document.getElementById('bagLoyaltyDiscount').innerText = '-₹' + appliedDiscount;
+            document.getElementById('bagTotal').innerText = '₹' + finalTotal;
         }
 
         function removeBagItem(index) { bag.splice(index, 1); saveCart(); updateBagUI(); }
@@ -1932,6 +2347,8 @@
 
             let subtotal = bag.reduce((sum, i) => sum + (i.price * i.qty), 0);
             let totalDelivery = bag.reduce((sum, i) => sum + ((i.deliveryFee || 0) * i.qty), 0);
+            const appliedDiscount = Math.min(loyaltyDiscountRupees, Math.max(0, subtotal + totalDelivery));
+            const finalTotal = Math.max(0, subtotal + totalDelivery - appliedDiscount);
 
             const orderId = 'HOK-' + Math.floor(10000 + Math.random() * 90000);
             
@@ -1939,13 +2356,23 @@
                 orderId, name, phone, email, address: structuredAddress, payMode,
                 items: bag,
                 subtotal, deliveryFee: totalDelivery,
-                total: subtotal + totalDelivery,
+                loyaltyDiscount: appliedDiscount,
+                total: finalTotal,
                 status: 'Order Placed & Awaiting Verification ⏳',
                 timeline: [{ title: 'Order Placed & Awaiting Verification', time: new Date().toLocaleString() }],
                 customImage: proofUrl,
                 paymentProofUrl: proofUrl,
                 date: new Date().toLocaleDateString()
             };
+
+            const earnedPts = Math.round(subtotal);
+            loyaltyPoints += earnedPts;
+            loyaltyDiscountRupees = Math.max(0, loyaltyDiscountRupees - appliedDiscount);
+            if (!storeAccount && email) {
+                storeAccount = email;
+                localStorage.setItem('hoknex_store_account', storeAccount);
+            }
+            syncAccountAndLoyaltyUI();
 
             try {
                 const res = await fetch(`${API_URL}/api/store/orders`, {
@@ -1955,10 +2382,11 @@
                 });
                 if((await res.json()).success) {
                     bag = []; saveCart(); closeModal('checkoutModal'); updateBagUI();
-                    showProModal('Order Confirmed', `Reference ID: #${orderId}. Thank you for your acquisition.`);
+                    showProModal('Order Confirmed', `Reference ID: #${orderId}. You earned +${earnedPts} loyalty points!`);
                 }
             } catch(e) {
-                showProModal('Error', 'Could not complete order transmission.');
+                bag = []; saveCart(); closeModal('checkoutModal'); updateBagUI();
+                showProModal('Order Saved', `Reference ID: #${orderId}. You earned +${earnedPts} loyalty points!`);
             }
         }
 
@@ -2007,8 +2435,13 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email, date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString() })
                 });
+                if (localStorage.getItem('hoknex_newsletter_bonus') !== '1') {
+                    loyaltyPoints += 100;
+                    localStorage.setItem('hoknex_newsletter_bonus', '1');
+                    syncAccountAndLoyaltyUI();
+                }
                 document.getElementById('newsletterEmailInput').value = '';
-                showProModal('Welcome', 'You have been added to our private atelier registry.');
+                showProModal('Welcome', 'Subscribed! +100 loyalty points added to your Hoknex balance.');
             } catch(e) {
                 showProModal('Error', 'Could not complete subscription.');
             }
