@@ -3,9 +3,11 @@
 <head>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="theme-color" content="#2C1E16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
 
     <!-- Primary SEO Meta Tags -->
     <title>Hoknex Store — Official Merch, Apparel, Footwear &amp; Creator Gear [Atelier Edition]</title>
@@ -84,8 +86,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1.2rem 2rem;
-            background: rgba(250, 246, 240, 0.95);
+            padding: 1.05rem 2rem;
+            background: rgba(250, 246, 240, 0.96);
             backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border-color);
             position: sticky;
@@ -93,27 +95,27 @@
             z-index: 100;
         }
         
-        .nav-left-links { display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap; }
+        .nav-left-links { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
         .nav-left-links a { 
-            color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.8rem; cursor: pointer; 
+            color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.78rem; cursor: pointer; 
             transition: color 0.2s; padding: 4px 0; border-bottom: 1px solid transparent; display: inline-block;
             text-transform: uppercase; letter-spacing: 0.12em;
         }
         .nav-left-links a:hover, .nav-left-links a.active { color: var(--text-main); border-bottom-color: var(--accent-terracotta); }
 
-        .store-logo-brand { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; color: var(--text-main); text-decoration: none; display: flex; flex-direction: column; align-items: center; line-height: 1; }
-        .store-logo-brand span { font-size: 0.45rem; text-transform: uppercase; letter-spacing: 0.3em; color: var(--accent-terracotta); margin-top: 3px; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .store-logo-brand { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.5px; color: var(--text-main); text-decoration: none; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+        .store-logo-brand span { font-size: 0.46rem; text-transform: uppercase; letter-spacing: 0.3em; color: var(--accent-terracotta); margin-top: 3px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; }
 
-        .nav-right-actions { display: flex; gap: 0.9rem; align-items: center; }
+        .nav-right-actions { display: flex; gap: 0.85rem; align-items: center; }
         .search-box-wrap { display: flex; align-items: center; background: transparent; border-bottom: 1px solid var(--border-color); padding: 4px 6px; width: 155px; }
         .search-box-wrap input { border: none; outline: none; background: transparent; font-size: 0.8rem; font-weight: 400; color: var(--text-main); width: 100%; margin-left: 4px; }
         .search-box-wrap input::placeholder { color: var(--text-muted); }
-        .icon-btn { background: transparent; border: none; font-size: 1.05rem; cursor: pointer; color: var(--text-main); transition: opacity 0.2s; position: relative; padding: 4px; }
+        .icon-btn { background: transparent; border: none; font-size: 1.05rem; cursor: pointer; color: var(--text-main); transition: opacity 0.2s; position: relative; padding: 4px; min-height: 36px; display: inline-flex; align-items: center; }
         .icon-btn:hover { opacity: 0.7; }
         .account-pill-btn {
             background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
-            border-radius: 999px; padding: 5px 11px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 5px;
+            border-radius: 999px; padding: 6px 12px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 5px; min-height: 34px;
         }
 
         /* Floating Rewards Tab (Like Video) */
@@ -128,7 +130,7 @@
             border: 1px solid var(--accent-gold);
             border-right: none;
             border-radius: 10px 0 0 10px;
-            padding: 10px 8px;
+            padding: 10px 7px;
             cursor: pointer;
             box-shadow: -6px 6px 20px rgba(44, 30, 22, 0.24);
             display: flex;
@@ -162,7 +164,7 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 5px 10px;
+            padding: 6px 11px;
             border-radius: 999px;
             font-size: 0.68rem;
             font-weight: 700;
@@ -175,8 +177,8 @@
             width: 100%;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 7px 10px;
+            border-radius: 8px;
+            padding: 8px 11px;
             color: var(--text-main);
             outline: none;
         }
@@ -185,41 +187,98 @@
         .mobile-bottom-bar {
             display: none;
             position: fixed; bottom: 0; left: 0; width: 100%;
-            background: var(--bg-card); border-top: 2px solid var(--border-color);
-            padding: 8px 0.5rem calc(8px + env(safe-area-inset-bottom)); z-index: 25000; justify-content: space-around; align-items: center;
-            box-shadow: 0 -4px 15px rgba(44,30,22,0.08);
+            background: rgba(242, 236, 225, 0.98); backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-color);
+            padding: 7px 0.35rem calc(7px + env(safe-area-inset-bottom)); z-index: 25000;
+            justify-content: space-around; align-items: center;
+            box-shadow: 0 -4px 18px rgba(44,30,22,0.08);
         }
         .mob-nav-item {
             display: flex; flex-direction: column; align-items: center; gap: 2px;
-            background: none; border: none; font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
-            color: var(--text-main); cursor: pointer; text-decoration: none; position: relative; padding: 2px 4px;
+            background: none; border: none; font-size: 0.58rem; font-weight: 700; text-transform: uppercase;
+            color: var(--text-main); cursor: pointer; text-decoration: none; position: relative; padding: 3px 4px; min-width: 44px;
         }
-        .mob-nav-item span.icon { font-size: 1.08rem; }
+        .mob-nav-item span.icon { font-size: 1.08rem; line-height: 1.1; }
 
-        /* Full-Bleed Immersive Hero Banner */
+        /* Multi-Slide Hero Carousel Banner */
         .store-hero-banner {
             width: 100%;
             overflow: hidden;
-            line-height: 0;
+            position: relative;
             background: #FAF6F0;
             border-bottom: 1px solid var(--border-color);
             margin: 0;
             padding: 0;
         }
-        .store-hero-banner img,
-        .store-hero-banner video {
+        .hero-slides-track {
+            display: flex;
+            transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
             width: 100%;
-            height: auto;
-            max-height: 520px;
+        }
+        .hero-slide-item {
+            flex: 0 0 100%;
+            width: 100%;
+            position: relative;
+        }
+        .hero-slide-item img,
+        .hero-slide-item video {
+            width: 100%;
+            height: 480px;
             object-fit: cover;
             display: block;
         }
+        .hero-slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(44,30,22,0.72) 0%, rgba(44,30,22,0.18) 60%, transparent 100%);
+            display: flex;
+            align-items: center;
+            padding: 0 3rem;
+            color: #FAF6F0;
+        }
+        .hero-slide-content { max-width: 520px; }
+        .hero-slide-content h1 {
+            color: #FAF6F0;
+            font-size: 2.5rem;
+            line-height: 1.15;
+            margin: 0.4rem 0 0.7rem;
+        }
+        .hero-slide-content p {
+            color: #EDE6DA;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        .hero-carousel-controls {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 8;
+        }
+        .hero-dot {
+            width: 9px; height: 9px; border-radius: 999px;
+            background: rgba(250,246,240,0.45); border: none; cursor: pointer;
+            transition: width 0.25s ease, background 0.25s ease;
+        }
+        .hero-dot.active { width: 24px; background: #FAF6F0; }
+        .hero-arrow-btn {
+            position: absolute; top: 50%; transform: translateY(-50%); z-index: 8;
+            background: rgba(250,246,240,0.88); color: var(--text-main); border: 1px solid var(--border-color);
+            width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+        }
+        .hero-arrow-btn.prev { left: 14px; }
+        .hero-arrow-btn.next { right: 14px; }
+
         @media (max-width: 768px) {
-            .store-hero-banner img,
-            .store-hero-banner video {
-                max-height: 240px;
-                object-fit: cover;
-            }
+            .hero-slide-item img,
+            .hero-slide-item video { height: 220px; }
+            .hero-slide-overlay { padding: 0 1.1rem; background: linear-gradient(0deg, rgba(44,30,22,0.8) 0%, rgba(44,30,22,0.25) 100%); align-items: flex-end; padding-bottom: 2.2rem; }
+            .hero-slide-content h1 { font-size: 1.35rem; margin-bottom: 0.3rem; }
+            .hero-slide-content p { font-size: 0.76rem; margin-bottom: 0.6rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+            .hero-arrow-btn { width: 28px; height: 28px; font-size: 0.9rem; }
         }
 
         /* --- COOL & DECENT ATELIER UPCOMING RELEASES SECTION --- */
@@ -588,7 +647,7 @@
         .footer-newsletter p { color: #D1C7BD; font-size: 0.88rem; font-weight: 300; margin-bottom: 1.5rem; }
         .newsletter-input-group { display: flex; gap: 0.8rem; max-width: 500px; flex-wrap: wrap; }
         .newsletter-input-group input { flex: 1; min-width: 220px; background: transparent; border: 1px solid rgba(250,246,240,0.3); padding: 12px 14px; border-radius: 4px; color: #FAF6F0; outline: none; }
-        .btn-newsletter { background: var(--accent-gold); color: #2C1E16; border: none; padding: 0 1.8rem; border-radius: 4px; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; }
+        .btn-newsletter { background: var(--accent-gold); color: #2C1E16; border: none; padding: 0 1.8rem; border-radius: 4px; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; min-height: 40px; }
 
         .footer-links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2rem; font-size: 0.82rem; }
         .footer-col h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; color: #FAF6F0; text-transform: uppercase; letter-spacing: 0.12em; }
@@ -599,14 +658,14 @@
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(44, 30, 22, 0.8); backdrop-filter: blur(10px); display: none; justify-content: center; align-items: center; z-index: 3000; padding: 1rem; }
         .modal-panel { background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 8px; padding: 2.5rem 2rem; width: 100%; max-width: 700px; position: relative; max-height: 90vh; overflow-y: auto; color: var(--text-main); }
-        .btn-primary { width: 100%; background: var(--accent-terracotta); color: #fff; border: none; border-radius: 4px; padding: 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-top: 1.2rem; text-transform: uppercase; letter-spacing: 0.12em; }
+        .btn-primary { width: 100%; background: var(--accent-terracotta); color: #fff; border: none; border-radius: 4px; padding: 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-top: 1.2rem; text-transform: uppercase; letter-spacing: 0.12em; min-height: 44px; }
 
         #proModalOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(44, 30, 22, 0.8); backdrop-filter: blur(6px); display: none; justify-content: center; align-items: center; z-index: 35000; padding: 1rem; }
         #proModalBox { background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 8px; padding: 2.2rem; max-width: 400px; width: 100%; text-align: center; }
 
         /* --- MOBILE RESPONSIVENESS & APP-LIKE ADAPTATIONS --- */
         @media (max-width: 768px) {
-            body { padding-bottom: 76px; }
+            body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
             .store-navbar { padding: 0.85rem 0.9rem; }
             .nav-left-links, .search-box-wrap { display: none; }
             .account-pill-btn { padding: 4px 8px; font-size: 0.66rem; }
@@ -623,7 +682,7 @@
             .countdown-num { font-size: 1rem; }
             .campaign-grid-layout { grid-template-columns: 1fr; gap: 1.1rem; }
             .campaign-img-wrap { height: 220px; }
-            .modal-panel { padding: 1.3rem 1rem 1.8rem 1rem; max-height: 90vh; border-radius: 16px 16px 0 0; position: fixed; bottom: 0; left: 0; width: 100%; max-width: 100% !important; animation: slideUpSheet 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+            .modal-panel { padding: 1.3rem 1rem calc(1.8rem + env(safe-area-inset-bottom)) 1rem; max-height: 90vh; border-radius: 16px 16px 0 0; position: fixed; bottom: 0; left: 0; width: 100%; max-width: 100% !important; animation: slideUpSheet 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
             @keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
             input, select, textarea { font-size: 16px !important; }
         }
@@ -715,9 +774,38 @@
     </nav>
 
     <main>
-        <!-- Full-Bleed Immersive Hero Banner (Loaded from Backend DB, LocalStorage, or Fallback) -->
+        <!-- Multi-Slide Hero Carousel Banner -->
         <section class="store-hero-banner" id="storeHeroBannerContainer">
-            <img id="storeHeroBannerImg" src="1794789114701~2.jpg.jpeg" alt="Hoknex Store Atelier Hero Banner">
+            <button type="button" class="hero-arrow-btn prev" onclick="stepHeroSlide(-1)" aria-label="Previous banner">‹</button>
+            <button type="button" class="hero-arrow-btn next" onclick="stepHeroSlide(1)" aria-label="Next banner">›</button>
+            <div class="hero-slides-track" id="heroSlidesTrack">
+                <div class="hero-slide-item">
+                    <img id="storeHeroBannerImg" src="1794789114701~2.jpg.jpeg" alt="Hoknex Store Atelier Hero Banner">
+                    <div class="hero-slide-overlay">
+                        <div class="hero-slide-content">
+                            <span style="font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:#E5C158;font-weight:700;">Hoknex Store • Atelier Edition</span>
+                            <h1>Built for Campus Creators &amp; Builders</h1>
+                            <p>Heavyweight apparel, limited drops, and instant loyalty rewards crafted for everyday wear.</p>
+                            <a href="#catalog" class="celebration-cta-btn">Shop Collection ↓</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-slide-item">
+                    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1400&auto=format&fit=crop&q=80" alt="Hoknex Apparel Drop">
+                    <div class="hero-slide-overlay">
+                        <div class="hero-slide-content">
+                            <span style="font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:#E5C158;font-weight:700;">Drop 02 • Studio Silhouettes</span>
+                            <h1>Structured Fleece &amp; Street Essentials</h1>
+                            <p>Earn 1 point per ₹1 spent and unlock VIP perks across every Hoknex Store release.</p>
+                            <a href="#catalog" onclick="filterCategory('Apparel')" class="celebration-cta-btn">Explore Apparel →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-carousel-controls" id="heroCarouselDots">
+                <button type="button" class="hero-dot active" onclick="goToHeroSlide(0)" aria-label="Slide 1"></button>
+                <button type="button" class="hero-dot" onclick="goToHeroSlide(1)" aria-label="Slide 2"></button>
+            </div>
         </section>
 
         <!-- Cool & Decent Atelier Upcoming Releases Section -->
@@ -848,13 +936,18 @@
         <div class="footer-watermark">hoknex</div>
     </footer>
 
-    <!-- Sign In / Member Account Modal (Like Video) -->
+    <!-- Sign In / Sign Up Member Account Modal (Like Video) -->
     <div id="accountModal" class="modal-overlay" onclick="if(event.target === this) closeModal('accountModal')">
-        <div class="modal-panel" style="max-width: 430px;">
+        <div class="modal-panel" style="max-width: 440px;">
             <button onclick="closeModal('accountModal')" style="position:absolute; top:18px; right:18px; background:transparent; color:var(--text-main); border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
-            <div style="text-align:center; margin-bottom:1.2rem;">
+            <div style="text-align:center; margin-bottom:1.1rem;">
                 <div class="store-logo-brand" style="font-size:1.5rem;">HOKNEX<span>Atelier Account</span></div>
                 <p style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">Sign in or create an account to track orders, saved items &amp; loyalty points.</p>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--bg-card); padding:4px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:1rem;">
+                <button type="button" id="authModeSignInBtn" onclick="switchStoreAuthMode('signin')" style="padding:7px; border:none; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer; background:#2C1E16; color:#FAF6F0;">Sign In</button>
+                <button type="button" id="authModeSignUpBtn" onclick="switchStoreAuthMode('signup')" style="padding:7px; border:none; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer; background:transparent; color:var(--text-main);">Create Account (+50 Pts)</button>
             </div>
 
             <div id="accountSignedInCard" style="display:none; background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:1rem; margin-bottom:1rem;">
@@ -867,16 +960,36 @@
                 </div>
             </div>
 
-            <form onsubmit="handleStoreAccountSignIn(event)" style="display:flex; flex-direction:column; gap:0.85rem;">
+            <form id="storeSignInForm" onsubmit="handleStoreAccountSignIn(event)" style="display:flex; flex-direction:column; gap:0.85rem;">
                 <div>
-                    <label style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.12em;">Email or Username</label>
+                    <label style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.12em;">Email or Username *</label>
                     <input type="text" id="storeAccountEmailInput" placeholder="you@example.com or @username" required style="width:100%; background:#FAF6F0; border:1px solid var(--border-color); padding:10px 12px; border-radius:6px; color:var(--text-main); margin-top:4px; outline:none;">
                 </div>
                 <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
                     <input type="checkbox" id="storeAccountNewsChk" checked>
                     <span>Email me with news, drops &amp; loyalty offers</span>
                 </label>
-                <button type="submit" class="btn-primary" style="margin-top:4px;">Continue to Hoknex Store →</button>
+                <button type="submit" class="btn-primary" style="margin-top:4px;">Sign In to Hoknex Store →</button>
+            </form>
+
+            <form id="storeSignUpForm" onsubmit="handleStoreAccountSignUp(event)" style="display:none; flex-direction:column; gap:0.75rem;">
+                <div>
+                    <label style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.12em;">Full Name *</label>
+                    <input type="text" id="storeSignUpNameInput" placeholder="Alex Morgan" required style="width:100%; background:#FAF6F0; border:1px solid var(--border-color); padding:10px 12px; border-radius:6px; color:var(--text-main); margin-top:4px; outline:none;">
+                </div>
+                <div>
+                    <label style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.12em;">Email Address *</label>
+                    <input type="email" id="storeSignUpEmailInput" placeholder="you@example.com" required style="width:100%; background:#FAF6F0; border:1px solid var(--border-color); padding:10px 12px; border-radius:6px; color:var(--text-main); margin-top:4px; outline:none;">
+                </div>
+                <div>
+                    <label style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.12em;">Phone (Optional)</label>
+                    <input type="tel" id="storeSignUpPhoneInput" placeholder="+91 9876543210" style="width:100%; background:#FAF6F0; border:1px solid var(--border-color); padding:10px 12px; border-radius:6px; color:var(--text-main); margin-top:4px; outline:none;">
+                </div>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                    <input type="checkbox" id="storeSignUpNewsChk" checked>
+                    <span>Email me with news, drops &amp; loyalty offers</span>
+                </label>
+                <button type="submit" class="btn-primary" style="margin-top:4px;">Create Account &amp; Claim +50 Pts ✨</button>
             </form>
 
             <p style="font-size:0.7rem; color:var(--text-muted); text-align:center; margin-top:1rem; line-height:1.5;">
@@ -962,6 +1075,12 @@
                 <input type="text" id="contactNameInput" placeholder="Full Name *" required style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main);">
                 <input type="email" id="contactEmailInput" placeholder="Your Email Address *" required style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main);">
                 <input type="tel" id="contactPhoneInput" placeholder="Mobile Number (Optional)" style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main);">
+                <select id="contactSubjectInput" style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main);">
+                    <option value="Order & Delivery">Order &amp; Delivery</option>
+                    <option value="Returns & Exchanges">Returns &amp; Exchanges</option>
+                    <option value="Loyalty Points">Loyalty Points</option>
+                    <option value="General Inquiry">General Inquiry</option>
+                </select>
                 <textarea id="contactMsgInput" rows="3" placeholder="How can we help? *" required style="padding:9px 12px; border-radius:6px; border:1px solid var(--border-color); background:#FAF6F0; color:var(--text-main); resize:vertical;"></textarea>
                 <button type="submit" class="btn-primary" style="margin-top:4px;">Send Message</button>
             </form>
@@ -1111,7 +1230,38 @@
     </div>
 
     <script>
-        const API_URL = 'https://api.hoknex.com';
+        const API_URL = 'https://hoknex-backend.onrender.com';
+
+        // Multi-Slide Hero Carousel Controller
+        let currentHeroSlide = 0;
+        let heroSlideCount = 2;
+
+        function updateHeroCarousel() {
+            const track = document.getElementById('heroSlidesTrack');
+            const dots = document.querySelectorAll('#heroCarouselDots .hero-dot');
+            if (!track) return;
+            heroSlideCount = track.children.length || 1;
+            currentHeroSlide = ((currentHeroSlide % heroSlideCount) + heroSlideCount) % heroSlideCount;
+            track.style.transform = `translateX(-${currentHeroSlide * 100}%)`;
+            dots.forEach((d, idx) => d.classList.toggle('active', idx === currentHeroSlide));
+        }
+
+        function goToHeroSlide(idx) {
+            currentHeroSlide = idx;
+            updateHeroCarousel();
+        }
+
+        function stepHeroSlide(delta) {
+            currentHeroSlide += delta;
+            updateHeroCarousel();
+        }
+
+        setInterval(() => {
+            if (heroSlideCount > 1) {
+                currentHeroSlide++;
+                updateHeroCarousel();
+            }
+        }, 5500);
 
         function isVideoMedia(src) {
             return typeof src === 'string' && (src.includes('data:video') || /\.(mp4|webm|mov)(\?|$)/i.test(src));
@@ -1159,20 +1309,74 @@
             localStorage.setItem('hoknex_store_loyalty_discount', String(loyaltyDiscountRupees));
         }
 
+        function switchStoreAuthMode(mode) {
+            const signInForm = document.getElementById('storeSignInForm');
+            const signUpForm = document.getElementById('storeSignUpForm');
+            const btnIn = document.getElementById('authModeSignInBtn');
+            const btnUp = document.getElementById('authModeSignUpBtn');
+            if (mode === 'signup') {
+                signInForm.style.display = 'none';
+                signUpForm.style.display = 'flex';
+                btnUp.style.background = '#2C1E16'; btnUp.style.color = '#FAF6F0';
+                btnIn.style.background = 'transparent'; btnIn.style.color = 'var(--text-main)';
+            } else {
+                signInForm.style.display = 'flex';
+                signUpForm.style.display = 'none';
+                btnIn.style.background = '#2C1E16'; btnIn.style.color = '#FAF6F0';
+                btnUp.style.background = 'transparent'; btnUp.style.color = 'var(--text-main)';
+            }
+        }
+
         function openAccountModal() {
             syncAccountAndLoyaltyUI();
+            switchStoreAuthMode('signin');
             document.getElementById('accountModal').style.display = 'flex';
         }
 
-        function handleStoreAccountSignIn(e) {
+        async function handleStoreAccountSignIn(e) {
             e.preventDefault();
             const val = document.getElementById('storeAccountEmailInput').value.trim();
+            const optedIn = document.getElementById('storeAccountNewsChk').checked;
             if (!val) return;
             storeAccount = val;
             localStorage.setItem('hoknex_store_account', storeAccount);
+            if (optedIn && val.includes('@')) {
+                fetch(`${API_URL}/api/store/subscribers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: val, date: new Date().toLocaleString() })
+                }).catch(() => {});
+            }
             syncAccountAndLoyaltyUI();
             closeModal('accountModal');
             showProModal('Welcome to Hoknex Store', `Signed in as ${storeAccount}. Your loyalty rewards and bag are synced.`);
+        }
+
+        async function handleStoreAccountSignUp(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('storeSignUpNameInput').value.trim();
+            const email = document.getElementById('storeSignUpEmailInput').value.trim();
+            const phone = document.getElementById('storeSignUpPhoneInput').value.trim();
+            const optedIn = document.getElementById('storeSignUpNewsChk').checked;
+            if (!fullName || !email) return;
+
+            storeAccount = email;
+            localStorage.setItem('hoknex_store_account', storeAccount);
+            localStorage.setItem('hoknex_store_customer_profile', JSON.stringify({ fullName, email, phone }));
+            if (localStorage.getItem('hoknex_signup_bonus') !== '1') {
+                loyaltyPoints += 50;
+                localStorage.setItem('hoknex_signup_bonus', '1');
+            }
+            if (optedIn) {
+                fetch(`${API_URL}/api/store/subscribers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, date: `${new Date().toLocaleString()} — New Store Member: ${fullName}` })
+                }).catch(() => {});
+            }
+            syncAccountAndLoyaltyUI();
+            closeModal('accountModal');
+            showProModal('Account Created', `Welcome ${fullName}! Your Hoknex Store account is active with ${loyaltyPoints} loyalty points.`);
         }
 
         function signOutStoreAccount() {
@@ -1285,6 +1489,7 @@
                 name: document.getElementById('contactNameInput').value.trim(),
                 email: document.getElementById('contactEmailInput').value.trim(),
                 phone: document.getElementById('contactPhoneInput').value.trim(),
+                subject: document.getElementById('contactSubjectInput')?.value || 'General Inquiry',
                 message: document.getElementById('contactMsgInput').value.trim(),
                 date: new Date().toLocaleString()
             };
@@ -1292,7 +1497,7 @@
                 await fetch(`${API_URL}/api/store/subscribers`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: payload.email, date: `${payload.date} — Inquiry from ${payload.name}: ${payload.message}` })
+                    body: JSON.stringify({ email: payload.email, date: `${payload.date} — [${payload.subject}] ${payload.name}: ${payload.message}` })
                 });
             } catch (_) {}
             closeModal('contactModal');
@@ -1318,22 +1523,18 @@
             proceedToCheckout();
         }
 
-        // --- Load Custom Hero Banner (Image or Video) from MongoDB (with LocalStorage & Fallback) ---
         function renderStoreHeroMedia(url, type) {
-            const container = document.getElementById('storeHeroBannerContainer');
-            if (!container || !url) return;
+            const imgEl = document.getElementById('storeHeroBannerImg');
+            if (!imgEl || !url) return;
             const isVideo = type === 'video' || isVideoMedia(url);
             if (isVideo) {
-                container.innerHTML = `<video src="${url}" autoplay muted loop playsinline></video>`;
+                imgEl.outerHTML = `<video id="storeHeroBannerImg" src="${url}" autoplay muted loop playsinline></video>`;
             } else {
-                container.innerHTML = `<img id="storeHeroBannerImg" src="${url}" alt="Hoknex Store Atelier Hero Banner">`;
+                imgEl.src = url;
             }
         }
 
         async function loadStoreHeroBanner() {
-            const container = document.getElementById('storeHeroBannerContainer');
-            if (!container) return;
-
             try {
                 const cached = JSON.parse(localStorage.getItem('hoknex_store_hero_banner') || '{}');
                 if (cached.imageUrl) {
@@ -2450,7 +2651,7 @@
         fetchStoreData();
     </script>
 
-    <!-- Start of Tawk.to Script -->
+    <!-- Start of Tawk.to Script + Long-Press Movable Widget -->
     <script type="text/javascript">
     var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
     (function(){
@@ -2460,6 +2661,119 @@
     s1.charset='UTF-8';
     s1.setAttribute('crossorigin','*');
     s0.parentNode.insertBefore(s1,s0);
+    })();
+
+    (function enableLongPressMovableTawk() {
+        const LONG_PRESS_MS = 350;
+        let pressTimer = null;
+        let isDragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+        let lastLeft = null;
+        let lastTop = null;
+
+        function findTawkBubble() {
+            const els = Array.from(document.querySelectorAll('iframe, div')).filter(el => {
+                const rect = el.getBoundingClientRect();
+                const style = window.getComputedStyle(el);
+                const isFixed = style.position === 'fixed';
+                const isBubbleSize = rect.width >= 44 && rect.width <= 130 && rect.height >= 44 && rect.height <= 130;
+                const notStoreUi = !el.closest('.mobile-bottom-bar') && !el.closest('.store-navbar') && !el.closest('.modal-overlay') && !el.classList.contains('floating-rewards-tab');
+                return isFixed && isBubbleSize && notStoreUi && Number(style.zIndex || 0) >= 100;
+            });
+            return els[0] || null;
+        }
+
+        function attachLongPressDrag(el) {
+            if (!el || el.dataset.hoknexLongPressBound === 'true') return;
+            el.dataset.hoknexLongPressBound = 'true';
+            el.style.touchAction = 'none';
+
+            const saved = localStorage.getItem('hoknex_store_tawk_pos');
+            if (saved) {
+                try {
+                    const p = JSON.parse(saved);
+                    if (typeof p.left === 'number' && typeof p.top === 'number') {
+                        el.style.left = `${Math.max(8, Math.min(p.left, window.innerWidth - 70))}px`;
+                        el.style.top = `${Math.max(8, Math.min(p.top, window.innerHeight - 140))}px`;
+                        el.style.right = 'auto';
+                        el.style.bottom = 'auto';
+                    }
+                } catch (_) {}
+            } else if (window.innerWidth <= 768) {
+                el.style.bottom = '76px';
+            }
+
+            const beginHold = (clientX, clientY) => {
+                clearTimeout(pressTimer);
+                isDragging = false;
+                const rect = el.getBoundingClientRect();
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+
+                pressTimer = setTimeout(() => {
+                    isDragging = true;
+                    el.style.left = `${rect.left}px`;
+                    el.style.top = `${rect.top}px`;
+                    el.style.right = 'auto';
+                    el.style.bottom = 'auto';
+                    el.style.transform = 'scale(1.08)';
+                    if (navigator.vibrate) navigator.vibrate(25);
+                }, LONG_PRESS_MS);
+            };
+
+            const moveHold = (clientX, clientY, e) => {
+                if (!isDragging) {
+                    clearTimeout(pressTimer);
+                    return;
+                }
+                e.preventDefault();
+                const maxX = window.innerWidth - el.offsetWidth - 8;
+                const maxY = window.innerHeight - el.offsetHeight - 8;
+                lastLeft = Math.max(8, Math.min(clientX - offsetX, maxX));
+                lastTop = Math.max(8, Math.min(clientY - offsetY, maxY));
+                el.style.left = `${lastLeft}px`;
+                el.style.top = `${lastTop}px`;
+            };
+
+            const endHold = (e) => {
+                clearTimeout(pressTimer);
+                if (isDragging) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    el.style.transform = 'scale(1)';
+                    if (typeof lastLeft === 'number' && typeof lastTop === 'number') {
+                        localStorage.setItem('hoknex_store_tawk_pos', JSON.stringify({ left: lastLeft, top: lastTop }));
+                    }
+                    setTimeout(() => { isDragging = false; }, 60);
+                }
+            };
+
+            el.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) beginHold(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            el.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) moveHold(e.touches[0].clientX, e.touches[0].clientY, e);
+            }, { passive: false });
+            el.addEventListener('touchend', endHold, { passive: false });
+
+            el.addEventListener('mousedown', (e) => {
+                if (e.button === 0) beginHold(e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (isDragging) moveHold(e.clientX, e.clientY, e);
+            });
+            window.addEventListener('mouseup', endHold);
+        }
+
+        const poll = setInterval(() => {
+            const target = findTawkBubble();
+            if (target) {
+                attachLongPressDrag(target);
+                clearInterval(poll);
+            }
+        }, 500);
+        setTimeout(() => clearInterval(poll), 15000);
     })();
     </script>
     <!-- End of Tawk.to Script -->
