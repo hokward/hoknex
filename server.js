@@ -32,7 +32,6 @@ if (Support && Support.schema && !Support.schema.path('screenshotUrl')) {
 const app = express();
 app.set('trust proxy', 1);
 
-// ✅ Single Global CORS configuration (includes PATCH & OPTIONS preflight)
 const hoknexCorsOptions = {
     origin: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -46,21 +45,18 @@ app.options(/.*/, cors(hoknexCorsOptions));
 
 app.use(express.static(__dirname + '/public'));
 
-// 1. Secure HTTP headers safely without blocking local assets
 app.use(helmet({
     contentSecurityPolicy: false,
     crossOriginResourcePolicy: false
 }));
 
-// 2. Rate Limiter to prevent spam
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100,
+    windowMs: 15 * 60 * 1000,
+    max: 400,
     message: 'Too many requests from this IP, please try again later.'
 });
 app.use('/api/', limiter);
 
-// Ensure large payload limit is set at the very top for base64 images and rich data
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(express.static('public'));
@@ -72,14 +68,12 @@ if (!fs.existsSync(uploadDir)) {
 }
 app.use('/uploads', express.static(uploadDir));
 
-// 1. Configure Cloudinary
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'wnnotcmw',
     api_key: process.env.CLOUDINARY_API_KEY || '316289158118826',
     api_secret: process.env.CLOUDINARY_API_SECRET || 'l9kGKimUME38BQhYcCC6NMm5LhY'
 });
 
-// 2. Set up the Cloudinary Storage Engine
 const storage = new CloudinaryStorage({
     cloudinary: cloudinary,
     params: {
@@ -89,7 +83,6 @@ const storage = new CloudinaryStorage({
     }
 });
 
-// 3. Initialize Multer
 const upload = multer({ storage: storage });
 
 let isConnected = false;
@@ -117,53 +110,14 @@ const connectDB = async () => {
     }
 };
 
-// Force database connection before running any routes
 app.use(async (req, res, next) => {
     await connectDB();
     next();
 });
 
-// Lightweight keep-alive ping route
 app.get('/ping', (req, res) => {
     res.status(200).send('OK');
 });
-
-// Helper to send store emails via Brevo HTTP API with safe fallback
-async function sendStoreEmailViaBrevo({ toEmails, subject, htmlContent, textContent }) {
-    const cleanRecipients = Array.from(new Set((toEmails || []).map(e => String(e || '').trim()).filter(Boolean)));
-    if (cleanRecipients.length === 0) {
-        return { sent: false, reason: 'No recipient emails provided' };
-    }
-
-    const apiKey = process.env.BREVO_API_KEY;
-    if (!apiKey) {
-        console.log(`📧 [DEV FALLBACK] BREVO_API_KEY missing. Subject: "${subject}" -> To: ${cleanRecipients.join(', ')}`);
-        return { sent: true, fallback: true };
-    }
-
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: {
-            'accept': 'application/json',
-            'api-key': apiKey,
-            'content-type': 'application/json'
-        },
-        body: JSON.stringify({
-            sender: { name: 'Hoknex Official Store', email: 'hoknex.in@gmail.com' },
-            to: cleanRecipients.map(email => ({ email })),
-            subject,
-            htmlContent,
-            textContent
-        })
-    });
-
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        console.error('Brevo Store Email Error:', data);
-        return { sent: false, error: data };
-    }
-    return { sent: true, data };
-}
 
 // ============================================================================
 // STORY HIGHLIGHTS & CLOSE FRIENDS LIST ROUTES
@@ -200,7 +154,6 @@ const CloseFriendsSchema = new mongoose.Schema({
 
 const CloseFriends = mongoose.models.CloseFriends || mongoose.model('CloseFriends', CloseFriendsSchema);
 
-// Get Close Friends list for a user
 app.get('/api/stories/close-friends/:username', async (req, res) => {
     try {
         const cleanUser = String(req.params.username || '').trim().replace(/^@/, '');
@@ -211,7 +164,6 @@ app.get('/api/stories/close-friends/:username', async (req, res) => {
     }
 });
 
-// Save / Update Close Friends list
 app.put('/api/stories/close-friends/:username', async (req, res) => {
     try {
         const cleanUser = String(req.params.username || '').trim().replace(/^@/, '');
@@ -231,7 +183,6 @@ app.put('/api/stories/close-friends/:username', async (req, res) => {
     }
 });
 
-// Get Story Highlights for a user
 app.get('/api/stories/highlights/:username', async (req, res) => {
     try {
         const cleanUser = String(req.params.username || '').trim().replace(/^@/, '');
@@ -242,7 +193,6 @@ app.get('/api/stories/highlights/:username', async (req, res) => {
     }
 });
 
-// Create a new Story Highlight or append a story item into an existing Highlight
 app.post('/api/stories/highlights', async (req, res) => {
     try {
         const body = req.body || {};
@@ -275,7 +225,6 @@ app.post('/api/stories/highlights', async (req, res) => {
     }
 });
 
-// Delete a Story Highlight
 app.delete('/api/stories/highlights/:id', async (req, res) => {
     try {
         await StoryHighlight.findByIdAndDelete(req.params.id);
@@ -310,7 +259,6 @@ app.get('/api/debug-db', async (req, res) => {
 
 const reelsRouter = express.Router();
 
-// 1. Generate Direct-to-Cloudinary Upload Signature
 reelsRouter.get('/upload-signature', async (req, res) => {
     try {
         const timestamp = Math.round(new Date().getTime() / 1000);
@@ -336,7 +284,6 @@ reelsRouter.get('/upload-signature', async (req, res) => {
     }
 });
 
-// 2. Cloudinary Eager Webhook
 reelsRouter.post('/cloudinary-webhook', async (req, res) => {
     try {
         const event = req.body;
@@ -376,7 +323,6 @@ reelsRouter.post('/cloudinary-webhook', async (req, res) => {
     }
 });
 
-// 3. Create Reel Meta Record (With Title, Custom Thumbnail & Tags Support)
 reelsRouter.post('/create', async (req, res) => {
     try {
         const { creatorId, publicId, secureUrl, thumbnailOverride, duration, title, caption, taggedPeople, tags, audioTrack } = req.body;
@@ -406,7 +352,6 @@ reelsRouter.post('/create', async (req, res) => {
     }
 });
 
-// 3.1. Fetch Reels Created by a Specific User (For Creator Insights Dashboard)
 reelsRouter.get('/my-reels/:userId', async (req, res) => {
     try {
         const reels = await Reel.find({ creatorId: req.params.userId }).sort({ createdAt: -1 });
@@ -417,7 +362,6 @@ reelsRouter.get('/my-reels/:userId', async (req, res) => {
     }
 });
 
-// 3.2. Delete Reel Endpoint
 reelsRouter.delete('/:id', async (req, res) => {
     try {
         await Reel.findByIdAndDelete(req.params.id);
@@ -428,7 +372,6 @@ reelsRouter.delete('/:id', async (req, res) => {
     }
 });
 
-// 3.3. Update Reel Settings (Allow Comments / Hide Likes)
 reelsRouter.put('/:id/settings', async (req, res) => {
     try {
         const { field, value } = req.body;
@@ -441,7 +384,6 @@ reelsRouter.put('/:id/settings', async (req, res) => {
     }
 });
 
-// 4. Cursor-Based Feed API
 reelsRouter.get('/feed', async (req, res) => {
     try {
         const { filter = 'trending', cursor, limit = 5 } = req.query;
@@ -490,7 +432,6 @@ reelsRouter.get('/feed', async (req, res) => {
     }
 });
 
-// 5. Engagement APIs (Like, Unlike, Comments, Metrics)
 reelsRouter.post('/:id/like', async (req, res) => {
     try {
         const { userId } = req.body;
@@ -591,7 +532,6 @@ reelsRouter.post('/:id/metric', async (req, res) => {
 
 app.use('/api/reels', reelsRouter);
 
-// DM Message Send Route for Sharing Reels
 app.post('/api/messages/send', async (req, res) => {
     try {
         const { senderId, receiverId, text } = req.body;
@@ -650,12 +590,11 @@ const StorySchema = new mongoose.Schema({
         emoji: String,
         createdAt: { type: Date, default: Date.now }
     }],
-    createdAt: { type: Date, default: Date.now, expires: 86400 } // Auto-deletes after 24 hours
+    createdAt: { type: Date, default: Date.now, expires: 86400 }
 });
 
 const Story = mongoose.models.Story || mongoose.model('Story', StorySchema);
 
-// 1. Fetch active 24h stories with public, followers & close_friends privacy + viewer DPs/names
 app.get('/api/stories', async (req, res) => {
     try {
         const viewer = String(req.query.viewer || '').trim().replace(/^@/, '').toLowerCase();
@@ -728,7 +667,6 @@ app.get('/api/stories', async (req, res) => {
     }
 });
 
-// 2. Publish a new story
 app.post('/api/stories', async (req, res) => {
     try {
         const body = req.body || {};
@@ -769,7 +707,6 @@ app.post('/api/stories', async (req, res) => {
     }
 });
 
-// 3. Mark story as viewed ("Seen by") with viewer name & DP
 app.post('/api/stories/:id/view', async (req, res) => {
     try {
         const viewer = String((req.body || {}).username || '').trim().replace(/^@/, '');
@@ -794,7 +731,6 @@ app.post('/api/stories/:id/view', async (req, res) => {
     }
 });
 
-// 4. Vote on interactive story poll
 app.post('/api/stories/:id/vote', async (req, res) => {
     try {
         const { username, choice } = req.body || {};
@@ -820,7 +756,6 @@ app.post('/api/stories/:id/vote', async (req, res) => {
     }
 });
 
-// 5. React or Reply to Story (Sends DM into Messages inbox)
 app.post('/api/stories/:id/react', async (req, res) => {
     try {
         const { username, emoji, replyText } = req.body || {};
@@ -854,7 +789,6 @@ app.post('/api/stories/:id/react', async (req, res) => {
     }
 });
 
-// 6. Inbox fetch helper for story replies & DMs
 app.get('/api/messages/inbox/:username', async (req, res) => {
     try {
         const cleanUser = String(req.params.username || '').trim().replace(/^@/, '');
@@ -867,7 +801,6 @@ app.get('/api/messages/inbox/:username', async (req, res) => {
     }
 });
 
-// 7. Delete own story
 app.delete('/api/stories/:id', async (req, res) => {
     try {
         await Story.findByIdAndDelete(req.params.id);
@@ -878,407 +811,7 @@ app.delete('/api/stories/:id', async (req, res) => {
 });
 
 // ==========================================
-// --- STORE, ADMIN & CAMPAIGNS SCHEMAS & API ROUTES ---
-// ==========================================
-
-const StoreHeroBannerSchema = new mongoose.Schema({
-    imageUrl: { type: String, required: true },
-    mediaType: { type: String, default: 'image' },
-    updatedAt: { type: Date, default: Date.now }
-});
-const StoreHeroBanner = mongoose.models.StoreHeroBanner || mongoose.model('StoreHeroBanner', StoreHeroBannerSchema);
-
-app.get('/api/store/hero-banner', async (req, res) => {
-    try {
-        const banner = await StoreHeroBanner.findOne().sort({ updatedAt: -1 });
-        if (!banner) return res.json({});
-        const detectedType = banner.mediaType || (/\.(mp4|webm|mov)(\?|$)/i.test(banner.imageUrl || '') ? 'video' : 'image');
-        res.json({ ...banner.toObject(), mediaType: detectedType });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/store/hero-banner', async (req, res) => {
-    try {
-        const { imageUrl, mediaType } = req.body;
-        if (!imageUrl) return res.status(400).json({ error: 'Banner imageUrl is required.' });
-        const resolvedType = mediaType || (/\.(mp4|webm|mov)(\?|$)/i.test(imageUrl) ? 'video' : 'image');
-        await StoreHeroBanner.deleteMany({});
-        const banner = new StoreHeroBanner({
-            imageUrl,
-            mediaType: resolvedType,
-            updatedAt: new Date()
-        });
-        await banner.save();
-        res.json({ success: true, banner });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-const StoreDropCountdownSchema = new mongoose.Schema({
-    targetDate: { type: String, required: true },
-    updatedAt: { type: Date, default: Date.now }
-});
-const StoreDropCountdown = mongoose.models.StoreDropCountdown || mongoose.model('StoreDropCountdown', StoreDropCountdownSchema);
-
-app.get('/api/store/drop-countdown', async (req, res) => {
-    try {
-        const cfg = await StoreDropCountdown.findOne().sort({ updatedAt: -1 });
-        res.json(cfg || {});
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/store/drop-countdown', async (req, res) => {
-    try {
-        const { targetDate } = req.body;
-        if (!targetDate) return res.status(400).json({ error: 'targetDate is required.' });
-        await StoreDropCountdown.deleteMany({});
-        const cfg = new StoreDropCountdown({ targetDate, updatedAt: new Date() });
-        await cfg.save();
-        res.json({ success: true, targetDate: cfg.targetDate });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-const StoreDropAlertSchema = new mongoose.Schema({
-    email: { type: String, required: true },
-    productId: String,
-    productTitle: String,
-    productImage: String,
-    date: { type: String, default: () => new Date().toLocaleString() },
-    createdAt: { type: Date, default: Date.now }
-});
-const StoreDropAlert = mongoose.models.StoreDropAlert || mongoose.model('StoreDropAlert', StoreDropAlertSchema);
-
-app.get('/api/store/drop-alerts', async (req, res) => {
-    try {
-        const alerts = await StoreDropAlert.find().sort({ createdAt: -1 });
-        res.json(alerts);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/store/drop-alerts', async (req, res) => {
-    try {
-        const { email, productId, productTitle, productImage, date } = req.body;
-        if (!email) return res.status(400).json({ error: 'Email is required.' });
-        const alert = new StoreDropAlert({
-            email,
-            productId: productId || '',
-            productTitle: productTitle || 'Upcoming Release',
-            productImage: productImage || '',
-            date: date || new Date().toLocaleString()
-        });
-        await alert.save();
-        res.status(201).json({ success: true, alert });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-const ProductSchema = new mongoose.Schema({
-    name: { type: String, required: true },
-    category: { type: String, required: true },
-    price: { type: Number, required: true },
-    deliveryFee: { type: Number, default: 0 },
-    description: String,
-    image: String,
-    video: { type: String, default: '' },
-    galleryImages: [String],
-    inStock: { type: Boolean, default: true },
-    sizes: { type: [String], default: ['S', 'M', 'L', 'XL'] },
-    ratings: [Number],
-    votes: { type: Number, default: 0 },
-    wishlistCount: { type: Number, default: 0 },
-    badge: { type: String, default: 'New Arrival' },
-    reviews: [{
-        reviewerName: String,
-        rating: Number,
-        comment: String,
-        photoUrl: String,
-        date: String
-    }],
-    faqs: [{
-        q: String,
-        a: String
-    }]
-});
-const Product = mongoose.models.Product || mongoose.model('Product', ProductSchema);
-
-const StoreOrderSchema = new mongoose.Schema({
-    orderId: String,
-    name: String,
-    phone: String,
-    email: String,
-    address: String,
-    payMode: String,
-    items: Array,
-    subtotal: Number,
-    deliveryFee: Number,
-    total: Number,
-    status: String,
-    timeline: Array,
-    customMessage: String,
-    customImage: String,
-    paymentProofUrl: String,
-    date: String
-});
-const StoreOrder = mongoose.models.StoreOrder || mongoose.model('StoreOrder', StoreOrderSchema);
-
-const StoreSubscriberSchema = new mongoose.Schema({
-    email: String,
-    date: String
-});
-const StoreSubscriber = mongoose.models.StoreSubscriber || mongoose.model('StoreSubscriber', StoreSubscriberSchema);
-
-const StoreQRSchema = new mongoose.Schema({
-    imageUrl: String
-});
-const StoreQR = mongoose.models.StoreQR || mongoose.model('StoreQR', StoreQRSchema);
-
-const ComingSoonDropSchema = new mongoose.Schema({
-    title: String,
-    desc: String,
-    image: String
-});
-const ComingSoonDrop = mongoose.models.ComingSoonDrop || mongoose.model('ComingSoonDrop', ComingSoonDropSchema);
-
-const CampaignSchema = new mongoose.Schema({
-    title: String,
-    desc: String,
-    image: String
-});
-const Campaign = mongoose.models.Campaign || mongoose.model('Campaign', CampaignSchema);
-
-app.post('/api/store/send-drop-launch-email', async (req, res) => {
-    try {
-        const { recipients, productTitle, productDesc, productImage, storeUrl } = req.body;
-        const title = productTitle || 'Hoknex Atelier Drop';
-        const desc = productDesc || 'Your requested upcoming release is now live at the Hoknex Store.';
-
-        const dbAlerts = await StoreDropAlert.find({ productTitle: title });
-        const combinedRecipients = [
-            ...(Array.isArray(recipients) ? recipients : []),
-            ...dbAlerts.map(a => a.email)
-        ];
-
-        const matchedProd = await Product.findOne({ name: title });
-        const baseStoreUrl = /^https?:\/\//i.test(String(storeUrl || '').trim())
-            ? String(storeUrl).trim()
-            : 'https://hoknex.pages.dev/store';
-        const directStoreUrl = matchedProd && matchedProd._id
-            ? `${baseStoreUrl}${baseStoreUrl.includes('?') ? '&' : '?'}product=${matchedProd._id}`
-            : baseStoreUrl;
-
-        let resolvedImg = String(productImage || '').trim();
-        if (!/^https:\/\//i.test(resolvedImg)) {
-            const matchedDrop = await ComingSoonDrop.findOne({ title });
-            if (matchedDrop && /^https:\/\//i.test(String(matchedDrop.image || '').trim())) {
-                resolvedImg = String(matchedDrop.image).trim();
-            } else if (matchedProd && /^https:\/\//i.test(String(matchedProd.image || '').trim())) {
-                resolvedImg = String(matchedProd.image).trim();
-            } else {
-                const alertWithImg = dbAlerts.find(a => /^https:\/\//i.test(String(a.productImage || '').trim()));
-                if (alertWithImg) resolvedImg = String(alertWithImg.productImage).trim();
-            }
-        }
-
-        const isHttpImage = /^https:\/\//i.test(resolvedImg) && !/\.(mp4|webm|mov)(\?|$)/i.test(resolvedImg);
-        const imgBlock = isHttpImage
-            ? `
-                <div style="margin:18px 0; text-align:center; background:#F2ECE1; padding:14px; border-radius:8px; border:1px solid #E2DBD0;">
-                    <a href="${directStoreUrl}" target="_blank" style="display:inline-block; text-decoration:none;">
-                        <img src="${resolvedImg}" alt="${title}" style="max-width:100%; max-height:300px; border-radius:6px; display:block;">
-                    </a>
-                </div>
-            `
-            : '';
-
-        const htmlContent = `
-            <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif; max-width:580px; margin:0 auto; background:#FAF6F0; color:#2C1E16; border:1px solid #E2DBD0; border-radius:12px; overflow:hidden;">
-                <div style="background:#2C1E16; color:#FAF6F0; padding:20px 24px;">
-                    <div style="font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:#E5C158; font-weight:700;">Hoknex Official Store • Drop Launched</div>
-                    <h2 style="margin:6px 0 0 0; font-size:21px; font-weight:600; color:#FAF6F0;">${title} Is Now Live</h2>
-                </div>
-                <div style="padding:24px; line-height:1.65; font-size:14px;">
-                    <p style="margin:0 0 12px 0; color:#6E5D52;">${desc}</p>
-                    ${imgBlock}
-                    <div style="text-align:center; margin:20px 0 10px 0;">
-                        <a href="${directStoreUrl}" target="_blank" style="display:inline-block; background:#C05621; color:#FFFFFF; text-decoration:none; padding:12px 24px; border-radius:6px; font-weight:700; font-size:13px; letter-spacing:0.6px; text-transform:uppercase;">
-                            Shop Now on Hoknex Store →
-                        </a>
-                    </div>
-                    <div style="margin-top:20px; padding-top:14px; border-top:1px solid #E2DBD0; font-size:12px; color:#6E5D52; text-align:center;">
-                        Sent by <strong style="color:#2C1E16;">Hoknex Official Store</strong> • hoknex.in@gmail.com
-                    </div>
-                </div>
-            </div>
-        `;
-        const textContent = `Hoknex Official Store (hoknex.in@gmail.com)\n\n${title} Is Now Live!\n${desc}\nOrder now: ${directStoreUrl}${isHttpImage ? `\nProduct Image: ${resolvedImg}` : ''}`;
-
-        const result = await sendStoreEmailViaBrevo({
-            toEmails: combinedRecipients,
-            subject: `Now Live: ${title} — Hoknex Store`,
-            htmlContent,
-            textContent
-        });
-
-        res.json({ success: true, result });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/store/report-fake-payment', async (req, res) => {
-    try {
-        const { orderId, customerName, customerEmail, proofUrl } = req.body;
-        if (!customerEmail) {
-            return res.status(400).json({ error: 'Customer email is required.' });
-        }
-
-        const safeOrderId = orderId || 'N/A';
-        const safeName = customerName || 'Valued Customer';
-        const safeProofUrl = String(proofUrl || '').trim();
-
-        const attachmentBlock = /^https?:\/\//i.test(safeProofUrl)
-            ? `
-                <div style="margin:18px 0; padding:12px; background:#F2ECE1; border:1px solid #E2DBD0; border-radius:6px;">
-                    <p style="margin:0 0 8px 0; font-size:12px; font-weight:700; color:#2C1E16; text-transform:uppercase; letter-spacing:1px;">Submitted Payment Screenshot</p>
-                    <img src="${safeProofUrl}" alt="Submitted Payment Proof" style="max-width:100%; max-height:260px; border-radius:4px; border:1px solid #E2DBD0; display:block;">
-                    <p style="margin:8px 0 0 0; font-size:12px;"><a href="${safeProofUrl}" target="_blank" style="color:#C05621; font-weight:600; text-decoration:none;">Open Full Screenshot ↗</a></p>
-                </div>
-            `
-            : '';
-
-        const htmlContent = `
-            <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif; max-width:580px; margin:0 auto; background:#FAF6F0; color:#2C1E16; border:1px solid #E2DBD0; border-radius:10px; overflow:hidden;">
-                <div style="background:#2C1E16; color:#FAF6F0; padding:18px 24px;">
-                    <div style="font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:#E5C158; font-weight:700;">Hoknex Atelier • Payment Verification</div>
-                    <h2 style="margin:6px 0 0 0; font-size:20px; font-weight:600; color:#FAF6F0;">Payment Proof Requires Attention — Order #${safeOrderId}</h2>
-                </div>
-                <div style="padding:24px; line-height:1.65; font-size:14px;">
-                    <p style="margin:0 0 12px 0;">Hello <strong>${safeName}</strong>,</p>
-                    <p style="margin:0 0 12px 0; color:#6E5D52;">
-                        Our verification desk reviewed the payment proof submitted for Order <strong>#${safeOrderId}</strong> and could not confirm a valid, completed settlement matching your order.
-                    </p>
-                    ${attachmentBlock}
-                    <p style="margin:0 0 12px 0; color:#6E5D52;">
-                        If you completed the payment via UPI, please reply to <strong>hoknex.in@gmail.com</strong> with a clear, unedited transaction receipt/UTR reference so we can verify and process your order smoothly. Submitting invalid or altered payment proofs may result in order cancellation.
-                    </p>
-                    <div style="margin-top:20px; padding-top:14px; border-top:1px solid #E2DBD0; font-size:12px; color:#6E5D52;">
-                        Warm regards,<br>
-                        <strong style="color:#2C1E16;">Hoknex Official Store Team</strong> • hoknex.in@gmail.com
-                    </div>
-                </div>
-            </div>
-        `;
-
-        const textContent = `Hoknex Official Store (hoknex.in@gmail.com)\n\nHello ${safeName},\n\nWe could not verify the payment screenshot for Order #${safeOrderId}. Please reply to hoknex.in@gmail.com with a valid payment receipt or UTR details.\n${safeProofUrl ? `Submitted Proof: ${safeProofUrl}` : ''}`;
-
-        const result = await sendStoreEmailViaBrevo({
-            toEmails: [customerEmail],
-            subject: `Payment Verification Notice — Order #${safeOrderId} | Hoknex Store`,
-            htmlContent,
-            textContent
-        });
-
-        res.json({ success: true, result });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// --- Product Wishlist Count Endpoint ---
-app.put('/api/store/products/:id/wishlist', async (req, res) => {
-    try {
-        const delta = Number(req.body.delta);
-        const step = delta === -1 ? -1 : 1;
-        const prod = await Product.findById(req.params.id);
-        if (!prod) return res.status(404).json({ error: 'Product not found' });
-        prod.wishlistCount = Math.max(0, Number(prod.wishlistCount || 0) + step);
-        await prod.save();
-        res.json({ success: true, wishlistCount: prod.wishlistCount });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// --- Product Customer Reviews & Photos Endpoints ---
-app.get('/api/store/products/:id/reviews', async (req, res) => {
-    try {
-        const prod = await Product.findById(req.params.id).select('reviews ratings');
-        if (!prod) return res.status(404).json({ error: 'Product not found' });
-        res.json({ reviews: prod.reviews || [], ratings: prod.ratings || [] });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/store/products/:id/reviews', async (req, res) => {
-    try {
-        const { reviewerName, rating, comment, photoUrl, date } = req.body;
-        const prod = await Product.findById(req.params.id);
-        if (!prod) return res.status(404).json({ error: 'Product not found' });
-
-        if (!prod.reviews) prod.reviews = [];
-        const newReview = {
-            reviewerName: reviewerName || 'Customer',
-            rating: Number(rating) || 5,
-            comment: comment || '',
-            photoUrl: photoUrl || '',
-            date: date || new Date().toLocaleDateString()
-        };
-        prod.reviews.unshift(newReview);
-
-        if (!prod.ratings) prod.ratings = [];
-        prod.ratings.push(Number(rating) || 5);
-
-        await prod.save();
-        res.status(201).json({ success: true, review: newReview, reviews: prod.reviews, ratings: prod.ratings });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// --- Product FAQ Endpoints ---
-app.get('/api/store/products/:id/faqs', async (req, res) => {
-    try {
-        const prod = await Product.findById(req.params.id).select('faqs');
-        if (!prod) return res.status(404).json({ error: 'Product not found' });
-        res.json({ faqs: prod.faqs || [] });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/store/products/:id/faqs', async (req, res) => {
-    try {
-        const { q, a } = req.body;
-        if (!q) return res.status(400).json({ error: 'Question is required' });
-        const prod = await Product.findById(req.params.id);
-        if (!prod) return res.status(404).json({ error: 'Product not found' });
-
-        if (!prod.faqs) prod.faqs = [];
-        const newFaq = {
-            q,
-            a: a || 'Submitted! Our team will update the answer shortly.'
-        };
-        prod.faqs.push(newFaq);
-        await prod.save();
-        res.status(201).json({ success: true, faq: newFaq, faqs: prod.faqs });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// ==========================================
-// --- DEDICATED DONATION & CERTIFICATE ROUTES ---
+// --- DONATION & FUND HELP DESK ROUTES ---
 // ==========================================
 
 const DonationSchema = new mongoose.Schema({
@@ -1318,10 +851,6 @@ app.delete('/api/donations/:id', async (req, res) => {
     catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// ==========================================
-// --- DEDICATED FUND HELP DESK ROUTES ---
-// ==========================================
-
 const FundHelpDeskSchema = new mongoose.Schema({
     fullName: String,
     email: String,
@@ -1348,7 +877,7 @@ app.delete('/api/fund-helpdesk/:id', async (req, res) => {
 });
 
 // ==========================================
-// --- ZINE MAGAZINE, SPOTLIGHT, BOOKS & TRENDING SCHEMAS & ROUTES ---
+// --- ZINE MAGAZINE, SPOTLIGHT, BOOKS & TRENDING ROUTES ---
 // ==========================================
 
 const SpotlightSchema = new mongoose.Schema({
@@ -1394,7 +923,6 @@ const TrendingConfigSchema = new mongoose.Schema({
 });
 const TrendingConfig = mongoose.models.TrendingConfig || mongoose.model('TrendingConfig', TrendingConfigSchema);
 
-// --- Spotlight Banner Endpoints ---
 app.get('/api/magazine/spotlight', async (req, res) => {
     try {
         const spotlight = await Spotlight.findOne().sort({ updatedAt: -1 });
@@ -1411,7 +939,6 @@ app.post('/api/magazine/spotlight', async (req, res) => {
     } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
-// --- Magazine Article Endpoints ---
 app.get('/api/magazine/articles', async (req, res) => {
     try { const articles = await MagazineArticle.find().sort({ date: -1 }); res.json(articles); }
     catch (err) { res.status(500).json({ error: err.message }); }
@@ -1435,7 +962,6 @@ app.delete('/api/magazine/articles/:id', async (req, res) => {
     catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// --- Digital Books Endpoints ---
 app.get('/api/magazine/books', async (req, res) => {
     try { const books = await DigitalBook.find().sort({ createdAt: -1 }); res.json(books); }
     catch (err) { res.status(500).json({ error: err.message }); }
@@ -1451,7 +977,6 @@ app.delete('/api/magazine/books/:id', async (req, res) => {
     catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// --- Trending Config Endpoints ---
 app.get('/api/magazine/trending', async (req, res) => {
     try {
         let config = await TrendingConfig.findOne();
@@ -1468,145 +993,6 @@ app.post('/api/magazine/trending', async (req, res) => {
         else { config = await TrendingConfig.create({ headlines }); }
         res.json({ success: true, config });
     } catch(e) { res.status(500).json({ error: e.message }); }
-});
-
-// --- Store Products Endpoints ---
-app.get('/api/store/products', async (req, res) => {
-    try { const products = await Product.find(); res.json(products); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.post('/api/store/products', async (req, res) => {
-    try { const p = new Product(req.body); await p.save(); res.json({ success: true, p }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.delete('/api/store/products/:id', async (req, res) => {
-    try { await Product.findByIdAndDelete(req.params.id); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.put('/api/store/products/:id/stock', async (req, res) => {
-    try {
-        await Product.findByIdAndUpdate(req.params.id, { inStock: req.body.inStock, sizes: req.body.sizes });
-        res.json({ success: true });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.put('/api/store/products/:id/vote', async (req, res) => {
-    try {
-        const prod = await Product.findById(req.params.id);
-        if(!prod) return res.status(404).json({ error: 'Product not found' });
-        prod.votes = (prod.votes || 0) + 1;
-        await prod.save();
-        res.json({ success: true, votes: prod.votes });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.put('/api/store/products/:id/rate', async (req, res) => {
-    try {
-        const { rating } = req.body;
-        const prod = await Product.findById(req.params.id);
-        if(!prod) return res.status(404).json({ error: 'Product not found' });
-        if(!prod.ratings) prod.ratings = [];
-        prod.ratings.push(Number(rating));
-        await prod.save();
-        res.json({ success: true, ratings: prod.ratings });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-// --- Store Orders Endpoints ---
-app.get('/api/store/orders', async (req, res) => {
-    try { const orders = await StoreOrder.find(); res.json(orders); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.post('/api/store/orders', async (req, res) => {
-    try { const o = new StoreOrder(req.body); await o.save(); res.json({ success: true, o }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.put('/api/store/orders/:id', async (req, res) => {
-    try {
-        const { status, customMessage } = req.body;
-        let updateObj = {};
-        if(status) {
-            updateObj.status = status;
-            await StoreOrder.findByIdAndUpdate(req.params.id, { $push: { timeline: { title: status, time: new Date().toLocaleString() } }, status });
-        }
-        if(customMessage !== undefined) updateObj.customMessage = customMessage;
-        await StoreOrder.findByIdAndUpdate(req.params.id, updateObj);
-        res.json({ success: true });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.delete('/api/store/orders/:id', async (req, res) => {
-    try { await StoreOrder.findByIdAndDelete(req.params.id); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-// --- Store Subscribers Endpoints ---
-app.get('/api/store/subscribers', async (req, res) => {
-    try { const subs = await StoreSubscriber.find(); res.json(subs); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.post('/api/store/subscribers', async (req, res) => {
-    try { const s = new StoreSubscriber(req.body); await s.save(); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.delete('/api/store/subscribers/:id', async (req, res) => {
-    try { await StoreSubscriber.findByIdAndDelete(req.params.id); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-// --- Store QR Codes Endpoints ---
-app.get('/api/store/qrs', async (req, res) => {
-    try { const qrs = await StoreQR.find(); res.json(qrs); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.post('/api/store/qrs', async (req, res) => {
-    try { const q = new StoreQR(req.body); await q.save(); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.delete('/api/store/qrs/:id', async (req, res) => {
-    try { await StoreQR.findByIdAndDelete(req.params.id); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-// --- Coming Soon Drops Endpoints ---
-app.get('/api/store/drops', async (req, res) => {
-    try { const drops = await ComingSoonDrop.find(); res.json(drops); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.post('/api/store/drops', async (req, res) => {
-    try { const d = new ComingSoonDrop(req.body); await d.save(); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.delete('/api/store/drops/:id', async (req, res) => {
-    try { await ComingSoonDrop.findByIdAndDelete(req.params.id); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-// --- Visual Campaign Showcase Endpoints ---
-app.get('/api/store/campaigns', async (req, res) => {
-    try { const camps = await Campaign.find(); res.json(camps); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.post('/api/store/campaigns', async (req, res) => {
-    try { const c = new Campaign(req.body); await c.save(); res.json({ success: true, c }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.delete('/api/store/campaigns/:id', async (req, res) => {
-    try { await Campaign.findByIdAndDelete(req.params.id); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 // ==========================================
@@ -1880,7 +1266,6 @@ app.get('/api/notifications/:username', async (req, res) => {
 
         const notifications = [];
 
-        // 1. Incoming Follow Requests (Accept / Decline)
         (user.followRequests || []).forEach(reqUser => {
             const id = String(reqUser._id);
             if (dismissedSet.has(id)) return;
@@ -1901,7 +1286,6 @@ app.get('/api/notifications/:username', async (req, res) => {
             });
         });
 
-        // 2. Club Join Requests on Owned Clubs (Accept / Decline)
         const ownedClubs = await Club.find({ owner: user._id }).populate({
             path: 'joinRequests',
             select: '_id name username dpUrl',
@@ -1929,7 +1313,6 @@ app.get('/api/notifications/:username', async (req, res) => {
             });
         });
 
-        // 3. Recent Direct Messages & Story Replies (Quick Reply inline)
         const recentDms = await Message.find({ recipient: username }).sort({ createdAt: -1 }).limit(8);
         recentDms.forEach(dm => {
             const id = `dm_${dm._id}`;
@@ -1948,7 +1331,6 @@ app.get('/api/notifications/:username', async (req, res) => {
             });
         });
 
-        // 4. Post Likes & Replies (Quick Reply to Post inline)
         const myPosts = await Post.find({ author: user._id }).sort({ createdAt: -1 }).limit(10);
         myPosts.forEach(post => {
             const likeId = `${post._id}_like`;
@@ -1982,7 +1364,6 @@ app.get('/api/notifications/:username', async (req, res) => {
             });
         });
 
-        // 5. Support Ticket Replies
         const myTickets = await Support.find({ username }).sort({ createdAt: -1 }).limit(5);
         myTickets.forEach(ticket => {
             const id = `sup_${ticket._id}`;
@@ -2006,7 +1387,6 @@ app.get('/api/notifications/:username', async (req, res) => {
     }
 });
 
-// Delete / Dismiss a single notification
 app.delete('/api/notifications/:username/:notifId', async (req, res) => {
     try {
         const cleanUser = String(req.params.username || '').trim().replace(/^@/, '').toLowerCase();
@@ -2022,7 +1402,6 @@ app.delete('/api/notifications/:username/:notifId', async (req, res) => {
     }
 });
 
-// Clear all current notifications for a user
 app.post('/api/notifications/:username/clear-all', async (req, res) => {
     try {
         const cleanUser = String(req.params.username || '').trim().replace(/^@/, '').toLowerCase();
@@ -2038,7 +1417,6 @@ app.post('/api/notifications/:username/clear-all', async (req, res) => {
     }
 });
 
-// Mark all notifications as read
 app.post('/api/notifications/:username/mark-read', async (req, res) => {
     try {
         const cleanUser = String(req.params.username || '').trim().replace(/^@/, '').toLowerCase();
@@ -3552,9 +2930,7 @@ app.post('/api/events/verify-ticket', async (req, res) => {
                 if (parsed.ticketId) {
                     ticketId = parsed.ticketId;
                 }
-            } catch (e) {
-                // Keep original string if parsing fails
-            }
+            } catch (e) {}
         }
 
         const event = await Event.findOne({ 'attendees.ticketId': ticketId });
@@ -3730,7 +3106,6 @@ app.post('/api/study', async (req, res) => {
     } catch(e) { res.status(500).json({ error: 'Failed to log hours' }); }
 });
 
-// --- BREVO HTTP API OTP ROUTE (Bypasses Render SMTP Blocking) ---
 const otpStore = {};
 
 app.post('/api/send-otp', async (req, res) => {
@@ -3826,7 +3201,6 @@ app.post('/api/verify-otp', async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-// ✅ Render Standalone Server Listener
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT} 🚀`);
 });
