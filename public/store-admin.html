@@ -87,6 +87,17 @@
         .btn-action:hover { transform: translate(-1.5px, -1.5px); box-shadow: 3.5px 3.5px 0px var(--border-color); }
         .btn-action:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border-color); }
 
+        .hero-slides-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; margin-top: 1rem;
+        }
+        .hero-slide-card {
+            background: #FFFFFF; border: 2.5px solid var(--border-color); border-radius: 14px;
+            padding: 10px; display: flex; flex-direction: column; gap: 6px;
+        }
+        .hero-slide-card img, .hero-slide-card video {
+            width: 100%; height: 115px; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--border-color);
+        }
+
         .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
         table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.85rem; min-width: 640px; }
         th, td { border: 2px solid var(--border-color); padding: 10px 12px; text-align: left; font-weight: 700; vertical-align: middle; }
@@ -237,15 +248,36 @@
             <a href="#sec-leads" class="jump-chip">💌 Subscribers</a>
         </div>
 
-        <!-- 0. Store Hero Banner Uploader -->
+        <!-- 0. Multi-Slide Store Hero Banner Uploader -->
         <div class="admin-section" id="sec-hero" style="background:#FAF9F6; border-color:#232D2F;">
-            <h2>🖼️ 0. Store Hero Banner Uploader (Photo or Video)</h2>
-            <p style="font-size:0.84rem; color:var(--text-muted); font-weight:700; margin-bottom:1.2rem;">Upload a full-size image or video for the store hero banner section.</p>
-            <div style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem;">
-                <input type="file" id="heroBannerFile" accept="image/*,video/*" style="background:#FAF9F6; border:2px solid var(--border-color); padding:10px; border-radius:12px; font-weight:800; flex:1; min-width:240px; font-size:16px !important;">
-                <button onclick="uploadStoreHeroBanner()" class="btn-action" style="background:#2C1E16;">Upload Hero Banner 🚀</button>
+            <h2>🖼️ 0. Store Hero Banner Slides Uploader (Multiple Photos &amp; Videos)</h2>
+            <p style="font-size:0.84rem; color:var(--text-muted); font-weight:700; margin-bottom:1.1rem;">Select one or multiple photos/videos at once to add slides to the store hero carousel.</p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Select Multiple Images or Videos</label>
+                    <input type="file" id="heroBannerFile" accept="image/*,video/*" multiple style="background:#fff; border:2px solid var(--border-color); padding:10px; border-radius:12px; font-weight:800; width:100%; font-size:16px !important;">
+                </div>
+                <div class="form-group">
+                    <label>Slide Headline (Optional)</label>
+                    <input type="text" id="heroSlideTitleInput" placeholder="e.g., Built for Campus Creators & Builders">
+                </div>
+                <div class="form-group">
+                    <label>Slide Subtitle (Optional)</label>
+                    <input type="text" id="heroSlideSubtitleInput" placeholder="e.g., Heavyweight apparel & limited drops">
+                </div>
+                <div class="form-group">
+                    <label>Button Text &amp; Link (Optional)</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="heroSlideCtaTextInput" placeholder="Shop Now" style="flex:1;">
+                        <input type="text" id="heroSlideCtaLinkInput" placeholder="#catalog" style="flex:1;">
+                    </div>
+                </div>
             </div>
-            <div id="currentHeroPreview" style="margin-top:1rem;"></div>
+            <div style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:center;">
+                <button onclick="uploadStoreHeroBanner()" class="btn-action" style="background:#2C1E16;">Upload &amp; Add Slides 🚀</button>
+                <button type="button" onclick="clearAllHeroSlides()" class="btn-action" style="background:#C27D65;">Clear All Slides 🗑️</button>
+            </div>
+            <div id="currentHeroPreview" style="margin-top:1.25rem;"></div>
         </div>
 
         <!-- 1. Store Announcement Banner -->
@@ -384,6 +416,7 @@
         let adminCatalogCache = [];
         let adminOrdersCache = [];
         let adminSubscribersCache = [];
+        let adminHeroSlidesCache = [];
 
         function updateKpiCards() {
             const totalRevenue = (adminOrdersCache || []).reduce((sum, o) => sum + Number(o.total || 0), 0);
@@ -545,65 +578,148 @@
             }
         }
 
-        // --- Hero Banner Uploader Logic (Image & Video Persisted in MongoDB + LocalStorage) ---
-        async function uploadStoreHeroBanner() {
-            const fileInput = document.getElementById('heroBannerFile');
-            if (fileInput.files && fileInput.files[0]) {
-                const file = fileInput.files[0];
-                const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
-
-                try {
-                    showProModal('Uploading...', `Uploading hero ${mediaType} to Cloudinary...`);
-                    const bannerUrl = await uploadDirectToCloudinary(file);
-
-                    const res = await fetch(`${API_URL}/api/store/hero-banner`, {
+        // --- Multi-Slide Hero Banner Uploader (Multiple Photos & Videos at Once) ---
+        async function saveHeroSlidesToServer(slides) {
+            localStorage.setItem('hoknex_store_hero_slides', JSON.stringify(slides));
+            if (slides.length > 0) {
+                localStorage.setItem('hoknex_store_hero_banner', JSON.stringify({
+                    imageUrl: slides[0].imageUrl,
+                    mediaType: slides[0].mediaType || 'image'
+                }));
+            }
+            try {
+                const res = await fetch(`${API_URL}/api/store/hero-slides`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ slides })
+                });
+                if (!res.ok && slides.length > 0) {
+                    await fetch(`${API_URL}/api/store/hero-banner`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ imageUrl: bannerUrl, mediaType })
+                        body: JSON.stringify({ imageUrl: slides[0].imageUrl, mediaType: slides[0].mediaType || 'image' })
                     });
-                    const data = await res.json();
-                    if (!res.ok || !data.success) {
-                        throw new Error(data.error || 'Failed to save hero banner to database');
-                    }
-
-                    localStorage.setItem('hoknex_store_hero_banner', JSON.stringify({ imageUrl: bannerUrl, mediaType }));
-                    renderHeroPreview(bannerUrl, mediaType);
-                    showProModal('Success!', `Store hero ${mediaType} saved globally! It is now visible to everyone on the store page.`);
-                } catch(e) {
-                    showProModal('Error', e.message || 'Hero banner upload failed.');
                 }
-            } else {
-                showProModal('Notice', 'Please select an image or video file first.');
+            } catch (_) {}
+        }
+
+        async function uploadStoreHeroBanner() {
+            const fileInput = document.getElementById('heroBannerFile');
+            const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
+            if (!files.length) {
+                showProModal('Notice', 'Please select one or more photo or video files first.');
+                return;
+            }
+
+            const customTitle = (document.getElementById('heroSlideTitleInput')?.value || '').trim();
+            const customSubtitle = (document.getElementById('heroSlideSubtitleInput')?.value || '').trim();
+            const customCtaText = (document.getElementById('heroSlideCtaTextInput')?.value || '').trim();
+            const customCtaLink = (document.getElementById('heroSlideCtaLinkInput')?.value || '').trim();
+
+            try {
+                showProModal('Uploading...', `Uploading ${files.length} hero slide(s) to Cloudinary...`);
+                const newSlides = [];
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+                    const url = await uploadDirectToCloudinary(file);
+                    newSlides.push({
+                        id: 'slide_' + Date.now() + '_' + i,
+                        imageUrl: url,
+                        mediaType,
+                        title: customTitle || (mediaType === 'video' ? 'Hoknex Motion Reel' : 'Hoknex Atelier Drop'),
+                        subtitle: customSubtitle || 'Crafted for campus creators, builders, and everyday wear.',
+                        ctaText: customCtaText || 'Shop Collection ↓',
+                        ctaLink: customCtaLink || '#catalog'
+                    });
+                }
+
+                adminHeroSlidesCache = [...adminHeroSlidesCache, ...newSlides];
+                await saveHeroSlidesToServer(adminHeroSlidesCache);
+                fileInput.value = '';
+                renderHeroPreview();
+                showProModal('Success!', `${newSlides.length} hero slide(s) uploaded and saved!`);
+            } catch (e) {
+                showProModal('Error', e.message || 'Hero slide upload failed.');
             }
         }
 
-        async function renderHeroPreview(overrideUrl = null, overrideType = null) {
+        async function removeHeroSlideAt(idx) {
+            adminHeroSlidesCache.splice(idx, 1);
+            await saveHeroSlidesToServer(adminHeroSlidesCache);
+            renderHeroPreview();
+        }
+
+        async function clearAllHeroSlides() {
+            adminHeroSlidesCache = [];
+            await saveHeroSlidesToServer([]);
+            renderHeroPreview();
+            showProModal('Cleared', 'All custom hero slides have been removed.');
+        }
+
+        async function renderHeroPreview() {
             const previewDiv = document.getElementById('currentHeroPreview');
-            let saved = {};
-            try { saved = JSON.parse(localStorage.getItem('hoknex_store_hero_banner') || '{}'); } catch(e) {}
-            let currentUrl = overrideUrl || saved.imageUrl || '';
-            let currentType = overrideType || saved.mediaType || 'image';
+            if (!previewDiv) return;
+
+            let loadedSlides = [];
+            try {
+                const localSlides = JSON.parse(localStorage.getItem('hoknex_store_hero_slides') || '[]');
+                if (Array.isArray(localSlides) && localSlides.length) loadedSlides = localSlides;
+            } catch (_) {}
 
             try {
-                const res = await fetch(`${API_URL}/api/store/hero-banner`);
-                const data = await res.json();
-                if (data && data.imageUrl) {
-                    currentUrl = data.imageUrl;
-                    currentType = data.mediaType || (/\.(mp4|webm|mov)(\?|$)/i.test(currentUrl) ? 'video' : 'image');
-                    localStorage.setItem('hoknex_store_hero_banner', JSON.stringify({ imageUrl: currentUrl, mediaType: currentType }));
+                const res = await fetch(`${API_URL}/api/store/hero-slides`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.slides) && data.slides.length) {
+                        loadedSlides = data.slides;
+                        localStorage.setItem('hoknex_store_hero_slides', JSON.stringify(loadedSlides));
+                    }
                 }
-            } catch (e) {
-                console.warn('Could not fetch hero banner preview from server:', e);
+            } catch (_) {}
+
+            if (!loadedSlides.length) {
+                try {
+                    const singleRes = await fetch(`${API_URL}/api/store/hero-banner`);
+                    if (singleRes.ok) {
+                        const single = await singleRes.json();
+                        if (single && single.imageUrl) {
+                            loadedSlides = [{
+                                id: 'legacy_hero',
+                                imageUrl: single.imageUrl,
+                                mediaType: single.mediaType || (/\.(mp4|webm|mov)(\?|$)/i.test(single.imageUrl) ? 'video' : 'image'),
+                                title: 'Hoknex Store • Atelier Edition',
+                                subtitle: 'Built for Campus Creators & Builders',
+                                ctaText: 'Shop Collection ↓',
+                                ctaLink: '#catalog'
+                            }];
+                        }
+                    }
+                } catch (_) {}
             }
 
-            if (currentUrl) {
-                const mediaHtml = currentType === 'video'
-                    ? `<video src="${currentUrl}" autoplay muted loop playsinline style="width:100%; max-height:180px; object-fit:cover; border-radius:8px; border:2px solid var(--border-color);"></video>`
-                    : `<img src="${currentUrl}" style="width:100%; max-height:160px; object-fit:cover; border-radius:8px; border:2px solid var(--border-color);">`;
-                previewDiv.innerHTML = `<p style="font-size:0.8rem; font-weight:800; margin-bottom:6px;">Current Hero Banner Preview (${currentType.toUpperCase()}):</p>${mediaHtml}`;
-            } else {
-                previewDiv.innerHTML = `<p style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">No custom banner uploaded yet. Using default fallback asset.</p>`;
+            adminHeroSlidesCache = loadedSlides;
+
+            if (!adminHeroSlidesCache.length) {
+                previewDiv.innerHTML = `<p style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">No custom hero slides uploaded yet. Default slides are active on the store.</p>`;
+                return;
             }
+
+            previewDiv.innerHTML = `
+                <p style="font-size:0.82rem; font-weight:900; margin-bottom:6px;">Active Hero Slides (${adminHeroSlidesCache.length}):</p>
+                <div class="hero-slides-grid">
+                    ${adminHeroSlidesCache.map((s, idx) => `
+                        <div class="hero-slide-card">
+                            ${s.mediaType === 'video'
+                                ? `<video src="${s.imageUrl}" muted loop playsinline controls></video>`
+                                : `<img src="${s.imageUrl}" alt="Slide ${idx + 1}">`}
+                            <div style="font-size:0.78rem; font-weight:900;">#${idx + 1} • ${s.mediaType === 'video' ? 'VIDEO' : 'PHOTO'}</div>
+                            <div style="font-size:0.74rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.title || 'Atelier Slide'}</div>
+                            <button type="button" onclick="removeHeroSlideAt(${idx})" class="btn-action" style="background:#C27D65; padding:5px 8px; font-size:0.72rem; min-height:34px;">Remove Slide</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
         }
 
         document.getElementById('announcementInput').value = localStorage.getItem('hoknex_announcement') || '';
