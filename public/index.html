@@ -165,8 +165,8 @@
             100% { background-position: 0% 50%; }
         }
         @keyframes popDigit {
-            0% { transform: scale(0.8); }
-            60% { transform: scale(1.14); }
+            0% { transform: scale(0.82); }
+            60% { transform: scale(1.12); }
             100% { transform: scale(1); }
         }
         @keyframes shakeError {
@@ -181,6 +181,10 @@
         @keyframes slideUpSheet {
             from { transform: translateY(100%); }
             to { transform: translateY(0); }
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
         }
 
         .reveal {
@@ -422,15 +426,18 @@
         .stat-box h3 { font-size: 1.8rem; font-weight: 800; color: var(--hkx-deep-teal); }
         .stat-box p { font-size: 0.7rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
 
+        /* ENHANCED LOGIN & OTP PORTAL */
         .hero-right {
-            background: var(--hkx-white) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             color: var(--ink-dark) !important;
-            border-radius: 24px;
-            padding: 2.2rem;
-            box-shadow: 0 22px 50px rgba(8, 28, 36, 0.11);
-            border: 1px solid var(--border-light) !important;
+            border-radius: 26px;
+            padding: 2.25rem;
+            box-shadow: 0 26px 60px rgba(8, 28, 36, 0.13), 0 0 0 1px rgba(20, 200, 200, 0.18);
+            border: 1px solid rgba(20, 200, 200, 0.32) !important;
             width: 100%;
-            max-width: 430px;
+            max-width: 445px;
             position: relative;
             z-index: 2;
             overflow: hidden;
@@ -445,14 +452,36 @@
             background-size: 250% 250%;
             animation: shimmerBg 4s ease infinite;
         }
+        .portal-top-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--hkx-deep-teal);
+            background: var(--hkx-mint);
+            border: 1px solid rgba(20, 200, 200, 0.35);
+            padding: 4px 11px;
+            border-radius: 999px;
+            margin-bottom: 0.55rem;
+        }
+        .portal-top-badge .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--hkx-teal);
+            animation: pulseDot 1.8s infinite;
+        }
         .portal-header { text-align: center; margin-bottom: 1.15rem; }
-        .portal-header h3 { font-size: 1.45rem; font-weight: 800; color: var(--hkx-dark-bg); }
-        .portal-header p { font-size: 0.8rem; font-weight: 500; color: var(--ink-muted); margin-top: 2px; }
+        .portal-header h3 { font-size: 1.52rem; font-weight: 800; color: var(--hkx-dark-bg); letter-spacing: -0.02em; }
+        .portal-header p { font-size: 0.82rem; font-weight: 500; color: var(--ink-muted); margin-top: 3px; }
 
         .auth-tabs {
             background: var(--hkx-mint);
             border: 1px solid var(--border-light);
-            border-radius: 13px;
+            border-radius: 14px;
             padding: 4px;
             display: flex;
             margin-bottom: 1.25rem;
@@ -464,8 +493,8 @@
             width: calc(50% - 4px);
             height: calc(100% - 8px);
             background: var(--grad-primary);
-            border-radius: 9px;
-            box-shadow: 0 4px 12px rgba(20, 200, 200, 0.3);
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(20, 200, 200, 0.35);
             transition: transform 0.32s var(--ease-spring);
             z-index: 1;
         }
@@ -478,7 +507,7 @@
             font-weight: 700;
             color: var(--ink-muted);
             cursor: pointer;
-            border-radius: 9px;
+            border-radius: 10px;
             transition: color 0.25s ease;
             font-size: 0.8rem;
             text-transform: uppercase;
@@ -488,7 +517,7 @@
         }
         .tab-btn.active { color: #FFFFFF !important; }
 
-        .auth-form { display: flex; flex-direction: column; gap: 0.95rem; }
+        .auth-form { display: flex; flex-direction: column; gap: 0.92rem; }
         .form-group { display: flex; flex-direction: column; gap: 0.35rem; text-align: left; }
         .form-group label {
             font-size: 0.72rem;
@@ -496,25 +525,40 @@
             text-transform: uppercase;
             color: var(--ink-muted);
             letter-spacing: 0.05em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
         .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-icon {
+            position: absolute;
+            left: 13px;
+            color: var(--hkx-deep-teal);
+            opacity: 0.75;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
         .form-group input {
             background: var(--hkx-light-bg) !important;
             border: 1.5px solid var(--border-light) !important;
             padding: 12px 14px;
-            border-radius: 12px;
+            border-radius: 13px;
             font-size: 16px !important;
             font-weight: 600;
             outline: none;
             color: var(--ink-dark) !important;
             width: 100%;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
+        .form-group input.has-icon { padding-left: 40px !important; }
         .form-group input:focus {
             border-color: var(--hkx-teal) !important;
             background: #FFFFFF !important;
-            box-shadow: 0 0 0 3px rgba(20, 200, 200, 0.16);
+            box-shadow: 0 0 0 4px rgba(20, 200, 200, 0.16);
         }
+        .input-wrapper:focus-within .input-icon { opacity: 1; transform: scale(1.08); }
         .toggle-pass-btn {
             position: absolute;
             right: 12px;
@@ -526,27 +570,181 @@
             padding: 4px;
         }
 
-        .otp-boxes-wrapper { display: flex; gap: 6px; justify-content: space-between; margin-top: 4px; }
+        /* Password Strength Indicator */
+        .pass-strength-bar {
+            height: 4px;
+            border-radius: 999px;
+            background: #E2E8F0;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .pass-strength-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.28s ease, background 0.28s ease;
+        }
+
+        /* PREMIUM OTP VERIFICATION PANEL */
+        .otp-card-panel {
+            background: linear-gradient(155deg, #081C24 0%, #0E2B35 100%);
+            border: 1.5px solid rgba(20, 200, 200, 0.45);
+            border-radius: 20px;
+            padding: 1.35rem 1.15rem;
+            box-shadow: 0 18px 38px rgba(8, 28, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+            text-align: center;
+            animation: fadeUpIn 0.42s var(--ease-spring);
+        }
+        .otp-shield-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 0.95rem;
+        }
+        .otp-shield-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(20, 200, 200, 0.16);
+            border: 1px solid rgba(20, 200, 200, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: 0 6px 18px rgba(20, 200, 200, 0.25);
+        }
+        .otp-email-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(110, 231, 231, 0.25);
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--hkx-aqua);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .otp-boxes-wrapper {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin: 0.75rem 0;
+        }
         .otp-digit {
-            width: 44px !important;
-            height: 50px !important;
+            width: 100% !important;
+            height: 54px !important;
             text-align: center !important;
-            font-size: 1.3rem !important;
+            font-family: 'Poppins', sans-serif !important;
+            font-size: 1.45rem !important;
             font-weight: 800 !important;
             padding: 0 !important;
-            border-radius: 12px !important;
-            border: 2px solid var(--border-light) !important;
-            background: var(--hkx-light-bg) !important;
-            color: var(--hkx-deep-teal) !important;
+            border-radius: 14px !important;
+            border: 2px solid rgba(110, 231, 231, 0.28) !important;
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #FFFFFF !important;
+            caret-color: var(--hkx-teal);
+            transition: all 0.2s var(--ease-spring) !important;
         }
-        .otp-digit:focus { border-color: var(--hkx-coral) !important; background: #FFFFFF !important; }
-        .otp-digit.filled { border-color: var(--hkx-teal) !important; background: var(--hkx-mint) !important; animation: popDigit 0.25s var(--ease-spring); }
+        .otp-digit:focus {
+            border-color: var(--hkx-teal) !important;
+            background: rgba(20, 200, 200, 0.14) !important;
+            box-shadow: 0 0 0 4px rgba(20, 200, 200, 0.22) !important;
+            transform: translateY(-2px);
+        }
+        .otp-digit.filled {
+            border-color: var(--hkx-aqua) !important;
+            background: linear-gradient(145deg, rgba(20, 200, 200, 0.24), rgba(123, 63, 242, 0.22)) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 6px 16px rgba(20, 200, 200, 0.25);
+            animation: popDigit 0.25s var(--ease-spring);
+        }
+
+        /* Live Expiry & 45s Resend Bar */
+        .otp-timer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(110, 231, 231, 0.16);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-top: 0.65rem;
+            font-size: 0.76rem;
+        }
+        .otp-expiry-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #CBD5E1;
+            font-weight: 600;
+        }
+        .otp-expiry-pill strong {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.86rem;
+            color: var(--hkx-teal);
+            letter-spacing: 0.5px;
+        }
+        .otp-expiry-pill strong.expired { color: var(--hkx-coral); }
+
+        .otp-resend-btn {
+            background: rgba(20, 200, 200, 0.14);
+            border: 1px solid rgba(20, 200, 200, 0.35);
+            color: var(--hkx-aqua);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .otp-resend-btn:hover:not(:disabled) {
+            background: var(--hkx-teal);
+            color: #081C24;
+        }
+        .otp-resend-btn:disabled {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #94A3B8;
+            cursor: not-allowed;
+        }
+
+        .otp-edit-email-link {
+            display: inline-block;
+            margin-top: 0.65rem;
+            background: none;
+            border: none;
+            color: rgba(230, 255, 255, 0.75);
+            font-size: 0.73rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .otp-edit-email-link:hover { color: var(--hkx-aqua); }
+
+        .portal-trust-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 0.25rem;
+            font-size: 0.71rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+        }
 
         .btn-primary {
             background: var(--grad-primary);
             color: #FFFFFF;
             border: none;
-            padding: 0.95rem;
+            padding: 0.98rem;
             border-radius: 13px;
             font-weight: 700;
             cursor: pointer;
@@ -566,7 +764,7 @@
         .showcase-header h2 { font-size: 2.3rem; font-weight: 800; color: var(--hkx-dark-bg); margin-bottom: 0.4rem; }
         .showcase-header h2 span { color: var(--hkx-deep-teal); }
         .showcase-header p { color: var(--ink-muted); font-size: 0.96rem; font-weight: 500; margin-bottom: 2.4rem; }
-        .showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 1.4rem; text-align: left; }
+        .showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.4rem; text-align: left; }
         .showcase-card {
             background: var(--hkx-white);
             border: 1.5px solid var(--border-light);
@@ -875,17 +1073,18 @@
             .stat-box h3 { font-size: 1.25rem; }
             .stat-box p { font-size: 0.6rem; letter-spacing: 0.03em; }
 
-            .hero-right { max-width: 100% !important; padding: 1.25rem 1rem !important; border-radius: 20px; }
+            .hero-right { max-width: 100% !important; padding: 1.35rem 1.05rem !important; border-radius: 22px; }
             .portal-header { margin-bottom: 0.85rem; }
-            .portal-header h3 { font-size: 1.25rem; }
+            .portal-header h3 { font-size: 1.28rem; }
             .portal-header p { font-size: 0.76rem; }
             .auth-tabs { margin-bottom: 0.95rem; padding: 3px; border-radius: 11px; }
             .tab-btn { padding: 8px; font-size: 0.74rem; }
             .auth-form { gap: 0.72rem; }
             .form-group label { font-size: 0.66rem; }
             .form-group input { padding: 10px 12px; border-radius: 10px; }
-            .otp-digit { width: 38px !important; height: 44px !important; font-size: 1.15rem !important; }
-            .btn-primary { padding: 0.82rem; font-size: 0.82rem; border-radius: 11px; }
+            .otp-digit { height: 48px !important; font-size: 1.25rem !important; border-radius: 11px !important; }
+            .otp-boxes-wrapper { gap: 6px; }
+            .btn-primary { padding: 0.85rem; font-size: 0.82rem; border-radius: 11px; }
 
             .hoknex-showcase { padding: 1.6rem 0.95rem !important; }
             .showcase-header h2 { font-size: 1.45rem; }
@@ -1025,8 +1224,13 @@
                 </div>
             </div>
 
+            <!-- ENHANCED LOGIN & OTP PORTAL -->
             <div class="hero-right" id="auth-box">
                 <div class="portal-header">
+                    <div class="portal-top-badge">
+                        <span class="live-dot"></span>
+                        <span>Hoknex Identity Gate</span>
+                    </div>
                     <h3 id="portalTitle">Welcome Back ✨</h3>
                     <p id="portalSubtitle">Sign in with any email or username</p>
                 </div>
@@ -1041,72 +1245,126 @@
                     <div class="form-group">
                         <label>Username or Email</label>
                         <div class="input-wrapper">
-                            <input type="text" id="loginIdentifier" placeholder="e.g. alex_morgan or you@gmail.com" autocomplete="username" required>
+                            <span class="input-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <input type="text" id="loginIdentifier" class="has-icon" placeholder="e.g. alex_morgan or you@gmail.com" autocomplete="username" required>
                         </div>
                     </div>
                     <div class="form-group">
                         <label>Password</label>
                         <div class="input-wrapper">
-                            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+                            <span class="input-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                            <input type="password" id="loginPassword" class="has-icon" placeholder="••••••••" autocomplete="current-password" required>
                             <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password">👁️</button>
                         </div>
                     </div>
-                    <button type="submit" class="btn-primary" id="signInBtn">Sign In 🚀</button>
+                    <button type="submit" class="btn-primary" id="signInBtn">Sign In to Hoknex 🚀</button>
                     <p id="loginError" class="error-msg" style="color:var(--hkx-coral); font-size:0.82rem; margin-top:2px; font-weight:700; text-align:center;"></p>
                 </form>
 
                 <form id="signupForm" class="auth-form" style="display:none;" onsubmit="handleCreateAccountSubmit(event)">
-                    <div class="form-group">
+                    <div class="form-group" id="regNameGroup">
                         <label>Full Name</label>
-                        <input type="text" id="regName" placeholder="Alex Morgan" autocomplete="name" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Username</label>
-                        <input type="text" id="regUsername" placeholder="alex_morgan" autocomplete="username" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Email Address (Any Email Accepted)</label>
-                        <input type="email" id="regEmail" placeholder="you@gmail.com (Gmail, Outlook, school, or work)" autocomplete="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Password</label>
                         <div class="input-wrapper">
-                            <input type="password" id="regPassword" placeholder="••••••••" autocomplete="new-password" required>
+                            <span class="input-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <input type="text" id="regName" class="has-icon" placeholder="Alex Morgan" autocomplete="name" required>
+                        </div>
+                    </div>
+                    <div class="form-group" id="regUsernameGroup">
+                        <label>Username</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+                            </span>
+                            <input type="text" id="regUsername" class="has-icon" placeholder="alex_morgan" autocomplete="username" required>
+                        </div>
+                    </div>
+                    <div class="form-group" id="regEmailGroup">
+                        <label>Email Address (Any Email Accepted)</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            </span>
+                            <input type="email" id="regEmail" class="has-icon" placeholder="you@gmail.com (Gmail, Outlook, school, or work)" autocomplete="email" required>
+                        </div>
+                    </div>
+                    <div class="form-group" id="regPasswordGroup">
+                        <label>
+                            <span>Password</span>
+                            <span id="passStrengthLabel" style="font-size:0.65rem; font-weight:800; color:var(--ink-muted);">Min 6 chars</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                            <input type="password" id="regPassword" class="has-icon" placeholder="••••••••" autocomplete="new-password" oninput="updatePasswordStrength(this.value)" required>
                             <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show password">👁️</button>
                         </div>
+                        <div class="pass-strength-bar"><div id="passStrengthFill" class="pass-strength-fill"></div></div>
                     </div>
 
-                    <div class="form-group" id="otpGroup" style="display:none; animation: fadeUpIn 0.4s var(--ease-spring);">
-                        <label style="color: var(--hkx-deep-teal); font-weight: 800; text-align:center; margin-bottom:4px;">Enter 6-Digit OTP Sent to Your Email</label>
-                        <div class="otp-boxes-wrapper" id="otpBoxesWrapper">
-                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code">
-                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
-                            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*">
+                    <!-- PREMIUM OTP VERIFICATION EXPERIENCE -->
+                    <div class="form-group" id="otpGroup" style="display:none;">
+                        <div class="otp-card-panel">
+                            <div class="otp-shield-header">
+                                <div class="otp-shield-icon">🔐</div>
+                                <div style="font-size:0.88rem; font-weight:800; color:#FFFFFF; font-family:'Poppins',sans-serif;">
+                                    Enter 6-Digit Security Code
+                                </div>
+                                <div class="otp-email-pill">
+                                    <span>✉️</span>
+                                    <span id="otpTargetEmailText">you@gmail.com</span>
+                                </div>
+                            </div>
+
+                            <div class="otp-boxes-wrapper" id="otpBoxesWrapper">
+                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 1">
+                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 2">
+                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 3">
+                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 4">
+                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 5">
+                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 6">
+                            </div>
+                            <input type="hidden" id="otpInput">
+
+                            <div class="otp-timer-bar">
+                                <span class="otp-expiry-pill">
+                                    ⏱️ Expires: <strong id="otp-expiry-countdown">05:00</strong>
+                                </span>
+                                <button type="button" id="resend-otp-btn" class="otp-resend-btn" onclick="handleResendOtp()" disabled>
+                                    Resend in <span id="otp-resend-countdown">45</span>s
+                                </button>
+                            </div>
+
+                            <button type="button" class="otp-edit-email-link" onclick="resetRegistrationStep()">
+                                ← Change email or edit details
+                            </button>
                         </div>
-                        <input type="hidden" id="otpInput">
                     </div>
 
                     <button type="submit" id="createAccountBtn" class="btn-primary" style="width:100%; margin-top:4px;">Create Free Account ✨</button>
                 </form>
+
+                <div class="portal-trust-footer">
+                    <span>🛡️</span>
+                    <span>Encrypted Auth • Instant OTP Verification • Free Forever</span>
+                </div>
             </div>
         </section>
 
-        <!-- Ecosystem Showcase (5 Cards: Social Feed, Store, Magazine, Fund, Design Studio) -->
+        <!-- Ecosystem Showcase (4 Cards: Store, Magazine, Fund, Design Studio — Feed Card Removed) -->
         <section class="hoknex-showcase reveal" id="vision">
             <div class="showcase-header">
                 <h2>Explore the <span>Hoknex Ecosystem</span></h2>
-                <p>Built for everyone—share posts, publish stories, fund projects, and create designs in one place:</p>
+                <p>Built for everyone—shop exclusive drops, publish stories, fund projects, and create designs in one place:</p>
             </div>
 
             <div class="showcase-grid">
-                <div class="showcase-card" onclick="window.location.href='feed.html'" style="cursor:pointer;">
-                    <span class="card-tag">🌐 Hoknex Feed</span>
-                    <h3>Global Social &amp; Spaces</h3>
-                    <p>Share posts, short reels, polls, and projects with creators, learners, and communities worldwide—open to anyone with any email.</p>
-                </div>
                 <div class="showcase-card" onclick="window.location.href='store.html'" style="cursor:pointer;">
                     <span class="card-tag coral">🛍️ Hoknex Store</span>
                     <h3>Creator Swag &amp; Gear</h3>
@@ -1545,6 +1803,40 @@
             }
         }
 
+        function updatePasswordStrength(val) {
+            const fill = document.getElementById('passStrengthFill');
+            const label = document.getElementById('passStrengthLabel');
+            if (!fill || !label) return;
+            if (!val) {
+                fill.style.width = '0%';
+                label.innerText = 'Min 6 chars';
+                label.style.color = 'var(--ink-muted)';
+                return;
+            }
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (val.length >= 10) score++;
+            if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            if (score <= 1) {
+                fill.style.width = '30%';
+                fill.style.background = '#FF6B6B';
+                label.innerText = 'Weak';
+                label.style.color = '#FF6B6B';
+            } else if (score === 2) {
+                fill.style.width = '65%';
+                fill.style.background = '#F59E0B';
+                label.innerText = 'Good';
+                label.style.color = '#D97706';
+            } else {
+                fill.style.width = '100%';
+                fill.style.background = '#14C8C8';
+                label.innerText = 'Strong ✓';
+                label.style.color = '#0F8F9A';
+            }
+        }
+
         const otpDigits = document.querySelectorAll('.otp-digit');
         const hiddenOtpInput = document.getElementById('otpInput');
 
@@ -1558,12 +1850,24 @@
             hiddenOtpInput.value = code;
         }
 
+        function clearOtpInputs() {
+            otpDigits.forEach(d => {
+                d.value = '';
+                d.classList.remove('filled');
+            });
+            hiddenOtpInput.value = '';
+        }
+
         otpDigits.forEach((digit, idx) => {
             digit.addEventListener('input', (e) => {
                 const val = e.target.value.replace(/\D/g, '');
                 e.target.value = val ? val[0] : '';
                 syncOtpValue();
-                if (val && idx < otpDigits.length - 1) otpDigits[idx + 1].focus();
+                if (val && idx < otpDigits.length - 1) {
+                    otpDigits[idx + 1].focus();
+                } else if (hiddenOtpInput.value.length === 6 && pendingVerificationEmail) {
+                    document.getElementById('signupForm').requestSubmit();
+                }
             });
 
             digit.addEventListener('keydown', (e) => {
@@ -1583,8 +1887,60 @@
                 syncOtpValue();
                 const focusIdx = Math.min(pasted.length, otpDigits.length - 1);
                 otpDigits[focusIdx].focus();
+                if (pasted.length === 6 && pendingVerificationEmail) {
+                    document.getElementById('signupForm').requestSubmit();
+                }
             });
         });
+
+        /* LIVE OTP EXPIRY & 45-SECOND RESEND COUNTDOWN */
+        let otpCountdownInterval = null;
+
+        function startOtpTimers(expiresInSec = 300, resendAfterSec = 45) {
+            if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+
+            let remainingExpiry = Number(expiresInSec) || 300;
+            let remainingResend = Number(resendAfterSec) || 45;
+
+            const expiryEl = document.getElementById('otp-expiry-countdown');
+            const resendBtn = document.getElementById('resend-otp-btn');
+
+            if (expiryEl) {
+                expiryEl.classList.remove('expired');
+                const m = String(Math.floor(remainingExpiry / 60)).padStart(2, '0');
+                const s = String(remainingExpiry % 60).padStart(2, '0');
+                expiryEl.textContent = `${m}:${s}`;
+            }
+
+            if (resendBtn) {
+                resendBtn.disabled = true;
+                resendBtn.innerHTML = `Resend in <span id="otp-resend-countdown">${remainingResend}</span>s`;
+            }
+
+            otpCountdownInterval = setInterval(() => {
+                if (remainingExpiry > 0) {
+                    remainingExpiry--;
+                    const mins = String(Math.floor(remainingExpiry / 60)).padStart(2, '0');
+                    const secs = String(remainingExpiry % 60).padStart(2, '0');
+                    if (expiryEl) expiryEl.textContent = `${mins}:${secs}`;
+                } else {
+                    if (expiryEl) {
+                        expiryEl.textContent = 'Expired';
+                        expiryEl.classList.add('expired');
+                    }
+                    clearInterval(otpCountdownInterval);
+                }
+
+                if (remainingResend > 0) {
+                    remainingResend--;
+                    const spanEl = document.getElementById('otp-resend-countdown');
+                    if (spanEl) spanEl.textContent = remainingResend;
+                } else if (resendBtn && resendBtn.disabled) {
+                    resendBtn.disabled = false;
+                    resendBtn.textContent = 'Resend Code ↻';
+                }
+            }, 1000);
+        }
 
         function previewSupportScreenshot(input) {
             const box = document.getElementById('supportScreenshotPreviewBox');
@@ -1664,8 +2020,13 @@
                 tabsContainer.classList.add('signup-mode');
                 loginForm.style.display = 'none';
                 signupForm.style.display = 'flex';
-                title.innerText = 'Join Hoknex 🚀';
-                subtitle.innerText = 'Open to everyone — register with any email';
+                if (pendingVerificationEmail) {
+                    title.innerText = 'Verify Email 🔐';
+                    subtitle.innerText = `Code sent to ${pendingVerificationEmail}`;
+                } else {
+                    title.innerText = 'Join Hoknex 🚀';
+                    subtitle.innerText = 'Open to everyone — register with any email';
+                }
             }
         }
 
@@ -1771,12 +2132,68 @@
                 err.innerText = 'Connection error.';
                 showHoknexToast('Connection error.', '❌');
             } finally {
-                btn.innerText = 'Sign In 🚀';
+                btn.innerText = 'Sign In to Hoknex 🚀';
                 btn.disabled = false;
             }
         }
 
         let pendingVerificationEmail = null;
+        let pendingRegistrationPayload = null;
+
+        function resetRegistrationStep() {
+            pendingVerificationEmail = null;
+            if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+            clearOtpInputs();
+
+            document.getElementById('regNameGroup').style.display = 'flex';
+            document.getElementById('regUsernameGroup').style.display = 'flex';
+            document.getElementById('regEmailGroup').style.display = 'flex';
+            document.getElementById('regPasswordGroup').style.display = 'flex';
+            document.getElementById('otpGroup').style.display = 'none';
+
+            document.getElementById('portalTitle').innerText = 'Join Hoknex 🚀';
+            document.getElementById('portalSubtitle').innerText = 'Open to everyone — register with any email';
+            document.getElementById('createAccountBtn').innerText = 'Create Free Account ✨';
+        }
+
+        async function handleResendOtp() {
+            if (!pendingRegistrationPayload) return;
+            const resendBtn = document.getElementById('resend-otp-btn');
+            if (resendBtn) {
+                resendBtn.disabled = true;
+                resendBtn.textContent = 'Sending...';
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pendingRegistrationPayload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    clearOtpInputs();
+                    otpDigits[0].focus();
+                    startOtpTimers(data.expiresIn || 300, data.resendAfter || 45);
+                    showHoknexToast('New verification code sent to your email!', '✉️');
+                } else {
+                    if (data.resendAfter) {
+                        startOtpTimers(300, data.resendAfter);
+                    } else if (resendBtn) {
+                        resendBtn.disabled = false;
+                        resendBtn.textContent = 'Resend Code ↻';
+                    }
+                    showHoknexToast(data.error || 'Unable to resend code right now.', '⚠️');
+                }
+            } catch (e) {
+                if (resendBtn) {
+                    resendBtn.disabled = false;
+                    resendBtn.textContent = 'Resend Code ↻';
+                }
+                showHoknexToast('Network error while resending code.', '❌');
+            }
+        }
 
         async function handleCreateAccountSubmit(event) {
             event.preventDefault();
@@ -1784,37 +2201,47 @@
             const card = document.getElementById('auth-box');
 
             if (!pendingVerificationEmail) {
-                const fullName = document.getElementById('regName').value;
-                const username = document.getElementById('regUsername').value;
-                const email = document.getElementById('regEmail').value;
+                const fullName = document.getElementById('regName').value.trim();
+                const username = document.getElementById('regUsername').value.trim();
+                const email = document.getElementById('regEmail').value.trim();
                 const password = document.getElementById('regPassword').value;
 
-                btn.innerText = "Sending Code...";
+                btn.innerText = "Sending Security Code...";
                 btn.disabled = true;
 
                 try {
+                    const payload = { fullName, username, email, password };
                     const res = await fetch(`${API_URL}/api/send-otp`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ fullName, username, email, password })
+                        body: JSON.stringify(payload)
                     });
                     const data = await res.json();
 
                     if (data.success) {
                         pendingVerificationEmail = email;
-                        showHoknexPopup('Verification Code Sent', 'A 6-digit verification code has been sent to your email address!', '✉️');
-                        document.getElementById('regName').parentElement.style.display = 'none';
-                        document.getElementById('regUsername').parentElement.style.display = 'none';
-                        document.getElementById('regPassword').closest('.form-group').style.display = 'none';
-                        document.getElementById('regEmail').parentElement.style.display = 'none';
+                        pendingRegistrationPayload = payload;
+                        clearOtpInputs();
+
+                        document.getElementById('regNameGroup').style.display = 'none';
+                        document.getElementById('regUsernameGroup').style.display = 'none';
+                        document.getElementById('regPasswordGroup').style.display = 'none';
+                        document.getElementById('regEmailGroup').style.display = 'none';
 
                         document.getElementById('portalTitle').innerText = 'Verify Email 🔐';
-                        document.getElementById('portalSubtitle').innerText = `Code sent to ${email}`;
+                        document.getElementById('portalSubtitle').innerText = 'Enter the 6-digit code sent from noreply@hoknex.com';
+                        document.getElementById('otpTargetEmailText').innerText = email;
                         document.getElementById('otpGroup').style.display = 'flex';
-                        otpDigits[0].focus();
+
+                        startOtpTimers(data.expiresIn || 300, data.resendAfter || 45);
+                        showHoknexToast('6-digit OTP sent to your inbox!', '✉️');
+                        setTimeout(() => otpDigits[0].focus(), 120);
                         btn.innerText = "Verify OTP & Create Account ✓";
                     } else {
-                        showHoknexPopup('Registration Notice', data.error, '⚠️');
+                        card.classList.remove('shake');
+                        void card.offsetWidth;
+                        card.classList.add('shake');
+                        showHoknexPopup('Registration Notice', data.error || 'Please check your details.', '⚠️');
                         btn.innerText = "Create Free Account ✨";
                     }
                 } catch (e) {
@@ -1833,7 +2260,7 @@
                     return;
                 }
 
-                btn.innerText = "Verifying...";
+                btn.innerText = "Verifying Code...";
                 btn.disabled = true;
 
                 try {
@@ -1845,7 +2272,8 @@
                     const data = await res.json();
 
                     if (data.success) {
-                        const newUsername = document.getElementById('regUsername').value;
+                        if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+                        const newUsername = data.username || document.getElementById('regUsername').value.trim().replace(/^@+/, '');
                         localStorage.setItem('hoknex_user', newUsername);
                         HoknexCookieManager.set('hoknex_session_user', newUsername, 30);
                         HoknexCookieManager.set('hoknex_saved_handle', newUsername, 90);
@@ -1855,7 +2283,9 @@
                         card.classList.remove('shake');
                         void card.offsetWidth;
                         card.classList.add('shake');
-                        showHoknexPopup('Verification Failed', data.error, '❌');
+                        clearOtpInputs();
+                        otpDigits[0].focus();
+                        showHoknexPopup('Verification Failed', data.error || 'Incorrect verification code.', '❌');
                         btn.innerText = "Verify OTP & Create Account ✓";
                     }
                 } catch (e) {
