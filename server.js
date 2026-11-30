@@ -149,7 +149,7 @@ async function sendStoreEmailViaBrevo({ toEmails, subject, htmlContent, textCont
             'content-type': 'application/json'
         },
         body: JSON.stringify({
-            sender: { name: 'Hoknex Official Store', email: 'hoknex.in@gmail.com' },
+            sender: { name: 'Hoknex Official Store', email: 'noreply@hoknex.com' },
             to: cleanRecipients.map(email => ({ email })),
             subject,
             htmlContent,
@@ -1187,12 +1187,12 @@ app.post('/api/store/send-drop-launch-email', async (req, res) => {
                         </a>
                     </div>
                     <div style="margin-top:20px; padding-top:14px; border-top:1px solid #E2DBD0; font-size:12px; color:#6E5D52; text-align:center;">
-                        Sent by <strong style="color:#2C1E16;">Hoknex Official Store</strong> • hoknex.in@gmail.com
+                        © Hoknex 2026. All rights reserved. <strong style="color:#2C1E16;">Hoknex Official Store</strong> • support@hoknex.com
                     </div>
                 </div>
             </div>
         `;
-        const textContent = `Hoknex Official Store (hoknex.in@gmail.com)\n\n${title} Is Now Live!\n${desc}\nOrder now: ${directStoreUrl}${isHttpImage ? `\nProduct Image: ${resolvedImg}` : ''}`;
+        const textContent = `Hoknex Official Store (noreply@hoknex.com)\n\n${title} Is Now Live!\n${desc}\nOrder now: ${directStoreUrl}${isHttpImage ? `\nProduct Image: ${resolvedImg}` : ''}`;
 
         const result = await sendStoreEmailViaBrevo({
             toEmails: combinedRecipients,
@@ -1241,17 +1241,17 @@ app.post('/api/store/report-fake-payment', async (req, res) => {
                     </p>
                     ${attachmentBlock}
                     <p style="margin:0 0 12px 0; color:#6E5D52;">
-                        If you completed the payment via UPI, please reply to <strong>hoknex.in@gmail.com</strong> with a clear, unedited transaction receipt/UTR reference so we can verify and process your order smoothly. Submitting invalid or altered payment proofs may result in order cancellation.
+                        If you completed the payment via UPI, please reply to <strong>support@hoknex.com</strong> with a clear, unedited transaction receipt/UTR reference so we can verify and process your order smoothly. Submitting invalid or altered payment proofs may result in order cancellation.
                     </p>
                     <div style="margin-top:20px; padding-top:14px; border-top:1px solid #E2DBD0; font-size:12px; color:#6E5D52;">
                         Warm regards,<br>
-                        <strong style="color:#2C1E16;">Hoknex Official Store Team</strong> • hoknex.in@gmail.com
+                        <strong style="color:#2C1E16;">Hoknex Official Store Team</strong> • Support@hoknex.com
                     </div>
                 </div>
             </div>
         `;
 
-        const textContent = `Hoknex Official Store (hoknex.in@gmail.com)\n\nHello ${safeName},\n\nWe could not verify the payment screenshot for Order #${safeOrderId}. Please reply to hoknex.in@gmail.com with a valid payment receipt or UTR details.\n${safeProofUrl ? `Submitted Proof: ${safeProofUrl}` : ''}`;
+        const textContent = `Hoknex Official Store (noreply@hoknex.com)\n\nHello ${safeName},\n\nWe could not verify the payment screenshot for Order #${safeOrderId}. Please reply to support@hoknex.com with a valid payment receipt or UTR details.\n${safeProofUrl ? `Submitted Proof: ${safeProofUrl}` : ''}`;
 
         const result = await sendStoreEmailViaBrevo({
             toEmails: [customerEmail],
@@ -3868,7 +3868,7 @@ app.post('/api/send-otp', async (req, res) => {
                 'content-type': 'application/json'
             },
             body: JSON.stringify({
-                sender: { name: "Hoknex Platform", email: "hoknex.in@gmail.com" },
+                sender: { name: "Hoknex Platform", email: "noreply@hoknex.com" },
                 to: [{ email: email, name: name }],
                 subject: "Hoknex Account Verification",
                 textContent: `Hello ${name},\n\nYour secure 6-digit verification code for Hoknex is: ${otp}\n\nIt will expire soon.`
