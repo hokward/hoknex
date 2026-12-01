@@ -10,6 +10,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const crypto = require('crypto');
 
 const OrganizerApp = require('./models/OrganizerApp');
 const User = require('./models/User');
@@ -3835,9 +3836,6 @@ app.post('/api/study', async (req, res) => {
 });
 
 // --- BREVO HTTP API OTP ROUTE (Bypasses Render SMTP Blocking) ---
-const crypto = require('crypto');
-
-// --- HARDENED BREVO HTTP API OTP SYSTEM ---
 const otpStore = new Map();
 
 const OTP_EXPIRY_MS = 5 * 60 * 1000;      // 5 minutes validity
@@ -3904,21 +3902,26 @@ function buildOtpEmailHtml(name, otp, expiryMinutes) {
                 Verify Your Identity
               </h2>
               <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #94a3b8;">
-                Hi <strong style="color: #f8fafc;">${safeName}</strong>, we received a request to create and verify your <strong style="color: #f8fafc;">Hoknex</strong> account. Enter the one-time verification code below to continue:
+                Hi <strong style="color: #f8fafc;">${safeName}</strong>, we received a request to create and verify your <strong style="color: #f8fafc;">Hoknex</strong> account. Enter or copy the one-time verification code below to continue:
               </p>
             </td>
           </tr>
 
-          <!-- Big OTP Box -->
+          <!-- Big OTP Box + 1-Tap Copy & Auto-Fill -->
           <tr>
             <td style="padding: 0 36px 24px 36px; text-align: center;">
-              <div style="background-color: #070b0e; border: 1.5px solid #14C8C8; border-radius: 12px; padding: 24px 16px;">
-                <span style="display: block; font-family: 'Courier New', Courier, monospace; font-size: 40px; font-weight: 800; letter-spacing: 10px; color: #14C8C8; padding-left: 10px;">
+              <div style="background-color: #070b0e; border: 1.5px solid #14C8C8; border-radius: 14px; padding: 22px 16px;">
+                <span style="display: block; font-family: 'Courier New', Courier, monospace; font-size: 40px; font-weight: 800; letter-spacing: 10px; color: #14C8C8; padding-left: 10px; -webkit-user-select: all; user-select: all;">
                   ${otp}
                 </span>
+                <div style="margin-top: 14px;">
+                  <a href="https://hoknex.com/?otp=${otp}#auth-box" style="display: inline-block; background: linear-gradient(135deg, #14C8C8 0%, #0F8F9A 100%); color: #081C24; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; text-decoration: none; padding: 9px 18px; border-radius: 9px;">
+                    📋 Copy &amp; Auto-Fill Code (${otp})
+                  </a>
+                </div>
               </div>
               <p style="margin: 12px 0 0 0; font-size: 13px; color: #94a3b8;">
-                This code will expire in <strong style="color: #f8fafc;">${expiryMinutes} minutes</strong>.
+                Tap the code above to select &amp; copy, or click the button to open Hoknex. Expires in <strong style="color: #f8fafc;">${expiryMinutes} minutes</strong>.
               </p>
             </td>
           </tr>
