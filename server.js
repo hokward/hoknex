@@ -4148,6 +4148,149 @@ app.post('/api/verify-otp', async (req, res) => {
     }
 });
 
+// --- FORGOT PASSWORD & OTP RESET ROUTES ---
+const passwordResetStore = new Map();
+
+setInterval(() => {
+    const now = Date.now();
+    for (const [email, record] of passwordResetStore.entries()) {
+        if (now > record.expiresAt) {
+            passwordResetStore.delete(email);
+        }
+    }
+}, 2 * 60 * 1000);
+
+app.post('/api/forgot-password', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').trim().toLowerCase();
+        if (!email) {
+            return res.status(400).json({ error: 'Please enter your registered email address.' });
+        }
+
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(404).json({ error: 'No Hoknex account found with this email address.' });
+        }
+
+        const now = Date.now();
+        const existing = passwordResetStore.get(email);
+        if (existing && now < existing.resendAvailableAt) {
+            const waitSeconds = Math.ceil((existing.resendAvailableAt - now) / 1000);
+            return res.status(429).json({
+                error: `Please wait ${waitSeconds}s before requesting another reset code.`
+            });
+        }
+
+        const otp = crypto.randomInt(100000, 1000000).toString();
+        const otpHash = hashOtp(email, otp);
+
+        passwordResetStore.set(email, {
+            otpHash,
+            expiresAt: now + OTP_EXPIRY_MS,
+            resendAvailableAt: now + RESEND_COOLDOWN_MS,
+            attempts: 0
+        });
+
+        const expiryMinutes = Math.round(OTP_EXPIRY_MS / 60000);
+        const apiKey = process.env.BREVO_API_KEY;
+
+        if (!apiKey) {
+            console.log(`🔑 [DEV FALLBACK] Password Reset OTP for ${email}: ${otp}`);
+            return res.json({ success: true, message: 'Password reset code generated!' });
+        }
+
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'accept': 'application/json',
+                'api-key': apiKey,
+                'content-type': 'application/json'
+            },
+            body: JSON.stringify({
+                sender: { name: "Hoknex", email: "noreply@hoknex.com" },
+                to: [{ email, name: user.name || user.username }],
+                subject: `${otp} is your Hoknex password reset code`,
+                htmlContent: buildOtpEmailHtml(user.name || user.username, otp, expiryMinutes),
+                textContent: `Hello ${user.name || user.username},\n\nYour Hoknex password reset code is: ${otp}\n\nThis code expires in ${expiryMinutes} minutes. Never share this code with anyone.\n\n© 2026 Hoknex. All rights reserved.`
+            })
+        });
+
+        if (response.ok) {
+            return res.json({ success: true, message: 'Password reset code sent to your email!' });
+        }
+
+        const errData = await response.json().catch(() => ({}));
+        console.error('Brevo Reset Email Error:', errData);
+        return res.status(502).json({ error: 'Failed to send password reset email. Please try again.' });
+    } catch (err) {
+        console.error('Forgot Password Error:', err);
+        return res.status(500).json({ error: 'Server error while sending reset code.' });
+    }
+});
+
+app.post('/api/reset-password', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').trim().toLowerCase();
+        const submittedOtp = String(req.body.otp || '').trim();
+        const newPassword = String(req.body.newPassword || '');
+
+        if (!email || !submittedOtp || newPassword.length < 6) {
+            return res.status(400).json({
+                error: 'Valid email, 6-digit OTP, and a new password (at least 6 characters) are required.'
+            });
+        }
+
+        const record = passwordResetStore.get(email);
+        if (!record || Date.now() > record.expiresAt) {
+            passwordResetStore.delete(email);
+            return res.status(400).json({ error: 'Reset code has expired or is invalid. Request a new code.' });
+        }
+
+        if (record.attempts >= MAX_OTP_ATTEMPTS) {
+            passwordResetStore.delete(email);
+            return res.status(429).json({ error: 'Too many failed attempts. Please request a new reset code.' });
+        }
+
+        const submittedHash = hashOtp(email, submittedOtp);
+        const isMatch = crypto.timingSafeEqual(
+            Buffer.from(record.otpHash, 'hex'),
+            Buffer.from(submittedHash, 'hex')
+        );
+
+        if (!isMatch) {
+            record.attempts += 1;
+            const remaining = MAX_OTP_ATTEMPTS - record.attempts;
+            if (remaining <= 0) {
+                passwordResetStore.delete(email);
+                return res.status(429).json({ error: 'Too many failed attempts. Please request a new reset code.' });
+            }
+            return res.status(400).json({
+                error: `Incorrect reset code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`
+            });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+        const updatedUser = await User.findOneAndUpdate(
+            { email },
+            { password: hashedPassword },
+            { new: true }
+        );
+
+        passwordResetStore.delete(email);
+
+        if (!updatedUser) {
+            return res.status(404).json({ error: 'Account not found.' });
+        }
+
+        return res.json({ success: true, message: 'Password updated successfully!' });
+    } catch (err) {
+        console.error('Reset Password Error:', err);
+        return res.status(500).json({ error: 'Server error while updating password.' });
+    }
+});
+
 const PORT = process.env.PORT || 5000;
 
 // ✅ Render Standalone Server Listener
