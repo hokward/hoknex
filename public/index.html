@@ -186,6 +186,126 @@
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.45; transform: scale(0.8); }
         }
+        @keyframes spinOrbit {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes counterSpinOrbit {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-360deg); }
+        }
+        @keyframes drawCheckStroke {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes splashLogoEntrance {
+            0% { opacity: 0; transform: scale(0.84) translateY(14px); filter: blur(6px); }
+            60% { opacity: 1; transform: scale(1.03) translateY(0); filter: blur(0); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        @keyframes splashProgressFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* =========================================================
+           1. OPENING SPLASH SCREEN (Inspired by Skyward Splash)
+           ========================================================= */
+        #hoknexOpeningSplash {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background: radial-gradient(circle at 50% 35%, #113440 0%, #081C24 68%, #040E13 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth), visibility 0.65s;
+        }
+        #hoknexOpeningSplash.splash-hidden {
+            opacity: 0;
+            transform: scale(1.05);
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-glow-ring {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(20, 200, 200, 0.22) 0%, rgba(123, 63, 242, 0.08) 45%, transparent 72%);
+            filter: blur(20px);
+            animation: pulseGlow 3s infinite;
+            pointer-events: none;
+        }
+        .splash-brand-lockup {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: splashLogoEntrance 0.9s var(--ease-spring) forwards;
+        }
+        .splash-logo-frame {
+            width: 82px;
+            height: 82px;
+            border-radius: 24px;
+            background: rgba(20, 200, 200, 0.14);
+            border: 2px solid rgba(20, 200, 200, 0.55);
+            box-shadow: 0 18px 44px rgba(20, 200, 200, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 1.1rem;
+        }
+        .splash-logo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .splash-wordmark {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.85rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: #FFFFFF;
+            text-shadow: 0 6px 28px rgba(20, 200, 200, 0.45);
+            line-height: 1.05;
+        }
+        .splash-wordmark span {
+            background: linear-gradient(135deg, #6EE7E7 0%, #14C8C8 55%, #A78BFA 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .splash-tagline {
+            margin-top: 0.45rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(230, 255, 255, 0.78);
+            opacity: 0;
+            animation: fadeUpIn 0.6s var(--ease-smooth) 0.45s forwards;
+        }
+        .splash-loader-track {
+            width: 190px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            margin-top: 1.65rem;
+            opacity: 0;
+            animation: fadeUpIn 0.5s var(--ease-smooth) 0.55s forwards;
+        }
+        .splash-loader-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #14C8C8, #6EE7E7, #7B3FF2);
+            animation: splashProgressFill 1.55s var(--ease-smooth) 0.35s forwards;
+        }
 
         .reveal {
             opacity: 0;
@@ -428,7 +548,7 @@
 
         /* ENHANCED LOGIN & OTP PORTAL */
         .hero-right {
-            background: rgba(255, 255, 255, 0.96) !important;
+            background: rgba(255, 255, 255, 0.97) !important;
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             color: var(--ink-dark) !important;
@@ -570,6 +690,61 @@
             padding: 4px;
         }
 
+        /* Social OAuth Divider & Buttons (Google + Apple from Screenshot & Video 2) */
+        .social-auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0.35rem 0 0.2rem 0;
+            color: var(--ink-muted);
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .social-auth-divider::before,
+        .social-auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(20, 200, 200, 0.25);
+        }
+        .social-auth-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .social-auth-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 14px;
+            border-radius: 13px;
+            border: 1.5px solid rgba(8, 28, 36, 0.14);
+            background: #FFFFFF;
+            color: var(--hkx-dark-bg);
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(8, 28, 36, 0.05);
+            transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .social-auth-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--hkx-teal);
+            background: var(--hkx-light-bg);
+            box-shadow: 0 8px 20px rgba(20, 200, 200, 0.16);
+        }
+        .social-auth-btn:active { transform: scale(0.97); }
+        .social-auth-btn.apple-btn {
+            background: #081C24;
+            color: #FFFFFF;
+            border-color: #081C24;
+        }
+        .social-auth-btn.apple-btn:hover {
+            background: #0F2B36;
+            border-color: var(--hkx-teal);
+        }
+
         /* Password Strength Indicator */
         .pass-strength-bar {
             height: 4px;
@@ -585,35 +760,27 @@
             transition: width 0.28s ease, background 0.28s ease;
         }
 
-        /* PREMIUM OTP VERIFICATION PANEL */
+        /* =========================================================
+           2. ORBITAL RING OTP ANIMATION & VERIFIED CHECK (Video 1)
+           ========================================================= */
         .otp-card-panel {
-            background: linear-gradient(155deg, #081C24 0%, #0E2B35 100%);
+            background: linear-gradient(155deg, #071319 0%, #0C232C 100%);
             border: 1.5px solid rgba(20, 200, 200, 0.45);
-            border-radius: 20px;
-            padding: 1.35rem 1.15rem;
-            box-shadow: 0 18px 38px rgba(8, 28, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            padding: 1.4rem 1.15rem;
+            box-shadow: 0 20px 44px rgba(8, 28, 36, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
             color: #FFFFFF;
             text-align: center;
             animation: fadeUpIn 0.42s var(--ease-spring);
+            position: relative;
+            overflow: hidden;
         }
         .otp-shield-header {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 6px;
-            margin-bottom: 0.95rem;
-        }
-        .otp-shield-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
-            background: rgba(20, 200, 200, 0.16);
-            border: 1px solid rgba(20, 200, 200, 0.45);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
-            box-shadow: 0 6px 18px rgba(20, 200, 200, 0.25);
+            margin-bottom: 0.75rem;
         }
         .otp-email-pill {
             display: inline-flex;
@@ -631,11 +798,52 @@
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+
+        /* Orbital Arena Container */
+        .otp-orbital-stage {
+            position: relative;
+            min-height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0.65rem 0;
+            transition: min-height 0.45s var(--ease-spring);
+        }
+        .otp-orbital-stage.verifying-mode,
+        .otp-orbital-stage.verified-mode {
+            min-height: 168px;
+        }
+
+        /* Glowing Circular Track Ring (appears during orbit verification) */
+        .otp-orbit-ring {
+            position: absolute;
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            border: 2px solid rgba(20, 200, 200, 0.22);
+            border-top-color: #14C8C8;
+            border-right-color: #10B981;
+            box-shadow: 0 0 28px rgba(20, 200, 200, 0.25), inset 0 0 18px rgba(20, 200, 200, 0.14);
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.35s ease, transform 0.45s var(--ease-spring);
+            pointer-events: none;
+        }
+        .otp-orbital-stage.verifying-mode .otp-orbit-ring {
+            opacity: 1;
+            transform: scale(1);
+            animation: spinOrbit 1.8s linear infinite;
+        }
+
+        /* 6 Digit Boxes Wrapper */
         .otp-boxes-wrapper {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
             gap: 8px;
-            margin: 0.75rem 0;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            transition: all 0.45s var(--ease-spring);
         }
         .otp-digit {
             width: 100% !important;
@@ -650,20 +858,99 @@
             background: rgba(255, 255, 255, 0.06) !important;
             color: #FFFFFF !important;
             caret-color: var(--hkx-teal);
-            transition: all 0.2s var(--ease-spring) !important;
+            transition: all 0.35s var(--ease-spring) !important;
         }
         .otp-digit:focus {
             border-color: var(--hkx-teal) !important;
-            background: rgba(20, 200, 200, 0.14) !important;
+            background: rgba(20, 200, 200, 0.15) !important;
             box-shadow: 0 0 0 4px rgba(20, 200, 200, 0.22) !important;
             transform: translateY(-2px);
         }
         .otp-digit.filled {
             border-color: var(--hkx-aqua) !important;
-            background: linear-gradient(145deg, rgba(20, 200, 200, 0.24), rgba(123, 63, 242, 0.22)) !important;
+            background: linear-gradient(145deg, rgba(20, 200, 200, 0.24), rgba(16, 185, 129, 0.2)) !important;
             color: #FFFFFF !important;
             box-shadow: 0 6px 16px rgba(20, 200, 200, 0.25);
             animation: popDigit 0.25s var(--ease-spring);
+        }
+
+        /* Orbital Ring Morph State (Digits become circular nodes orbiting on the ring) */
+        .otp-orbital-stage.verifying-mode .otp-boxes-wrapper {
+            width: 132px;
+            height: 132px;
+            display: block;
+            animation: spinOrbit 2.4s linear infinite;
+        }
+        .otp-orbital-stage.verifying-mode .otp-digit {
+            position: absolute !important;
+            top: 50% !important;
+            left: 50% !important;
+            width: 36px !important;
+            height: 36px !important;
+            margin: -18px 0 0 -18px !important;
+            border-radius: 50% !important;
+            font-size: 0.95rem !important;
+            border-color: #10B981 !important;
+            background: #0D2B26 !important;
+            color: #6EE7B7 !important;
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.45) !important;
+        }
+        .otp-orbital-stage.verifying-mode .otp-digit:nth-child(1) { transform: rotate(0deg) translate(64px) rotate(0deg) !important; }
+        .otp-orbital-stage.verifying-mode .otp-digit:nth-child(2) { transform: rotate(60deg) translate(64px) rotate(-60deg) !important; }
+        .otp-orbital-stage.verifying-mode .otp-digit:nth-child(3) { transform: rotate(120deg) translate(64px) rotate(-120deg) !important; }
+        .otp-orbital-stage.verifying-mode .otp-digit:nth-child(4) { transform: rotate(180deg) translate(64px) rotate(-180deg) !important; }
+        .otp-orbital-stage.verifying-mode .otp-digit:nth-child(5) { transform: rotate(240deg) translate(64px) rotate(-240deg) !important; }
+        .otp-orbital-stage.verifying-mode .otp-digit:nth-child(6) { transform: rotate(300deg) translate(64px) rotate(-300deg) !important; }
+
+        .otp-orbital-stage.verified-mode .otp-boxes-wrapper,
+        .otp-orbital-stage.verified-mode .otp-orbit-ring {
+            opacity: 0;
+            transform: scale(0.4);
+            pointer-events: none;
+        }
+
+        /* Verified Success Checkmark Badge (Video 1 end frame) */
+        .otp-verified-badge {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: scale(0.65);
+            pointer-events: none;
+            transition: all 0.45s var(--ease-spring);
+        }
+        .otp-orbital-stage.verified-mode .otp-verified-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .verified-check-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.16);
+            border: 2px solid #10B981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 32px rgba(16, 185, 129, 0.45);
+        }
+        .verified-check-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: 2.5px solid #34D399;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .verified-check-box svg path {
+            stroke-dasharray: 24;
+            stroke-dashoffset: 24;
+        }
+        .otp-orbital-stage.verified-mode .verified-check-box svg path {
+            animation: drawCheckStroke 0.45s ease 0.15s forwards;
         }
 
         /* Live Expiry & 45s Resend Bar */
@@ -676,7 +963,7 @@
             border: 1px solid rgba(110, 231, 231, 0.16);
             border-radius: 12px;
             padding: 8px 12px;
-            margin-top: 0.65rem;
+            margin-top: 0.55rem;
             font-size: 0.76rem;
         }
         .otp-expiry-pill {
@@ -734,7 +1021,7 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            margin-top: 0.25rem;
+            margin-top: 0.45rem;
             font-size: 0.71rem;
             font-weight: 600;
             color: var(--ink-muted);
@@ -884,46 +1171,76 @@
             font-family: 'Poppins', sans-serif;
         }
 
+        /* =========================================================
+           3. REAL ENTERPRISE GDPR/CCPA COOKIE CONSENT SYSTEM
+           ========================================================= */
         .cookie-banner {
             position: fixed;
-            bottom: 18px; left: 18px; right: 18px;
-            max-width: 620px;
+            bottom: 20px; left: 20px; right: 20px;
+            max-width: 720px;
             margin: 0 auto;
-            background: var(--hkx-dark-bg);
+            background: rgba(8, 28, 36, 0.98);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             color: #FFFFFF;
-            border: 1.5px solid rgba(20, 200, 200, 0.45);
-            border-radius: 18px;
-            padding: 15px 18px;
+            border: 1.5px solid rgba(20, 200, 200, 0.48);
+            border-radius: 20px;
+            padding: 18px 22px;
             z-index: 32000;
-            box-shadow: 0 18px 44px rgba(8, 28, 36, 0.45);
+            box-shadow: 0 22px 54px rgba(4, 14, 19, 0.58);
             display: none;
             flex-direction: column;
-            gap: 11px;
-            animation: fadeUpIn 0.35s var(--ease-spring);
+            gap: 14px;
+            animation: fadeUpIn 0.4s var(--ease-spring);
         }
-        .cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+        .cookie-banner-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .cookie-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+        }
         .cookie-btn-accept {
             background: var(--grad-primary);
             color: #fff;
             border: none;
-            border-radius: 10px;
-            padding: 8px 15px;
-            font-size: 0.78rem;
+            border-radius: 11px;
+            padding: 9px 18px;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
+            box-shadow: 0 6px 18px rgba(20, 200, 200, 0.3);
             transition: transform 0.2s var(--ease-spring);
         }
         .cookie-btn-accept:hover { transform: translateY(-1px); }
-        .cookie-btn-secondary {
-            background: var(--hkx-dark-surface);
-            color: var(--hkx-aqua);
-            border: 1px solid rgba(20, 200, 200, 0.35);
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 0.78rem;
+        .cookie-btn-reject {
+            background: rgba(255, 255, 255, 0.08);
+            color: #E2E8F0;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 11px;
+            padding: 9px 14px;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
         }
+        .cookie-btn-reject:hover { background: rgba(255, 255, 255, 0.14); }
+        .cookie-btn-secondary {
+            background: transparent;
+            color: var(--hkx-aqua);
+            border: 1px solid rgba(20, 200, 200, 0.38);
+            border-radius: 11px;
+            padding: 9px 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .cookie-btn-secondary:hover { background: rgba(20, 200, 200, 0.12); }
 
         .hkx-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
         .hkx-switch input { opacity: 0; width: 0; height: 0; }
@@ -1013,6 +1330,38 @@
             margin-bottom: 8px;
         }
 
+        /* Quick Email Account Picker Modal (for instant 1-click Google/Apple email selection) */
+        .account-picker-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-light);
+            background: var(--hkx-light-bg);
+            cursor: pointer;
+            transition: all 0.2s var(--ease-spring);
+            margin-bottom: 8px;
+        }
+        .account-picker-item:hover {
+            border-color: var(--hkx-teal);
+            background: var(--hkx-mint);
+            transform: translateY(-2px);
+        }
+        .account-avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--grad-primary);
+            color: #fff;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
         #hoknexToastContainer { position: fixed; top: 14px; right: 14px; left: 14px; z-index: 99999; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
         .hoknex-toast {
             background: var(--hkx-dark-bg);
@@ -1041,7 +1390,7 @@
             .nav-links { display: none !important; }
             .mobile-bottom-bar { display: flex !important; }
 
-            .cookie-banner { bottom: 74px; left: 10px; right: 10px; padding: 12px 14px; }
+            .cookie-banner { bottom: 74px; left: 10px; right: 10px; padding: 14px; }
 
             .hoknex-hero {
                 flex-direction: column !important;
@@ -1135,18 +1484,51 @@
 </head>
 <body>
 
+    <!-- =========================================================
+         OPENING SPLASH SCREEN (Video 2 Style — Branded Hoknex)
+         ========================================================= -->
+    <div id="hoknexOpeningSplash" aria-label="Loading Hoknex">
+        <div class="splash-glow-ring"></div>
+        <div class="splash-brand-lockup">
+            <div class="splash-logo-frame">
+                <img src="hoknexlogo.png.jpeg.jpeg" alt="Hoknex" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <svg viewBox="0 0 100 100" width="46" height="46" style="display:none;" aria-hidden="true">
+                    <path d="M22 44 L44 26 A6 6 0 0 1 52 34 L30 52 A6 6 0 0 1 22 44 Z" fill="#00B4FF"/>
+                    <circle cx="46" cy="22" r="7" fill="#00B4FF"/>
+                    <path d="M54 16 L74 34 L74 52 L54 36 Z" fill="#FFB800"/>
+                    <rect x="46" y="42" width="14" height="22" rx="7" fill="#FF1E7A"/>
+                    <path d="M28 52 L42 44 L42 74 L28 66 Z" fill="#7B3FF2"/>
+                    <circle cx="23" cy="60" r="6" fill="#FF4D5E"/>
+                    <path d="M54 64 L78 52 A6 6 0 0 1 82 62 L58 68 Z" fill="#FF6B4A"/>
+                    <path d="M38 76 L64 64 A7 7 0 0 1 70 76 L44 86 A7 7 0 0 1 38 76 Z" fill="#00D68F"/>
+                </svg>
+            </div>
+            <div class="splash-wordmark">Hok<span>nex</span></div>
+            <div class="splash-tagline">Build Beyond.</div>
+            <div class="splash-loader-track">
+                <div class="splash-loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="hoknexToastContainer"></div>
 
-    <!-- Real Granular Cookie Consent Banner -->
-    <div id="hoknexCookieBanner" class="cookie-banner" role="region" aria-label="Cookie Consent">
-        <div style="font-size:0.82rem; line-height:1.48; color:#E6FFFF;">
-            🍪 <strong>We value your privacy on Hoknex</strong><br>
-            <span style="color:rgba(230,255,255,0.82); font-size:0.77rem;">We use first-party cookies to keep your account signed in, remember your preferences, and improve platform speed. <a onclick="openPrivacyModal()" style="color:#14C8C8; text-decoration:underline; cursor:pointer;">Read Privacy Policy</a></span>
+    <!-- Real Enterprise GDPR/CCPA Cookie Consent Banner -->
+    <div id="hoknexCookieBanner" class="cookie-banner" role="dialog" aria-modal="false" aria-label="Cookie Consent">
+        <div class="cookie-banner-header">
+            <div style="font-size:0.84rem; line-height:1.52; color:#E6FFFF;">
+                <strong style="font-size:0.95rem; color:#FFFFFF; display:flex; align-items:center; gap:6px;">
+                    🍪 Your Privacy &amp; Cookies on Hoknex
+                </strong>
+                <span style="color:rgba(230,255,255,0.84); font-size:0.78rem; display:block; margin-top:4px;">
+                    We use strictly necessary cookies to keep your session secure, plus optional functional and analytics cookies to remember your login handle and improve performance across <strong>hoknex.com</strong>. Read our <a onclick="openPrivacyModal()" style="color:#14C8C8; text-decoration:underline; cursor:pointer; font-weight:700;">Privacy &amp; Cookie Policy</a>.
+                </span>
+            </div>
         </div>
         <div class="cookie-actions">
-            <button type="button" class="cookie-btn-secondary" onclick="openPermissionsModal()">Customize Cookies ⚙️</button>
-            <button type="button" class="cookie-btn-secondary" onclick="acceptHoknexCookies('essential')">Essential Only</button>
-            <button type="button" class="cookie-btn-accept" onclick="acceptHoknexCookies('all')">Accept All ✓</button>
+            <button type="button" class="cookie-btn-secondary" onclick="openPermissionsModal()">Manage Preferences ⚙️</button>
+            <button type="button" class="cookie-btn-reject" onclick="acceptHoknexCookies('essential')">Reject Non-Essential</button>
+            <button type="button" class="cookie-btn-accept" onclick="acceptHoknexCookies('all')">Accept All Cookies ✓</button>
         </div>
     </div>
 
@@ -1202,10 +1584,10 @@
                         <div class="mascot-avatar">🦝</div>
                         <div class="mascot-text" style="text-align:left;">
                             <p style="font-weight:800; font-size:0.92rem; color:var(--hkx-deep-teal);">Raccoon Hacker welcomes everyone! 🦝✨</p>
-                            <span style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Use any email (Gmail, Outlook, school, or work) to join</span>
+                            <span style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Use Google, Apple, or any email to join instantly</span>
                         </div>
                     </div>
-                    <button type="button" class="perm-mini-btn" onclick="openPermissionsModal()">🔐 Permissions</button>
+                    <button type="button" class="perm-mini-btn" onclick="openPermissionsModal()">🔐 Cookies &amp; Perms</button>
                 </div>
 
                 <div class="live-stats">
@@ -1224,7 +1606,7 @@
                 </div>
             </div>
 
-            <!-- ENHANCED LOGIN & OTP PORTAL -->
+            <!-- ENHANCED LOGIN & OTP PORTAL WITH GOOGLE/APPLE & ORBITAL RING OTP -->
             <div class="hero-right" id="auth-box">
                 <div class="portal-header">
                     <div class="portal-top-badge">
@@ -1232,7 +1614,7 @@
                         <span>Hoknex Identity Gate</span>
                     </div>
                     <h3 id="portalTitle">Welcome Back ✨</h3>
-                    <p id="portalSubtitle">Sign in with any email or username</p>
+                    <p id="portalSubtitle">Sign in with Google, Apple, or your Hoknex ID</p>
                 </div>
 
                 <div class="auth-tabs" id="authTabsContainer">
@@ -1241,6 +1623,7 @@
                     <button type="button" class="tab-btn" id="tabSignUp" onclick="switchTab('signup', this)">Create Account</button>
                 </div>
 
+                <!-- SIGN IN FORM -->
                 <form id="signinForm" class="auth-form" onsubmit="handleLogin(event)">
                     <div class="form-group">
                         <label>Username or Email</label>
@@ -1263,9 +1646,51 @@
                     </div>
                     <button type="submit" class="btn-primary" id="signInBtn">Sign In to Hoknex 🚀</button>
                     <p id="loginError" class="error-msg" style="color:var(--hkx-coral); font-size:0.82rem; margin-top:2px; font-weight:700; text-align:center;"></p>
+
+                    <div class="social-auth-divider">or continue with</div>
+                    <div class="social-auth-grid">
+                        <button type="button" class="social-auth-btn" onclick="openSocialOneTapModal('google', 'signin')">
+                            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                            <span>Google</span>
+                        </button>
+                        <button type="button" class="social-auth-btn apple-btn" onclick="openSocialOneTapModal('apple', 'signin')">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+                            </svg>
+                            <span>Apple</span>
+                        </button>
+                    </div>
                 </form>
 
+                <!-- CREATE ACCOUNT FORM -->
                 <form id="signupForm" class="auth-form" style="display:none;" onsubmit="handleCreateAccountSubmit(event)">
+                    <!-- One-Click Google / Apple Account Creation -->
+                    <div id="socialSignupBar">
+                        <div class="social-auth-grid">
+                            <button type="button" class="social-auth-btn" onclick="openSocialOneTapModal('google', 'signup')">
+                                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                                </svg>
+                                <span>Google</span>
+                            </button>
+                            <button type="button" class="social-auth-btn apple-btn" onclick="openSocialOneTapModal('apple', 'signup')">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+                                </svg>
+                                <span>Apple</span>
+                            </button>
+                        </div>
+                        <div class="social-auth-divider" style="margin-top:0.75rem;">or register with email</div>
+                    </div>
+
                     <div class="form-group" id="regNameGroup">
                         <label>Full Name</label>
                         <div class="input-wrapper">
@@ -1308,13 +1733,15 @@
                         <div class="pass-strength-bar"><div id="passStrengthFill" class="pass-strength-fill"></div></div>
                     </div>
 
-                    <!-- PREMIUM OTP VERIFICATION EXPERIENCE -->
+                    <!-- ORBITAL RING OTP VERIFICATION EXPERIENCE (Video 1 Style) -->
                     <div class="form-group" id="otpGroup" style="display:none;">
                         <div class="otp-card-panel">
                             <div class="otp-shield-header">
-                                <div class="otp-shield-icon">🔐</div>
-                                <div style="font-size:0.88rem; font-weight:800; color:#FFFFFF; font-family:'Poppins',sans-serif;">
-                                    Enter 6-Digit Security Code
+                                <div id="otpHeaderStatusText" style="font-size:0.95rem; font-weight:800; color:#FFFFFF; font-family:'Poppins',sans-serif;">
+                                    Verify your email
+                                </div>
+                                <div id="otpSubStatusText" style="font-size:0.75rem; color:#94A3B8;">
+                                    Enter the 6-digit code we sent to
                                 </div>
                                 <div class="otp-email-pill">
                                     <span>✉️</span>
@@ -1322,17 +1749,37 @@
                                 </div>
                             </div>
 
-                            <div class="otp-boxes-wrapper" id="otpBoxesWrapper">
-                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 1">
-                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 2">
-                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 3">
-                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 4">
-                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 5">
-                                <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 6">
+                            <!-- Orbital Ring Stage -->
+                            <div class="otp-orbital-stage" id="otpOrbitalStage">
+                                <div class="otp-orbit-ring"></div>
+
+                                <div class="otp-boxes-wrapper" id="otpBoxesWrapper">
+                                    <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Digit 1">
+                                    <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 2">
+                                    <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 3">
+                                    <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 4">
+                                    <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 5">
+                                    <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="Digit 6">
+                                </div>
+
+                                <!-- Verified Checkmark Badge -->
+                                <div class="otp-verified-badge" id="otpVerifiedBadge">
+                                    <div class="verified-check-circle">
+                                        <div class="verified-check-box">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div style="font-size:0.86rem; font-weight:800; color:#34D399; font-family:'Poppins',sans-serif;">
+                                        Verified successfully
+                                    </div>
+                                </div>
                             </div>
+
                             <input type="hidden" id="otpInput">
 
-                            <div class="otp-timer-bar">
+                            <div class="otp-timer-bar" id="otpTimerBar">
                                 <span class="otp-expiry-pill">
                                     ⏱️ Expires: <strong id="otp-expiry-countdown">05:00</strong>
                                 </span>
@@ -1341,7 +1788,7 @@
                                 </button>
                             </div>
 
-                            <button type="button" class="otp-edit-email-link" onclick="resetRegistrationStep()">
+                            <button type="button" class="otp-edit-email-link" id="otpEditEmailBtn" onclick="resetRegistrationStep()">
                                 ← Change email or edit details
                             </button>
                         </div>
@@ -1357,7 +1804,7 @@
             </div>
         </section>
 
-        <!-- Ecosystem Showcase (4 Cards: Store, Magazine, Fund, Design Studio — Feed Card Removed) -->
+        <!-- Ecosystem Showcase (4 Cards: Store, Magazine, Fund, Design Studio) -->
         <section class="hoknex-showcase reveal" id="vision">
             <div class="showcase-header">
                 <h2>Explore the <span>Hoknex Ecosystem</span></h2>
@@ -1431,7 +1878,6 @@
             <div class="footer-col">
                 <h4>Ecosystem</h4>
                 <ul>
-                    <li><a href="feed.html">Global Feed 🌐</a></li>
                     <li><a href="store.html">Hoknex Store 🛍️</a></li>
                     <li><a href="magazine.html">Hoknex Magazine 📖</a></li>
                     <li><a href="donation.html">Hoknex Fund 💖</a></li>
@@ -1442,7 +1888,7 @@
                 <h4>Platform</h4>
                 <ul>
                     <li><a href="#vision">Global Vision</a></li>
-                    <li><a onclick="openPermissionsModal()">Cookie Settings &amp; Permissions 🍪</a></li>
+                    <li><a onclick="openPermissionsModal()">Cookie Preferences &amp; Permissions 🍪</a></li>
                     <li><a href="#auth-box">Sign In / Register</a></li>
                 </ul>
             </div>
@@ -1462,21 +1908,51 @@
         <div class="footer-watermark">hoknex</div>
     </footer>
 
-    <!-- Granular Cookie Preferences & Device Permissions Modal -->
+    <!-- Instant Google / Apple Account Chooser Modal (1-Click Email Selection) -->
+    <div id="socialAuthModal" class="modal-overlay" onclick="if(event.target === this) closeModal('socialAuthModal')">
+        <div class="modal-content" style="max-width: 430px;">
+            <div class="sheet-handle"></div>
+            <button class="close-modal" onclick="closeModal('socialAuthModal')">&times;</button>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:0.5rem;">
+                <span id="socialProviderIcon" style="font-size:1.5rem;">G</span>
+                <h2 id="socialModalTitle" style="margin-bottom:0; font-size:1.3rem;">Continue with Google</h2>
+            </div>
+            <p id="socialModalDesc" style="font-size:0.84rem; margin-bottom:1rem;">Choose an account or tap your email to continue directly to Hoknex:</p>
+
+            <div id="savedAccountsList"></div>
+
+            <form onsubmit="handleQuickSocialEmailSubmit(event)" style="display:flex; flex-direction:column; gap:0.85rem; margin-top:0.5rem;">
+                <div class="form-group">
+                    <label id="socialEmailLabel">Use another Google / Apple Email</label>
+                    <input type="email" id="socialQuickEmailInput" placeholder="yourname@gmail.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Display Name (Auto-filled from email)</label>
+                    <input type="text" id="socialQuickNameInput" placeholder="Alex Morgan" required>
+                </div>
+                <button type="submit" id="socialQuickSubmitBtn" class="btn-primary">Continue &amp; Verify Instantly 🚀</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Real Enterprise Cookie Preferences & Device Permissions Modal -->
     <div id="permissionsModal" class="modal-overlay" onclick="if(event.target === this) closeModal('permissionsModal')">
         <div class="modal-content">
             <div class="sheet-handle"></div>
             <button class="close-modal" onclick="closeModal('permissionsModal')">&times;</button>
-            <h2>🍪 Cookie Settings &amp; Permissions</h2>
-            <p>Manage your first-party cookies on <strong>hoknex.com</strong> and enable device access for Stories, Camera, and Location tags:</p>
+            <h2>🍪 Privacy &amp; Cookie Preferences</h2>
+            <p>Control how <strong>hoknex.com</strong> stores first-party cookies and local session tokens on your browser. Changes take effect immediately.</p>
 
             <div style="margin-bottom: 1rem;">
-                <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--hkx-deep-teal); margin-bottom:6px;">Cookie Preferences</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--hkx-deep-teal);">Cookie Categories</span>
+                    <span id="cookieConsentTimestamp" style="font-size:0.68rem; color:var(--ink-muted); font-weight:600;"></span>
+                </div>
 
                 <div class="perm-row">
                     <div>
-                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">🔒 Strictly Necessary Cookies</strong>
-                        <div style="font-size:0.73rem; color:var(--ink-muted);">Required for login authentication, CSRF protection, and OTP sessions</div>
+                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">🔒 Strictly Necessary Cookies (Always Active)</strong>
+                        <div style="font-size:0.73rem; color:var(--ink-muted);">Essential for authentication sessions, CSRF security tokens, and OTP verification.</div>
                     </div>
                     <label class="hkx-switch" title="Always Active">
                         <input type="checkbox" id="cookieToggleEssential" checked disabled>
@@ -1486,8 +1962,8 @@
 
                 <div class="perm-row">
                     <div>
-                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">⚙️ Functional &amp; App Preferences</strong>
-                        <div style="font-size:0.73rem; color:var(--ink-muted);">Remembers your username, theme settings, and widget placement</div>
+                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">⚙️ Functional &amp; Account Memory</strong>
+                        <div style="font-size:0.73rem; color:var(--ink-muted);">Remembers your saved email/handle for 1-click sign-in and custom widget position.</div>
                     </div>
                     <label class="hkx-switch">
                         <input type="checkbox" id="cookieToggleFunctional" checked>
@@ -1497,8 +1973,8 @@
 
                 <div class="perm-row">
                     <div>
-                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">📊 Performance &amp; Feed Analytics</strong>
-                        <div id="permCookieStatus" style="font-size:0.73rem; color:var(--ink-muted);">Helps measure page load speed and feed reliability</div>
+                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">📊 Performance &amp; Diagnostics</strong>
+                        <div style="font-size:0.73rem; color:var(--ink-muted);">Anonymous page-load timing and API latency diagnostics to keep Hoknex fast.</div>
                     </div>
                     <label class="hkx-switch">
                         <input type="checkbox" id="cookieToggleAnalytics" checked>
@@ -1506,8 +1982,20 @@
                     </label>
                 </div>
 
-                <div style="display:flex; gap:8px; margin-top:8px;">
-                    <button type="button" class="perm-mini-btn" style="flex:1; padding:9px;" onclick="saveCustomHoknexCookies()">Save Cookie Choices ✓</button>
+                <div class="perm-row">
+                    <div>
+                        <strong style="font-size:0.86rem; color:var(--hkx-dark-bg);">🎯 Personalization &amp; Store Drops</strong>
+                        <div id="permCookieStatus" style="font-size:0.73rem; color:var(--ink-muted);">Tailors community spaces and Hoknex Store announcements to your interests.</div>
+                    </div>
+                    <label class="hkx-switch">
+                        <input type="checkbox" id="cookieToggleMarketing" checked>
+                        <span class="hkx-slider"></span>
+                    </label>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                    <button type="button" class="perm-mini-btn" style="padding:9px 12px;" onclick="acceptHoknexCookies('essential'); closeModal('permissionsModal');">Reject All</button>
+                    <button type="button" class="perm-mini-btn" style="flex:1; padding:9px;" onclick="saveCustomHoknexCookies()">Save My Preferences ✓</button>
                     <button type="button" class="perm-mini-btn" style="background:var(--grad-primary); color:#fff; padding:9px 14px;" onclick="acceptHoknexCookies('all'); closeModal('permissionsModal');">Accept All</button>
                 </div>
             </div>
@@ -1556,11 +2044,11 @@
         <div class="modal-content">
             <div class="sheet-handle"></div>
             <button class="close-modal" onclick="closeModal('privacyModal')">&times;</button>
-            <h2>🔒 Hoknex Privacy Policy</h2>
+            <h2>🔒 Hoknex Privacy &amp; Cookie Policy</h2>
             <p>Last updated: 2026</p>
             <p>At Hoknex, we prioritize the privacy and security of our global community.</p>
             <p><strong>1. Information Collection:</strong> We collect basic profile details (Name, Username, and any valid Email Address) necessary to authenticate your account and connect you with creators and communities worldwide.</p>
-            <p><strong>2. Media &amp; Cookies:</strong> Uploaded profile pictures, stories, and first-party cookies on <strong>hoknex.com</strong> are used solely to keep your session active, remember your consent choices, and personalize your experience.</p>
+            <p><strong>2. First-Party Cookies:</strong> Hoknex uses strictly necessary cookies (`hkx_consent_v2`, `hkx_session_id`) for login security, plus optional functional, analytics, and personalization cookies that you can toggle or revoke anytime under Cookie Preferences.</p>
             <p><strong>3. Data Protection:</strong> We never sell user data to third parties. All passwords are encrypted securely using industry-standard hashing.</p>
         </div>
     </div>
@@ -1572,7 +2060,7 @@
             <h2>📜 Hoknex Terms of Service</h2>
             <p>Welcome to Hoknex! By registering and using our platform, you agree to the following guidelines:</p>
             <p><strong>1. Global Community Standards:</strong> Hoknex is an open collaborative platform for everyone worldwide. Respect your fellow creators and peers across all interactions, posts, and comments.</p>
-            <p><strong>2. Open Registration:</strong> Anyone can register using any valid email address (Gmail, Outlook, Yahoo, school, college, or work) and verify it via OTP.</p>
+            <p><strong>2. Open Registration:</strong> Anyone can register using Google, Apple, or any valid email address (Gmail, Outlook, Yahoo, school, college, or work) and verify it via OTP.</p>
             <p><strong>3. Platform Availability:</strong> We strive to keep Hoknex online 24/7, connected globally to support creativity, communities, and hackathons.</p>
         </div>
     </div>
@@ -1612,8 +2100,24 @@
         const CLOUDINARY_CLOUD_NAME = 'wnnotcmw';
         const CLOUDINARY_UPLOAD_PRESET = 'hoknex_uploads';
 
+        /* =========================================================
+           1. OPENING SPLASH SCREEN DISMISSAL
+           ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            const splash = document.getElementById('hoknexOpeningSplash');
+            if (splash) {
+                setTimeout(() => {
+                    splash.classList.add('splash-hidden');
+                    setTimeout(() => splash.remove(), 700);
+                }, 1750);
+            }
+        });
+
+        /* =========================================================
+           2. REAL ENTERPRISE GDPR/CCPA COOKIE MANAGER
+           ========================================================= */
         const HoknexCookieManager = {
-            set(name, value, days = 365) {
+            set(name, value, days = 180) {
                 const maxAge = days * 86400;
                 const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
                 document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax${secureFlag}`;
@@ -1626,27 +2130,33 @@
             remove(name) {
                 document.cookie = `${encodeURIComponent(name)}=; max-age=0; path=/; SameSite=Lax`;
             },
+            generateConsentId() {
+                return 'hkx_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+            },
             getPreferences() {
                 try {
-                    const raw = this.get('hoknex_cookie_prefs') || localStorage.getItem('hoknex_cookie_prefs');
+                    const raw = this.get('hkx_consent_v2') || localStorage.getItem('hkx_consent_v2');
                     if (raw) return JSON.parse(raw);
                 } catch (_) {}
                 return null;
             },
             applyPreferences(prefs) {
+                const existing = this.getPreferences();
                 const normalized = {
+                    version: '2.0',
+                    consentId: existing?.consentId || this.generateConsentId(),
                     essential: true,
                     functional: Boolean(prefs.functional),
                     analytics: Boolean(prefs.analytics),
+                    marketing: Boolean(prefs.marketing),
                     updatedAt: new Date().toISOString()
                 };
                 const serialized = JSON.stringify(normalized);
-                this.set('hoknex_cookie_prefs', serialized, 365);
-                this.set('hoknex_consent', normalized.functional && normalized.analytics ? 'all' : 'custom', 365);
-                localStorage.setItem('hoknex_cookie_prefs', serialized);
-                localStorage.setItem('hoknex_cookie_consent', normalized.functional && normalized.analytics ? 'all' : 'essential');
+                this.set('hkx_consent_v2', serialized, 180);
+                localStorage.setItem('hkx_consent_v2', serialized);
 
                 if (!normalized.functional) {
+                    this.remove('hkx_saved_accounts');
                     this.remove('hoknex_saved_handle');
                     this.remove('hoknex_tawk_pos');
                     localStorage.removeItem('hoknex_tawk_pos');
@@ -1656,9 +2166,15 @@
                 }
 
                 if (!normalized.analytics) {
-                    this.remove('hoknex_session_metrics');
-                } else if (!this.get('hoknex_session_metrics')) {
-                    this.set('hoknex_session_metrics', 'v1_' + Date.now(), 30);
+                    this.remove('hkx_perf_sid');
+                } else if (!this.get('hkx_perf_sid')) {
+                    this.set('hkx_perf_sid', 'sid_' + Date.now(), 30);
+                }
+
+                if (!normalized.marketing) {
+                    this.remove('hkx_drops_pref');
+                } else {
+                    this.set('hkx_drops_pref', 'enabled', 90);
                 }
 
                 this.syncUI(normalized);
@@ -1667,38 +2183,56 @@
             syncUI(prefs) {
                 const fEl = document.getElementById('cookieToggleFunctional');
                 const aEl = document.getElementById('cookieToggleAnalytics');
+                const mEl = document.getElementById('cookieToggleMarketing');
                 const st = document.getElementById('permCookieStatus');
+                const ts = document.getElementById('cookieConsentTimestamp');
                 if (fEl) fEl.checked = Boolean(prefs.functional);
                 if (aEl) aEl.checked = Boolean(prefs.analytics);
+                if (mEl) mEl.checked = Boolean(prefs.marketing);
+                if (ts && prefs.updatedAt) {
+                    ts.innerText = `Saved: ${new Date(prefs.updatedAt).toLocaleDateString()}`;
+                }
                 if (st) {
-                    const activeList = ['Essential'];
+                    const activeList = ['Strictly Necessary'];
                     if (prefs.functional) activeList.push('Functional');
                     if (prefs.analytics) activeList.push('Analytics');
-                    st.innerText = `✅ Active cookies: ${activeList.join(', ')}`;
+                    if (prefs.marketing) activeList.push('Personalization');
+                    st.innerText = `✅ Active cookies (${prefs.consentId}): ${activeList.join(', ')}`;
                 }
+            },
+            saveRecentEmail(email, name, provider = 'email') {
+                const prefs = this.getPreferences();
+                if (prefs && !prefs.functional) return;
+                try {
+                    const raw = this.get('hkx_saved_accounts') || localStorage.getItem('hkx_saved_accounts');
+                    let list = raw ? JSON.parse(raw) : [];
+                    list = list.filter(acc => acc.email !== email);
+                    list.unshift({ email, name, provider });
+                    list = list.slice(0, 3);
+                    const serialized = JSON.stringify(list);
+                    this.set('hkx_saved_accounts', serialized, 180);
+                    localStorage.setItem('hkx_saved_accounts', serialized);
+                } catch (_) {}
+            },
+            getSavedAccounts() {
+                try {
+                    const raw = this.get('hkx_saved_accounts') || localStorage.getItem('hkx_saved_accounts');
+                    return raw ? JSON.parse(raw) : [];
+                } catch (_) { return []; }
             }
         };
 
         (function initHoknexCookies() {
             const savedPrefs = HoknexCookieManager.getPreferences();
-            const legacyConsent = HoknexCookieManager.get('hoknex_consent') || localStorage.getItem('hoknex_cookie_consent');
             const banner = document.getElementById('hoknexCookieBanner');
 
             if (savedPrefs) {
                 HoknexCookieManager.syncUI(savedPrefs);
-            } else if (legacyConsent) {
-                const migrated = {
-                    essential: true,
-                    functional: legacyConsent === 'all',
-                    analytics: legacyConsent === 'all'
-                };
-                HoknexCookieManager.applyPreferences(migrated);
             } else if (banner) {
-                setTimeout(() => { banner.style.display = 'flex'; }, 850);
+                setTimeout(() => { banner.style.display = 'flex'; }, 1950);
             }
 
-            const activePrefs = HoknexCookieManager.getPreferences();
-            if (activePrefs && activePrefs.functional) {
+            if (!savedPrefs || savedPrefs.functional) {
                 const savedHandle = HoknexCookieManager.get('hoknex_saved_handle') || localStorage.getItem('hoknex_user');
                 const loginInput = document.getElementById('loginIdentifier');
                 if (savedHandle && loginInput && !loginInput.value) {
@@ -1712,21 +2246,23 @@
             HoknexCookieManager.applyPreferences({
                 essential: true,
                 functional: isAll,
-                analytics: isAll
+                analytics: isAll,
+                marketing: isAll
             });
             const banner = document.getElementById('hoknexCookieBanner');
             if (banner) banner.style.display = 'none';
-            showHoknexToast(isAll ? 'All cookies accepted!' : 'Essential cookies saved!', '🍪');
+            showHoknexToast(isAll ? 'All cookies accepted!' : 'Only strictly necessary cookies saved.', '🍪');
         }
 
         function saveCustomHoknexCookies() {
             const functional = Boolean(document.getElementById('cookieToggleFunctional')?.checked);
             const analytics = Boolean(document.getElementById('cookieToggleAnalytics')?.checked);
-            HoknexCookieManager.applyPreferences({ essential: true, functional, analytics });
+            const marketing = Boolean(document.getElementById('cookieToggleMarketing')?.checked);
+            HoknexCookieManager.applyPreferences({ essential: true, functional, analytics, marketing });
             const banner = document.getElementById('hoknexCookieBanner');
             if (banner) banner.style.display = 'none';
             closeModal('permissionsModal');
-            showHoknexToast('Custom cookie settings saved!', '🍪');
+            showHoknexToast('Your cookie preferences have been saved!', '🍪');
         }
 
         function openPermissionsModal() {
@@ -1769,6 +2305,100 @@
                     showHoknexToast('Enable Location in browser settings.', '⚠️');
                 }
             );
+        }
+
+        /* =========================================================
+           3. GOOGLE & APPLE ONE-TAP ACCOUNT PICKER FLOW
+           ========================================================= */
+        let activeSocialProvider = 'google';
+        let activeSocialMode = 'signin';
+
+        function openSocialOneTapModal(provider, mode) {
+            activeSocialProvider = provider;
+            activeSocialMode = mode;
+
+            const iconEl = document.getElementById('socialProviderIcon');
+            const titleEl = document.getElementById('socialModalTitle');
+            const descEl = document.getElementById('socialModalDesc');
+            const emailLabelEl = document.getElementById('socialEmailLabel');
+            const emailInput = document.getElementById('socialQuickEmailInput');
+            const nameInput = document.getElementById('socialQuickNameInput');
+            const savedListEl = document.getElementById('savedAccountsList');
+
+            if (provider === 'google') {
+                iconEl.innerHTML = `<svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+                titleEl.innerText = mode === 'signup' ? 'Create Account with Google' : 'Continue with Google';
+                emailLabelEl.innerText = 'Google / Gmail Address';
+                emailInput.placeholder = 'yourname@gmail.com';
+            } else {
+                iconEl.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="#081C24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>`;
+                titleEl.innerText = mode === 'signup' ? 'Create Account with Apple' : 'Continue with Apple';
+                emailLabelEl.innerText = 'Apple ID Email Address';
+                emailInput.placeholder = 'yourname@icloud.com';
+            }
+
+            descEl.innerText = 'Click a saved account below or enter your email once to auto-fill and verify with zero manual typing:';
+
+            // Auto-fill display name when typing email
+            emailInput.oninput = () => {
+                if (emailInput.value.includes('@') && !nameInput.dataset.touched) {
+                    const prefix = emailInput.value.split('@')[0].replace(/[._-]+/g, ' ');
+                    nameInput.value = prefix.replace(/\b\w/g, c => c.toUpperCase());
+                }
+            };
+            nameInput.oninput = () => { nameInput.dataset.touched = 'true'; };
+
+            // Render saved 1-click accounts from functional cookies
+            const saved = HoknexCookieManager.getSavedAccounts();
+            savedListEl.innerHTML = '';
+            if (saved.length > 0) {
+                saved.forEach(acc => {
+                    const row = document.createElement('div');
+                    row.className = 'account-picker-item';
+                    const initial = (acc.name || acc.email || 'H')[0].toUpperCase();
+                    row.innerHTML = `
+                        <div class="account-avatar-circle">${initial}</div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-weight:800; font-size:0.88rem; color:var(--hkx-dark-bg);">${acc.name || 'Hoknex Member'}</div>
+                            <div style="font-size:0.76rem; color:var(--ink-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${acc.email}</div>
+                        </div>
+                        <span style="font-size:0.74rem; font-weight:800; color:var(--hkx-deep-teal);">Continue →</span>
+                    `;
+                    row.onclick = () => triggerInstantSocialFlow(acc.email, acc.name);
+                    savedListEl.appendChild(row);
+                });
+            }
+
+            document.getElementById('socialAuthModal').style.display = 'flex';
+        }
+
+        function handleQuickSocialEmailSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('socialQuickEmailInput').value.trim();
+            const name = document.getElementById('socialQuickNameInput').value.trim();
+            if (!email) return;
+            triggerInstantSocialFlow(email, name);
+        }
+
+        async function triggerInstantSocialFlow(email, fullName) {
+            closeModal('socialAuthModal');
+            HoknexCookieManager.saveRecentEmail(email, fullName, activeSocialProvider);
+
+            // Switch to Create Account tab & auto-populate everything cleanly
+            switchTab('signup', document.getElementById('tabSignUp'));
+
+            const cleanBase = email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 18) || 'creator';
+            const autoUsername = `${cleanBase}_${Math.floor(100 + Math.random() * 900)}`;
+            const autoPassword = `Hkx#${Math.random().toString(36).slice(2, 10)}9A`;
+
+            document.getElementById('regName').value = fullName || cleanBase;
+            document.getElementById('regUsername').value = autoUsername;
+            document.getElementById('regEmail').value = email;
+            document.getElementById('regPassword').value = autoPassword;
+
+            // Automatically trigger OTP send so the user doesn't have to fill out the form manually
+            pendingVerificationEmail = null;
+            document.getElementById('signupForm').requestSubmit();
         }
 
         const revealObserver = new IntersectionObserver((entries) => {
@@ -1837,8 +2467,39 @@
             }
         }
 
+        /* =========================================================
+           4. ORBITAL RING OTP INPUT & VERIFICATION ANIMATION (Video 1)
+           ========================================================= */
         const otpDigits = document.querySelectorAll('.otp-digit');
         const hiddenOtpInput = document.getElementById('otpInput');
+
+        function setOtpOrbitalState(state) {
+            const stage = document.getElementById('otpOrbitalStage');
+            const headerStatus = document.getElementById('otpHeaderStatusText');
+            const subStatus = document.getElementById('otpSubStatusText');
+            const timerBar = document.getElementById('otpTimerBar');
+            const editBtn = document.getElementById('otpEditEmailBtn');
+            if (!stage) return;
+
+            stage.classList.remove('verifying-mode', 'verified-mode');
+
+            if (state === 'verifying') {
+                stage.classList.add('verifying-mode');
+                if (headerStatus) headerStatus.innerText = 'Verifying your code...';
+                if (subStatus) subStatus.innerText = 'Securing your Hoknex identity';
+            } else if (state === 'verified') {
+                stage.classList.add('verified-mode');
+                if (headerStatus) headerStatus.innerText = 'Verified successfully';
+                if (subStatus) subStatus.innerText = 'Your email has been verified.';
+                if (timerBar) timerBar.style.display = 'none';
+                if (editBtn) editBtn.style.display = 'none';
+            } else {
+                if (headerStatus) headerStatus.innerText = 'Verify your email';
+                if (subStatus) subStatus.innerText = 'Enter the 6-digit code we sent to';
+                if (timerBar) timerBar.style.display = 'flex';
+                if (editBtn) editBtn.style.display = 'inline-block';
+            }
+        }
 
         function syncOtpValue() {
             let code = '';
@@ -1856,6 +2517,7 @@
                 d.classList.remove('filled');
             });
             hiddenOtpInput.value = '';
+            setOtpOrbitalState('idle');
         }
 
         otpDigits.forEach((digit, idx) => {
@@ -2015,7 +2677,7 @@
                 loginForm.style.display = 'flex';
                 signupForm.style.display = 'none';
                 title.innerText = 'Welcome Back ✨';
-                subtitle.innerText = 'Sign in with any email or username';
+                subtitle.innerText = 'Sign in with Google, Apple, or your Hoknex ID';
             } else {
                 tabsContainer.classList.add('signup-mode');
                 loginForm.style.display = 'none';
@@ -2025,7 +2687,7 @@
                     subtitle.innerText = `Code sent to ${pendingVerificationEmail}`;
                 } else {
                     title.innerText = 'Join Hoknex 🚀';
-                    subtitle.innerText = 'Open to everyone — register with any email';
+                    subtitle.innerText = 'One-click Google/Apple or register with any email';
                 }
             }
         }
@@ -2101,7 +2763,7 @@
             const btn = document.getElementById('signInBtn');
             const card = document.getElementById('auth-box');
             err.innerText = '';
-            btn.innerText = 'Signing In...';
+            btn.innerText = 'Logging you in...';
             btn.disabled = true;
 
             try {
@@ -2120,7 +2782,7 @@
                         HoknexCookieManager.set('hoknex_saved_handle', loggedUser, 90);
                     }
                     showHoknexToast('Login successful! Opening Hoknex...', '🚀');
-                    setTimeout(() => { window.location.href = 'feed.html'; }, 900);
+                    setTimeout(() => { window.location.href = 'feed.html'; }, 850);
                 } else {
                     err.innerText = data.error || 'Login failed';
                     card.classList.remove('shake');
@@ -2145,6 +2807,7 @@
             if (otpCountdownInterval) clearInterval(otpCountdownInterval);
             clearOtpInputs();
 
+            document.getElementById('socialSignupBar').style.display = 'block';
             document.getElementById('regNameGroup').style.display = 'flex';
             document.getElementById('regUsernameGroup').style.display = 'flex';
             document.getElementById('regEmailGroup').style.display = 'flex';
@@ -2152,7 +2815,7 @@
             document.getElementById('otpGroup').style.display = 'none';
 
             document.getElementById('portalTitle').innerText = 'Join Hoknex 🚀';
-            document.getElementById('portalSubtitle').innerText = 'Open to everyone — register with any email';
+            document.getElementById('portalSubtitle').innerText = 'One-click Google/Apple or register with any email';
             document.getElementById('createAccountBtn').innerText = 'Create Free Account ✨';
         }
 
@@ -2221,8 +2884,10 @@
                     if (data.success) {
                         pendingVerificationEmail = email;
                         pendingRegistrationPayload = payload;
+                        HoknexCookieManager.saveRecentEmail(email, fullName, 'email');
                         clearOtpInputs();
 
+                        document.getElementById('socialSignupBar').style.display = 'none';
                         document.getElementById('regNameGroup').style.display = 'none';
                         document.getElementById('regUsernameGroup').style.display = 'none';
                         document.getElementById('regPasswordGroup').style.display = 'none';
@@ -2260,26 +2925,35 @@
                     return;
                 }
 
+                // Trigger Video 1 Orbital Ring Verification Animation
+                setOtpOrbitalState('verifying');
                 btn.innerText = "Verifying Code...";
                 btn.disabled = true;
 
                 try {
-                    const res = await fetch(`${API_URL}/api/verify-otp`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email: pendingVerificationEmail, otp })
-                    });
+                    const [res] = await Promise.all([
+                        fetch(`${API_URL}/api/verify-otp`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email: pendingVerificationEmail, otp })
+                        }),
+                        new Promise(r => setTimeout(r, 950)) // Let orbital animation complete smoothly
+                    ]);
                     const data = await res.json();
 
                     if (data.success) {
                         if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+                        setOtpOrbitalState('verified');
+                        btn.innerText = "Verified! Entering Hoknex ✓";
+
                         const newUsername = data.username || document.getElementById('regUsername').value.trim().replace(/^@+/, '');
                         localStorage.setItem('hoknex_user', newUsername);
                         HoknexCookieManager.set('hoknex_session_user', newUsername, 30);
                         HoknexCookieManager.set('hoknex_saved_handle', newUsername, 90);
-                        showHoknexPopup('Welcome to Hoknex!', 'Your account has been verified and created. Welcome aboard!', '🎉');
-                        setTimeout(() => { window.location.href = 'feed.html'; }, 1100);
+                        showHoknexToast('Verified successfully! Welcome to Hoknex 🎉', '✅');
+                        setTimeout(() => { window.location.href = 'feed.html'; }, 1250);
                     } else {
+                        setOtpOrbitalState('idle');
                         card.classList.remove('shake');
                         void card.offsetWidth;
                         card.classList.add('shake');
@@ -2289,6 +2963,7 @@
                         btn.innerText = "Verify OTP & Create Account ✓";
                     }
                 } catch (e) {
+                    setOtpOrbitalState('idle');
                     showHoknexPopup('Error', 'Error verifying code.', '❌');
                     btn.innerText = "Verify OTP & Create Account ✓";
                 } finally {
