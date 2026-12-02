@@ -10,33 +10,34 @@
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     
      <script>
-   function hoknexLogout() {
+  function handleLogout() {
     try {
-        // 1. Clear all Hoknex session keys in localStorage & sessionStorage
+        // 1. Clear all Hoknex session keys & reset intro flag so index.html starts completely fresh
         localStorage.removeItem('hoknex_user');
         localStorage.removeItem('hoknex_token');
         localStorage.removeItem('hoknex_email');
-        localStorage.removeItem('hoknex_intro_seen_v1'); // Starts fresh with intro animation on index.html
+        localStorage.removeItem('hoknex_intro_seen_v1');
         sessionStorage.clear();
 
-        // 2. Expire session cookies across both root and domain paths
+        // 2. Expire session cookies across both root and .hoknex.com domain paths
         const cookiesToClear = ['hoknex_session_user', 'hoknex_saved_handle', 'hoknex_token'];
         cookiesToClear.forEach((name) => {
             document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
             document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.hoknex.com; SameSite=Lax`;
         });
 
-        // 3. Disable Google Identity auto-select if loaded
+        // 3. Disable Google Identity auto-select if active
         if (window.google?.accounts?.id) {
             google.accounts.id.disableAutoSelect();
         }
     } catch (e) {
-        console.error('Logout cleanup error:', e);
+        console.error('Logout error:', e);
     }
 
-    // 4. Hard redirect to index.html with a fresh query param so bfcache never restores feed.html
+    // 4. Hard redirect to index.html?logged_out=1 so it never bounces back to feed.html
     window.location.replace('index.html?logged_out=1');
 }
+window.hoknexLogout = handleLogout;
 </script>
     
     <meta charset="UTF-8">
