@@ -4324,6 +4324,10 @@ const omaryaGameSchema = new mongoose.Schema({
 
 const OmaryaGame = mongoose.models.OmaryaGame || mongoose.model('OmaryaGame', omaryaGameSchema);
 
+function isValidOmaryaObjectId(id) {
+    return typeof id === 'string' && mongoose.Types.ObjectId.isValid(id);
+}
+
 function verifyOmaryaAdminKey(req) {
     const providedKey = req.headers['x-hoknex-admin-key'] || req.body?.adminKey;
     if (!process.env.ADMIN_SECRET_KEY) {
@@ -4359,6 +4363,13 @@ function computeOmaryaRankPayload(games) {
     }));
 }
 
+// Admin password check endpoint
+app.post('/api/omarya/admin/verify', (req, res) => {
+    const auth = verifyOmaryaAdminKey(req);
+    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+    res.json({ ok: true });
+});
+
 // Public: Fetch all published Omarya Games sorted by performance rank
 app.get('/api/omarya/games', async (req, res) => {
     try {
@@ -4372,6 +4383,9 @@ app.get('/api/omarya/games', async (req, res) => {
 
 // Public: Track game view or play event
 app.post('/api/omarya/games/:id/track', async (req, res) => {
+    if (!isValidOmaryaObjectId(req.params.id)) {
+        return res.status(400).json({ error: 'Invalid game ID.' });
+    }
     const eventType = req.body?.event === 'play' ? 'plays' : 'views';
     try {
         const updated = await OmaryaGame.findByIdAndUpdate(
@@ -4388,16 +4402,26 @@ app.post('/api/omarya/games/:id/track', async (req, res) => {
 
 // Public: Toggle / record user choice (top pick / like)
 app.post('/api/omarya/games/:id/choice', async (req, res) => {
+    if (!isValidOmaryaObjectId(req.params.id)) {
+        return res.status(400).json({ error: 'Invalid game ID.' });
+    }
     const delta = Number(req.body?.delta) === -1 ? -1 : 1;
     try {
-        const existing = await OmaryaGame.findById(req.params.id);
-        if (!existing) return res.status(404).json({ error: 'Game not found.' });
-
-        const nextChoices = Math.max(0, Number(existing.userChoices || 0) + delta);
-        existing.userChoices = nextChoices;
-        await existing.save();
-
-        res.json({ ok: true, userChoices: nextChoices });
+        const updated = await OmaryaGame.findByIdAndUpdate(
+            req.params.id,
+            [
+                {
+                    $set: {
+                        userChoices: {
+                            $max: [0, { $add: [{ $ifNull: ['$userChoices', 0] }, delta] }]
+                        }
+                    }
+                }
+            ],
+            { new: true }
+        );
+        if (!updated) return res.status(404).json({ error: 'Game not found.' });
+        res.json({ ok: true, userChoices: updated.userChoices || 0 });
     } catch (err) {
         res.status(500).json({ error: 'Failed to update user choice.' });
     }
@@ -4437,6 +4461,10 @@ app.put('/api/omarya/games/:id', async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
 
+    if (!isValidOmaryaObjectId(req.params.id)) {
+        return res.status(400).json({ error: 'Invalid game ID.' });
+    }
+
     const { title, tagline, status, description, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
     if (!title || !description) {
         return res.status(400).json({ error: 'Game title and description are required.' });
@@ -4473,6 +4501,10 @@ app.delete('/api/omarya/games/:id', async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
 
+    if (!isValidOmaryaObjectId(req.params.id)) {
+        return res.status(400).json({ error: 'Invalid game ID.' });
+    }
+
     try {
         const deleted = await OmaryaGame.findByIdAndDelete(req.params.id);
         if (!deleted) {
@@ -4483,13 +4515,6 @@ app.delete('/api/omarya/games/:id', async (req, res) => {
         res.status(500).json({ error: 'Failed to delete game.' });
     }
 });
-
-app.post('/api/omarya/admin/verify', (req, res) => {
-    const auth = verifyOmaryaAdminKey(req);
-    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
-    res.json({ ok: true });
-});
-
 const PORT = process.env.PORT || 5000;
 
 // ✅ Render Standalone Server Listener
