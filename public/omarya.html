@@ -178,7 +178,6 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* FEATURED SPOTLIGHT DECK (STEAM / ROCKSTAR STYLE) */
         .spotlight-panel {
             max-width: 1220px;
             margin: 0 auto 1.35rem;
@@ -263,7 +262,6 @@
         }
         .sec-header h2 { font-size: 2.05rem; font-weight: 900; margin-top: 0.25rem; text-transform: uppercase; }
 
-        /* STOREFRONT TOOLBAR (SEARCH + FILTERS + SORT) */
         .store-toolbar {
             background: var(--og-surface);
             border: 1px solid var(--og-border);
@@ -308,7 +306,6 @@
         }
         .store-input:focus, .store-select:focus { border-color: var(--og-cyan); }
 
-        /* TOP CHARTS STRIP */
         .charts-strip {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -424,27 +421,54 @@
         .tech-card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
         .tech-card p { font-size: 0.88rem; color: var(--og-muted); }
 
+        /* BRANDED OMARYA GAMES PLAYER MODAL */
         .player-modal {
             position: fixed;
             inset: 0;
-            background: rgba(4, 5, 8, 0.94);
+            background: rgba(4, 5, 8, 0.96);
+            backdrop-filter: blur(14px);
             z-index: 9999;
             display: none;
             flex-direction: column;
+            padding: 12px;
+        }
+        .player-shell {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 42, 84, 0.7);
+            box-shadow:
+                0 0 0 1px rgba(255, 184, 0, 0.35),
+                0 24px 70px rgba(0, 0, 0, 0.85),
+                0 0 40px rgba(255, 42, 84, 0.22);
+            background: #080A10;
         }
         .player-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
+            padding: 0.75rem 1.2rem;
+            background: linear-gradient(90deg, #160A12 0%, #0E121C 50%, #14100A 100%);
+            border-bottom: 1px solid rgba(255, 184, 0, 0.3);
+        }
+        .player-brand {
+            display: flex;
+            align-items: center;
             gap: 10px;
-            padding: 0.75rem 1.25rem;
-            background: #0E111A;
-            border-bottom: 1px solid var(--og-border);
+        }
+        .player-brand img {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1.5px solid var(--og-amber);
         }
         .player-stage {
             flex: 1;
             width: 100%;
-            height: calc(100dvh - 56px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -452,6 +476,32 @@
             position: relative;
         }
         .player-stage iframe { width: 100%; height: 100%; border: none; display: block; }
+        .stage-watermark {
+            position: absolute;
+            bottom: 12px;
+            right: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 11px;
+            border-radius: 8px;
+            background: rgba(7, 8, 12, 0.82);
+            border: 1px solid rgba(255, 184, 0, 0.45);
+            color: #F4F6FB;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.76rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .stage-watermark img {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
 
         .og-footer {
             background: #040508;
@@ -478,6 +528,7 @@
             .og-nav-links { display: none; }
             .og-hero-banner-img { max-height: 280px; object-fit: cover; }
             .hero-headline { font-size: 1.25rem; }
+            .player-modal { padding: 6px; }
         }
     </style>
 </head>
@@ -595,18 +646,24 @@
         </div>
     </section>
 
+    <!-- BRANDED OMARYA GAMES PLAYER FRAME -->
     <div id="omaryaPlayerModal" class="player-modal">
-        <div class="player-bar">
-            <div>
-                <strong id="playerGameTitle" class="display-font" style="font-size:1rem;">GAME</strong>
-                <span style="color:var(--og-muted); font-size:0.78rem; margin-left:8px;">Touch &amp; Keyboard Ready</span>
+        <div class="player-shell">
+            <div class="player-bar">
+                <div class="player-brand">
+                    <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" onerror="this.style.display='none'">
+                    <div>
+                        <strong id="playerGameTitle" class="display-font" style="font-size:1rem; display:block; line-height:1.1;">GAME</strong>
+                        <span class="sub-font" style="color:var(--og-amber); font-size:0.72rem; font-weight:700;">Omarya Games Official Player • Touch &amp; Keyboard Ready</span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="toggleStageFullscreen()">⛶ Fullscreen</button>
+                    <button type="button" class="btn-fire" style="padding:6px 12px; font-size:0.8rem;" onclick="closeOmaryaPlayer()">✕ Close</button>
+                </div>
             </div>
-            <div style="display:flex; gap:8px;">
-                <button type="button" class="btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="toggleStageFullscreen()">⛶ Fullscreen</button>
-                <button type="button" class="btn-fire" style="padding:6px 12px; font-size:0.8rem;" onclick="closeOmaryaPlayer()">✕ Close</button>
-            </div>
+            <div class="player-stage" id="playerStage"></div>
         </div>
-        <div class="player-stage" id="playerStage"></div>
     </div>
 
     <footer class="og-footer">
@@ -915,7 +972,7 @@
             const title = decodeURIComponent(encodedTitle);
             const url = decodeURIComponent(encodedUrl);
 
-            // itch.io regular game pages block iframe embedding unless using /embed/ or /embed-upload/
+            // Regular *.itch.io/<slug> pages refuse iframe connections; open them cleanly in a new tab
             const isBlockedItchPage = /^https?:\/\/[^/]*itch\.io\/[^/]+\/?$/i.test(url) && !/\/embed(-upload)?\//i.test(url);
             if (isBlockedItchPage) {
                 window.open(url, '_blank', 'noopener,noreferrer');
@@ -923,7 +980,13 @@
             }
 
             document.getElementById('playerGameTitle').textContent = title.toUpperCase();
-            document.getElementById('playerStage').innerHTML = `<iframe src="${url}" allowfullscreen="true" allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated"></iframe>`;
+            document.getElementById('playerStage').innerHTML = `
+                <iframe src="${url}" allowfullscreen="true" allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated"></iframe>
+                <div class="stage-watermark">
+                    <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" onerror="this.style.display='none'">
+                    <span>Omarya Games Studio</span>
+                </div>
+            `;
             document.getElementById('omaryaPlayerModal').style.display = 'flex';
         }
 
