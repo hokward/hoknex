@@ -14,29 +14,50 @@
 
     <!-- Instant Session Guard: Redirect logged-in users straight to feed.html before rendering -->
     <script>
-    (function enforceIndexSessionGate() {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('logged_out') === '1') {
-            ['hoknex_user', 'hoknex_token', 'hoknex_email', 'hoknex_intro_seen_v1'].forEach(k => localStorage.removeItem(k));
-            sessionStorage.clear();
-            ['hoknex_session_user', 'hoknex_saved_handle', 'hoknex_token'].forEach(name => {
-                document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-                document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.hoknex.com; SameSite=Lax`;
-            });
-            window.history.replaceState({}, '', 'index.html');
-            return;
-        }
+   (function enforceIndexSessionGate() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('logged_out') === '1') {
+        ['hoknex_user', 'hoknex_token', 'hoknex_email', 'hoknex_session_user', 'hoknex_saved_handle', 'hoknex_intro_seen_v1'].forEach(k => localStorage.removeItem(k));
+        sessionStorage.clear();
+        ['hoknex_session_user', 'hoknex_saved_handle', 'hoknex_token'].forEach(name => {
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.hoknex.com; SameSite=Lax`;
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=hoknex.com; SameSite=Lax`;
+        });
+        window.history.replaceState({}, '', 'index.html');
+        return;
+    }
 
+    function readActiveSessionUser() {
         const cookieMatch = document.cookie
             .split('; ')
             .find(row => row.startsWith('hoknex_session_user='));
-        const cookieUser = cookieMatch ? decodeURIComponent(cookieMatch.split('=')[1]) : '';
-        const activeUser = (localStorage.getItem('hoknex_user') || cookieUser || '').trim();
+        let cookieUser = '';
+        if (cookieMatch) {
+            const rawVal = cookieMatch.split('=').slice(1).join('=');
+            try {
+                cookieUser = decodeURIComponent(rawVal);
+            } catch (_) {
+                cookieUser = rawVal;
+            }
+        }
+        return (localStorage.getItem('hoknex_user') || cookieUser || '').trim();
+    }
 
-        if (activeUser && activeUser !== 'undefined' && activeUser !== 'null') {
+    const activeUser = readActiveSessionUser();
+    if (activeUser && activeUser !== 'undefined' && activeUser !== 'null') {
+        window.location.replace('feed.html');
+        return;
+    }
+
+    window.addEventListener('pageshow', function (event) {
+        if (!event.persisted) return;
+        const stillLoggedIn = readActiveSessionUser();
+        if (stillLoggedIn && stillLoggedIn !== 'undefined' && stillLoggedIn !== 'null') {
             window.location.replace('feed.html');
         }
-    })();
+    });
+})();
 </script>
     
 
