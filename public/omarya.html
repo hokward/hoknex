@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#07080C">
     <title>Omarya Games — Interactive Worlds &amp; Action Studios | A Hoknex Company</title>
-    <meta name="description" content="Omarya Games is an independent game studio crafting high-intensity action and arcade games for Web, Desktop, and Google Play. A Hoknex Company.">
+    <meta name="description" content="Omarya Games is an independent game development studio crafting high-intensity action, arcade, and cross-platform experiences for Web, Desktop, and Google Play. A Hoknex Company.">
     <link id="dynamicFavicon" rel="icon" type="image/jpeg" href="omarya-logo.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,39 +26,97 @@
             --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         h1, h2, h3, .display-font { font-family: 'Orbitron', sans-serif; letter-spacing: 0.02em; }
         .sub-font { font-family: 'Rajdhani', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
         html { scroll-behavior: smooth; }
-        body { background: var(--og-bg); color: var(--og-text); overflow-x: hidden; line-height: 1.6; }
+        body {
+            background: var(--og-bg);
+            color: var(--og-text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
 
+        .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* STUDIO NAVBAR */
         .og-nav {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 0.9rem 3rem; background: rgba(7, 8, 12, 0.92);
-            backdrop-filter: blur(18px); border-bottom: 1px solid var(--og-border);
-            position: sticky; top: 0; z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 3rem;
+            background: rgba(7, 8, 12, 0.92);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--og-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
         .og-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #FFFFFF; }
         .og-logo-img {
-            width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
-            border: 1.5px solid rgba(255, 184, 0, 0.55); background: #07080C;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1.5px solid rgba(255, 184, 0, 0.55);
+            background: #07080C;
         }
         .og-nav-links { display: flex; gap: 1.8rem; align-items: center; }
-        .og-nav-links a { color: var(--og-muted); text-decoration: none; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+        .og-nav-links a {
+            color: var(--og-muted);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            transition: color 0.2s;
+        }
         .og-nav-links a:hover { color: #FFFFFF; }
 
         .btn-fire {
-            background: var(--grad-fire); color: #FFFFFF; border: none; padding: 0.7rem 1.4rem;
-            border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.95rem;
-            letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s ease;
+            background: var(--grad-fire);
+            color: #FFFFFF;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 8px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s ease, filter 0.2s ease;
         }
-        .btn-fire:hover { transform: translateY(-2px); }
+        .btn-fire:hover { transform: translateY(-2px); filter: brightness(1.08); }
         .btn-ghost {
-            background: rgba(255, 255, 255, 0.06); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 0.7rem 1.35rem; border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-weight: 700;
-            font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s;
+            background: rgba(255, 255, 255, 0.06);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.7rem 1.35rem;
+            border-radius: 8px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
         }
         .btn-ghost:hover { border-color: var(--og-crimson); background: rgba(255, 42, 84, 0.14); }
 
@@ -93,59 +151,156 @@
             flex-wrap: wrap;
         }
 
+        .platform-strip {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--og-border);
+            max-width: 1220px;
+            margin: 0 auto;
+        }
+        .plat-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #CBD5E1;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.92rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        /* SECTIONS */
         .section { max-width: 1220px; margin: 0 auto; padding: 3.8rem 1.5rem; }
         .sec-header { margin-bottom: 2.2rem; }
-        .sec-header span { color: var(--og-crimson); font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.14em; text-transform: uppercase; }
+        .sec-header span {
+            color: var(--og-crimson);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
         .sec-header h2 { font-size: 2.1rem; font-weight: 900; margin-top: 0.3rem; text-transform: uppercase; }
 
         .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.75rem; }
+        .empty-catalog-box {
+            grid-column: 1 / -1;
+            background: var(--og-card);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 2.4rem 1.5rem;
+            text-align: center;
+        }
         .game-card {
-            background: var(--og-card); border: 1px solid var(--og-border); border-radius: 16px;
-            overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s ease, border-color 0.25s;
+            background: var(--og-card);
+            border: 1px solid var(--og-border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease, border-color 0.25s;
         }
         .game-card:hover { transform: translateY(-6px); border-color: var(--og-crimson); }
-        .game-banner { height: 185px; padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; }
+        .game-banner {
+            height: 185px;
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
         .theme-crimson { background: linear-gradient(135deg, #2D0915 0%, #111522 65%, #3B180B 100%); }
         .theme-cyan { background: linear-gradient(135deg, #082924 0%, #101624 65%, #1D1538 100%); }
         .theme-purple { background: linear-gradient(135deg, #24103B 0%, #0E121E 65%, #1B1D36 100%); }
 
         .game-status {
-            width: fit-content; padding: 4px 10px; border-radius: 4px; font-family: 'Rajdhani', sans-serif;
-            font-weight: 700; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
-            background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(255, 255, 255, 0.18); color: var(--og-amber);
+            width: fit-content;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--og-amber);
         }
         .game-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
         .game-body h3 { font-size: 1.38rem; margin-bottom: 0.45rem; }
         .game-body p { color: var(--og-muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
         .compat-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
-        .compat-tag { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); color: #E2E8F0; padding: 3px 9px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+        .compat-tag {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #E2E8F0;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
         .game-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
         .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.35rem; }
-        .tech-card { background: var(--og-surface); border: 1px solid var(--og-border); border-radius: 14px; padding: 1.6rem; }
+        .tech-card {
+            background: var(--og-surface);
+            border: 1px solid var(--og-border);
+            border-radius: 14px;
+            padding: 1.6rem;
+        }
         .tech-card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
         .tech-card p { font-size: 0.88rem; color: var(--og-muted); }
 
         /* FULLSCREEN-READY PLAYABLE GAME MODAL */
         .player-modal {
-            position: fixed; inset: 0; background: rgba(4, 5, 8, 0.94); z-index: 9999;
-            display: none; flex-direction: column;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 5, 8, 0.94);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
         }
         .player-bar {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-            padding: 0.75rem 1.25rem; background: #0E111A; border-bottom: 1px solid var(--og-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 0.75rem 1.25rem;
+            background: #0E111A;
+            border-bottom: 1px solid var(--og-border);
         }
         .player-stage {
-            flex: 1; width: 100%; height: calc(100dvh - 56px); display: flex; align-items: center; justify-content: center;
-            background: #000; position: relative;
+            flex: 1;
+            width: 100%;
+            height: calc(100dvh - 56px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            position: relative;
         }
         .player-stage iframe { width: 100%; height: 100%; border: none; display: block; }
 
-        .og-footer { background: #040508; border-top: 1px solid var(--og-border); padding: 2.8rem 1.5rem 2rem; text-align: center; }
+        .og-footer {
+            background: #040508;
+            border-top: 1px solid var(--og-border);
+            padding: 2.8rem 1.5rem 2rem;
+            text-align: center;
+        }
         .parent-badge {
-            display: inline-flex; align-items: center; gap: 10px; padding: 7px 15px; border-radius: 8px;
-            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: 0.82rem; color: #CBD5E1; margin-bottom: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.82rem;
+            color: #CBD5E1;
+            margin-bottom: 0.9rem;
         }
         .og-footer a { color: var(--og-amber); text-decoration: none; font-weight: 700; }
 
@@ -177,30 +332,39 @@
     <!-- HERO BANNER -->
     <section class="og-hero-wrap">
         <div class="og-hero-banner-frame">
-            <img id="heroStudioBanner" src="omarya-hero-banner.jpg" alt="Omarya Games — Original Games, Immersive Worlds, Next-Gen Experiences" class="og-hero-banner-img">
+            <img id="heroStudioBanner" src="omarya-hero-banner.jpg" alt="Omarya Games — A Hoknex Company" class="og-hero-banner-img">
         </div>
         <div class="og-hero-bar">
             <div>
-                <span class="sub-font" style="color:var(--og-amber); font-weight:700; font-size:0.82rem;">⚔️ Independent Game Studio • Godot Engine</span>
-                <p style="color:var(--og-muted); font-size:0.9rem;">High-intensity action &amp; arcade titles engineered for Desktop, Mobile Touchscreens, and Google Play.</p>
+                <span class="sub-font" style="color:var(--og-amber); font-weight:700; font-size:0.82rem;">⚔️ Omarya Games • Godot Studio</span>
+                <p style="color:var(--og-muted); font-size:0.9rem;">Cross-platform releases built for Desktop, Mobile Touchscreens, and Google Play.</p>
             </div>
             <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                <a href="#games" class="btn-fire">Explore Game Lineup 🔥</a>
-                <a href="#tech" class="btn-ghost">Mobile &amp; PC Tech</a>
+                <a href="#games" class="btn-fire">Explore Games 🔥</a>
+                <a href="omarya-admin.html" class="btn-ghost">Publish Release</a>
             </div>
         </div>
+
+        <div class="platform-strip">
+            <div class="plat-badge">🖥️ Windows &amp; Web</div>
+            <div class="plat-badge">📱 Android &amp; Google Play</div>
+            <div class="plat-badge">🎮 Touch + Keyboard</div>
+            <div class="plat-badge">⚡ Godot Engine</div>
+        </div>
     </section>
 
-    <section class="section" id="games">
+    <section class="section reveal" id="games">
         <div class="sec-header">
-            <span>Official Catalog</span>
-            <h2>Featured Titles</h2>
+            <span>Studio Releases</span>
+            <h2>Published Games</h2>
         </div>
 
-        <div class="games-grid" id="omaryaGamesGrid"></div>
+        <div class="games-grid" id="omaryaGamesGrid">
+            <div class="empty-catalog-box">Loading published games...</div>
+        </div>
     </section>
 
-    <section class="section" id="tech" style="padding-top:1rem;">
+    <section class="section reveal" id="tech" style="padding-top:1rem;">
         <div class="sec-header">
             <span>Omarya Core Architecture</span>
             <h2>Built for Mobile, Web &amp; Google Play</h2>
@@ -208,7 +372,7 @@
         <div class="tech-grid">
             <div class="tech-card">
                 <h3>📱 Dual Desktop + Touch Controls</h3>
-                <p>Every game ships with simultaneous keyboard/mouse bindings and auto-detected mobile touch controls.</p>
+                <p>Built with simultaneous keyboard/mouse bindings and mobile touch controls so every release plays smoothly on phone and PC.</p>
             </div>
             <div class="tech-card">
                 <h3>🤖 Google Play AAB Ready</h3>
@@ -216,11 +380,11 @@
             </div>
             <div class="tech-card">
                 <h3>⚡ Instant Browser Play</h3>
-                <p>Play HTML5 Web builds directly inside Omarya Games on phone or PC without mandatory downloads.</p>
+                <p>Launch HTML5 builds directly inside Omarya Games on mobile or desktop with fullscreen support.</p>
             </div>
             <div class="tech-card">
-                <h3>🎬 Original IP &amp; Franchises</h3>
-                <p>Expanding from tight arcade hits into dense, story-driven worlds built to rival global studios.</p>
+                <h3>🎬 Independent Studio IP</h3>
+                <p>Operates as its own game studio brand under Hoknex with dedicated releases managed from the admin portal.</p>
             </div>
         </div>
     </section>
@@ -243,7 +407,7 @@
     <footer class="og-footer">
         <div class="parent-badge">
             <img id="footerStudioLogo" src="omarya-logo.jpg" alt="Omarya" style="width:24px; height:24px; border-radius:6px; object-fit:cover;">
-            <span><strong>Omarya Games</strong> &bull; An Independent Game Studio &bull; <strong>A <a href="https://hoknex.com">Hoknex</a> Company</strong></span>
+            <span><strong>Omarya Games</strong> &bull; <strong>A <a href="https://hoknex.com">Hoknex</a> Company</strong></span>
         </div>
         <p style="color:var(--og-muted); font-size:0.8rem;">
             &copy; 2026 Omarya Games. All rights reserved. &bull;
@@ -255,39 +419,32 @@
     <script>
         const API_URL = 'https://api.hoknex.com';
 
-        const DEFAULT_GAMES = [
-            {
-                title: 'Arrow',
-                tagline: '2D Sword-Combat Monster Action',
-                status: 'Action Combat • v1.0',
-                bannerTheme: 'crimson',
-                description: 'Fast-paced 2D sword-combat and monster-hunting action. Master timed strikes, dodge lethal boss patterns, and survive escalating waves with tactile hit-stop and dual desktop/mobile controls.',
-                embedUrl: '',
-                itchPageUrl: 'https://itch.io',
-                playStoreUrl: '',
-                platforms: ['Desktop Keyboard/Mouse', 'Mobile Touch Controls', 'Android / Google Play']
-            },
-            {
-                title: 'Devenger',
-                tagline: 'High-Speed Arcade Bug-Catching',
-                status: 'Arcade Adventure • Live',
-                bannerTheme: 'cyan',
-                description: 'High-speed bug-catching arcade action with progressive combo multipliers, dynamic spawn patterns, and instant pick-up-and-play mechanics tuned for mobile touchscreens and desktop.',
-                embedUrl: '',
-                itchPageUrl: 'https://itch.io',
-                playStoreUrl: '',
-                platforms: ['Mobile Touch Optimized', 'Web & PC', 'Android APK / AAB']
-            }
-        ];
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
         function renderGames(games) {
             const grid = document.getElementById('omaryaGamesGrid');
+            if (!Array.isArray(games) || games.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-catalog-box">
+                        <h3 class="display-font" style="font-size:1.15rem; margin-bottom:0.4rem;">NO GAMES PUBLISHED YET</h3>
+                        <p style="color:var(--og-muted); font-size:0.9rem; margin-bottom:1rem;">Publish your real game releases (such as Arrow and Devenger) from the Studio Admin portal to display them here.</p>
+                        <a href="omarya-admin.html" class="btn-fire">Open Studio Admin →</a>
+                    </div>
+                `;
+                return;
+            }
+
             grid.innerHTML = games.map(g => {
                 const themeClass = g.bannerTheme === 'cyan' ? 'theme-cyan' : g.bannerTheme === 'purple' ? 'theme-purple' : 'theme-crimson';
                 const tags = (g.platforms || ['Desktop', 'Mobile Touch', 'Android']).map(p => `<span class="compat-tag">${p}</span>`).join('');
                 const playAction = g.embedUrl
                     ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play in Browser ▶</button>`
-                    : `<a href="${g.itchPageUrl || 'https://itch.io'}" target="_blank" rel="noopener" class="btn-fire">Play / Download ▶</a>`;
+                    : (g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-fire">Play / Download ▶</a>` : '');
                 const storeAction = g.playStoreUrl
                     ? `<a href="${g.playStoreUrl}" target="_blank" rel="noopener" class="btn-ghost">Google Play 🤖</a>`
                     : (g.embedUrl && g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-ghost">Download Build</a>` : '');
@@ -295,9 +452,9 @@
                 return `
                     <article class="game-card">
                         <div class="game-banner ${themeClass}">
-                            <span class="game-status">${g.status || 'Live • v1.0'}</span>
+                            <span class="game-status">${g.status || 'Live'}</span>
                             <div>
-                                <span class="sub-font" style="color:#FF7A94; font-size:0.78rem; font-weight:700;">${g.tagline || 'Omarya Original'}</span>
+                                <span class="sub-font" style="color:#FF7A94; font-size:0.78rem; font-weight:700;">${g.tagline || 'Omarya Games'}</span>
                                 <h3 class="display-font" style="font-size:1.65rem;">${g.title.toUpperCase()}</h3>
                             </div>
                         </div>
@@ -317,7 +474,6 @@
         }
 
         async function loadOmaryaStudio() {
-            renderGames(DEFAULT_GAMES);
             try {
                 const [settingsRes, gamesRes] = await Promise.all([
                     fetch(`${API_URL}/api/omarya/settings`),
@@ -338,11 +494,13 @@
 
                 if (gamesRes.ok) {
                     const data = await gamesRes.json();
-                    if (Array.isArray(data.games) && data.games.length > 0) {
-                        renderGames(data.games);
-                    }
+                    renderGames(data.games || []);
+                } else {
+                    renderGames([]);
                 }
-            } catch (_) {}
+            } catch (_) {
+                renderGames([]);
+            }
         }
 
         function launchEmbeddedGame(encodedTitle, encodedUrl) {
