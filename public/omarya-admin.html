@@ -203,7 +203,6 @@
     </div>
 
     <script>
-        // Set to your live backend URL (e.g. 'https://api.hoknex.com' or your standalone omarya-server Render URL)
         const API_URL = 'https://api.hoknex.com';
         let cachedGames = [];
 
@@ -287,8 +286,8 @@
 
             try {
                 const formData = new FormData();
+                // Send a single field ('file') so strict multer upload.single('file') does not reject extra fields
                 formData.append('file', file);
-                formData.append('image', file);
 
                 const res = await fetch(`${API_URL}/api/upload`, {
                     method: 'POST',
@@ -339,8 +338,8 @@
                         'x-hoknex-admin-key': key
                     },
                     body: JSON.stringify({
-                        heroBannerUrl: document.getElementById('heroBannerUrlInput').value,
-                        logoUrl: document.getElementById('logoUrlInput').value
+                        heroBannerUrl: document.getElementById('heroBannerUrlInput').value.trim(),
+                        logoUrl: document.getElementById('logoUrlInput').value.trim()
                     })
                 });
                 const data = await res.json();
