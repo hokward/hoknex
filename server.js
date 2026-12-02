@@ -3860,7 +3860,7 @@ function hashOtp(email, otp) {
 }
 
 function buildOtpEmailHtml(name, otp, expiryMinutes) {
-    const safeName = String(name || 'Hoknex User').replace(/[<>&"']/g, '');
+    const safeName = String(name || 'Hoknex Member').replace(/[<>&"']/g, '');
     return `
 <!DOCTYPE html>
 <html lang="en">
@@ -3869,27 +3869,27 @@ function buildOtpEmailHtml(name, otp, expiryMinutes) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hoknex Verification Code</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #070b0e; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #070b0e; padding: 36px 16px;">
+<body style="margin: 0; padding: 0; background-color: #051117; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #E6FFFF;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #051117; padding: 36px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 540px; background-color: #0d1419; border: 1px solid #1e2d36; border-radius: 16px; overflow: hidden;">
-          
-          <!-- Top Accent Bar -->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 540px; background-color: #081C24; border: 1px solid rgba(20, 200, 200, 0.28); border-radius: 18px; overflow: hidden;">
+
+          <!-- Top Hoknex Teal-to-Purple Accent Bar -->
           <tr>
-            <td style="height: 4px; background: linear-gradient(90deg, #14C8C8 0%, #8b5cf6 50%, #fb7185 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+            <td style="height: 4px; background: linear-gradient(90deg, #14C8C8 0%, #6EE7E7 45%, #7B3FF2 100%); font-size: 0; line-height: 0;">&nbsp;</td>
           </tr>
 
           <!-- Header / Brand -->
           <tr>
-            <td style="padding: 32px 36px 20px 36px; text-align: center;">
-              <div style="display: inline-block; padding: 6px 14px; border-radius: 999px; background-color: rgba(20, 200, 200, 0.12); border: 1px solid rgba(20, 200, 200, 0.35); color: #14C8C8; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 14px;">
-                Account Security
+            <td style="padding: 32px 36px 18px 36px; text-align: center;">
+              <div style="display: inline-block; padding: 6px 14px; border-radius: 999px; background-color: rgba(20, 200, 200, 0.12); border: 1px solid rgba(20, 200, 200, 0.35); color: #6EE7E7; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 14px;">
+                Hoknex Identity Verification
               </div>
-              <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #ffffff;">
-                HOKNEX
+              <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: #FFFFFF;">
+                Hok<span style="color: #14C8C8;">nex</span>
               </h1>
-              <p style="margin: 4px 0 0 0; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #14C8C8; font-weight: 600;">
+              <p style="margin: 4px 0 0 0; font-size: 12px; letter-spacing: 2.2px; text-transform: uppercase; color: #6EE7E7; font-weight: 600;">
                 Build Beyond.
               </p>
             </td>
@@ -3897,61 +3897,68 @@ function buildOtpEmailHtml(name, otp, expiryMinutes) {
 
           <!-- Main Body Copy -->
           <tr>
-            <td style="padding: 8px 36px 24px 36px; text-align: center;">
-              <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; color: #f8fafc;">
-                Verify Your Identity
+            <td style="padding: 6px 36px 22px 36px; text-align: center;">
+              <h2 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 700; color: #FFFFFF;">
+                Your Verification Code
               </h2>
-              <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #94a3b8;">
-                Hi <strong style="color: #f8fafc;">${safeName}</strong>, we received a request to create and verify your <strong style="color: #f8fafc;">Hoknex</strong> account. Enter or copy the one-time verification code below to continue:
+              <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #9CC2CA;">
+                Hi <strong style="color: #FFFFFF;">${safeName}</strong>, use the one-time verification code below to complete your <strong style="color: #6EE7E7;">Hoknex</strong> request:
               </p>
             </td>
           </tr>
 
-          <!-- Big OTP Box + 1-Tap Copy & Auto-Fill -->
+          <!-- Big OTP Box (Copy-Only, No Redirect Link) -->
           <tr>
             <td style="padding: 0 36px 24px 36px; text-align: center;">
-              <div style="background-color: #070b0e; border: 1.5px solid #14C8C8; border-radius: 14px; padding: 22px 16px;">
-                <span style="display: block; font-family: 'Courier New', Courier, monospace; font-size: 40px; font-weight: 800; letter-spacing: 10px; color: #14C8C8; padding-left: 10px; -webkit-user-select: all; user-select: all;">
+              <div style="background-color: #0D252F; border: 1.5px solid rgba(20, 200, 200, 0.55); border-radius: 14px; padding: 22px 16px;">
+                <span style="display: block; font-family: 'Courier New', Courier, monospace; font-size: 40px; font-weight: 800; letter-spacing: 10px; color: #6EE7E7; padding-left: 10px; -webkit-user-select: all; user-select: all;">
                   ${otp}
                 </span>
                 <div style="margin-top: 14px;">
-                  <a href="https://hoknex.com/?otp=${otp}#auth-box" style="display: inline-block; background: linear-gradient(135deg, #14C8C8 0%, #0F8F9A 100%); color: #081C24; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; text-decoration: none; padding: 9px 18px; border-radius: 9px;">
-                    📋 Copy &amp; Auto-Fill Code (${otp})
-                  </a>
+                  <span style="display: inline-block; background-color: rgba(20, 200, 200, 0.14); border: 1px solid rgba(20, 200, 200, 0.35); color: #14C8C8; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; padding: 7px 14px; border-radius: 8px; -webkit-user-select: all; user-select: all;">
+                    Select or Copy Code: ${otp}
+                  </span>
                 </div>
               </div>
-              <p style="margin: 12px 0 0 0; font-size: 13px; color: #94a3b8;">
-                Tap the code above to select &amp; copy, or click the button to open Hoknex. Expires in <strong style="color: #f8fafc;">${expiryMinutes} minutes</strong>.
+              <p style="margin: 12px 0 0 0; font-size: 13px; color: #9CC2CA;">
+                This code expires in <strong style="color: #FFFFFF;">${expiryMinutes} minutes</strong>.
               </p>
             </td>
           </tr>
 
-          <!-- Security Warning Box -->
+          <!-- Security Notice Box -->
           <tr>
-            <td style="padding: 0 36px 32px 36px;">
-              <div style="background-color: rgba(251, 113, 133, 0.08); border-left: 3px solid #fb7185; border-radius: 6px; padding: 14px 16px; text-align: left;">
-                <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #cbd5e1;">
-                  <strong style="color: #fb7185;">Security Notice:</strong> Never share this code with anyone. Hoknex team members will never ask you for your verification code or password via email, chat, or phone. If you did not request this code, you can safely ignore this email.
+            <td style="padding: 0 36px 30px 36px;">
+              <div style="background-color: rgba(255, 107, 107, 0.08); border-left: 3px solid #FF6B6B; border-radius: 8px; padding: 14px 16px; text-align: left;">
+                <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #C6DCE2;">
+                  <strong style="color: #FF6B6B;">Security Notice:</strong> Never share this code with anyone. Hoknex will never ask for your verification code or password via email, chat, or phone. If you did not request this code, you can safely ignore this message.
                 </p>
               </div>
             </td>
           </tr>
 
-          <!-- Enterprise Legal & No-Reply Footer -->
+          <!-- Footer Using Only Official Hoknex Channels -->
           <tr>
-            <td style="background-color: #090e12; border-top: 1px solid #1e2d36; padding: 24px 36px; text-align: center;">
-              <p style="margin: 0 0 10px 0; font-size: 12px; line-height: 1.6; color: #64748b;">
-                This is an automated security notification sent from <strong style="color: #94a3b8;">noreply@hoknex.com</strong>. Please do not reply to this message, as this inbox is unmonitored.
+            <td style="background-color: #06151C; border-top: 1px solid rgba(20, 200, 200, 0.18); padding: 24px 36px; text-align: center;">
+              <p style="margin: 0 0 10px 0; font-size: 12px; line-height: 1.6; color: #7DA2AB;">
+                Automated security message from <strong style="color: #C6DCE2;">noreply@hoknex.com</strong>. Please do not reply directly to this address.
               </p>
-              <p style="margin: 0 0 14px 0; font-size: 12px; color: #64748b;">
-                Need assistance? Contact
+              <p style="margin: 0 0 12px 0; font-size: 12px; color: #7DA2AB;">
                 <a href="mailto:support@hoknex.com" style="color: #14C8C8; text-decoration: none; font-weight: 600;">support@hoknex.com</a>
-                &nbsp;•&nbsp;
-                <a href="https://www.hoknex.com" style="color: #14C8C8; text-decoration: none; font-weight: 600;">www.hoknex.com</a>
+                &nbsp;&bull;&nbsp;
+                <a href="mailto:contact@hoknex.com" style="color: #14C8C8; text-decoration: none; font-weight: 600;">contact@hoknex.com</a>
+                &nbsp;&bull;&nbsp;
+                <a href="https://www.instagram.com/hoknex.in/" target="_blank" style="color: #14C8C8; text-decoration: none; font-weight: 600;">Instagram (@hoknex.in)</a>
               </p>
-              <p style="margin: 0; font-size: 11px; line-height: 1.6; color: #475569;">
-                © 2026 Hoknex. All rights reserved.<br />
-                Hoknex Account Security &amp; Identity Verification
+              <p style="margin: 0 0 10px 0; font-size: 12px;">
+                <a href="https://hoknex.com" style="color: #6EE7E7; text-decoration: none; font-weight: 600;">hoknex.com</a>
+                &nbsp;&bull;&nbsp;
+                <a href="https://hoknex.com/privacy.html" style="color: #9CC2CA; text-decoration: none;">Privacy Policy</a>
+                &nbsp;&bull;&nbsp;
+                <a href="https://hoknex.com/terms.html" style="color: #9CC2CA; text-decoration: none;">Terms of Service</a>
+              </p>
+              <p style="margin: 0; font-size: 11px; line-height: 1.6; color: #5B7E87;">
+                &copy; 2026 Hoknex. All rights reserved.
               </p>
             </td>
           </tr>
@@ -3967,7 +3974,7 @@ function buildOtpEmailHtml(name, otp, expiryMinutes) {
 
 app.post('/api/send-otp', async (req, res) => {
     try {
-        const rawName = req.body.name || req.body.fullName || req.body.fullname || 'Hoknex User';
+        const rawName = req.body.name || req.body.fullName || req.body.fullname || 'Hoknex Member';
         const rawUsername = req.body.username;
         const rawEmail = req.body.email || req.body.campusEmail;
         const password = req.body.password;
@@ -4029,7 +4036,10 @@ app.post('/api/send-otp', async (req, res) => {
             attempts: 0
         });
 
-        const expiryMinutes = Math.round(OTP_EXPIRY_MS / 60000);
+        const safeName = String(name || 'Hoknex Member').replace(/[<>&"']/g, '');
+        const safeExpiry = Math.max(1, Math.round(OTP_EXPIRY_MS / 60000) || 5);
+        const plainTextOtp = `Hi ${safeName},\n\nYour Hoknex verification code is: ${otp}\nIt expires in ${safeExpiry} minutes. Never share this code with anyone.\n\nSupport: support@hoknex.com | Contact: contact@hoknex.com | Instagram: https://www.instagram.com/hoknex.in/`;
+
         const apiKey = process.env.BREVO_API_KEY;
 
         if (!apiKey) {
@@ -4052,10 +4062,10 @@ app.post('/api/send-otp', async (req, res) => {
             },
             body: JSON.stringify({
                 sender: { name: "Hoknex", email: "noreply@hoknex.com" },
-                to: [{ email: email, name: name }],
+                to: [{ email: email, name: safeName }],
                 subject: `${otp} is your Hoknex verification code`,
-                htmlContent: buildOtpEmailHtml(name, otp, expiryMinutes),
-                textContent: `Hello ${name},\n\nYour Hoknex verification code is: ${otp}\n\nThis code expires in ${expiryMinutes} minutes. Never share this code with anyone.\n\n© 2026 Hoknex. All rights reserved.`
+                htmlContent: buildOtpEmailHtml(name, otp, safeExpiry),
+                textContent: plainTextOtp
             })
         });
 
@@ -4070,6 +4080,7 @@ app.post('/api/send-otp', async (req, res) => {
                 resendAfter: Math.floor(RESEND_COOLDOWN_MS / 1000)
             });
         } else {
+            otpStore.delete(email);
             console.error("Brevo API Error:", data);
             return res.status(502).json({ error: 'Failed to send verification email. Please try again.' });
         }
@@ -4078,7 +4089,6 @@ app.post('/api/send-otp', async (req, res) => {
         return res.status(500).json({ error: 'Server error while sending verification code.' });
     }
 });
-
 app.post('/api/verify-otp', async (req, res) => {
     try {
         const email = String(req.body.email || req.body.campusEmail || '').trim().toLowerCase();
