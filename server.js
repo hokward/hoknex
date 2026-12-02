@@ -4301,6 +4301,177 @@ app.post('/api/reset-password', async (req, res) => {
     }
 });
 
+
+// ==========================================
+// OMARYA GAMES STUDIO CATALOG & BRANDING API
+// ==========================================
+const omaryaGameSchema = new mongoose.Schema({
+    title: { type: String, required: true, trim: true },
+    tagline: { type: String, default: 'Action Arcade', trim: true },
+    status: { type: String, default: 'Live • v1.0', trim: true },
+    description: { type: String, required: true, trim: true },
+    embedUrl: { type: String, default: '', trim: true },
+    itchPageUrl: { type: String, default: '', trim: true },
+    playStoreUrl: { type: String, default: '', trim: true },
+    bannerTheme: { type: String, enum: ['crimson', 'cyan', 'purple'], default: 'crimson' },
+    platforms: { type: [String], default: ['Desktop', 'Mobile Touch', 'Google Play'] },
+    featured: { type: Boolean, default: true },
+    createdAt: { type: Date, default: Date.now }
+});
+
+const OmaryaGame = mongoose.models.OmaryaGame || mongoose.model('OmaryaGame', omaryaGameSchema);
+
+const omaryaSettingsSchema = new mongoose.Schema({
+    key: { type: String, default: 'default', unique: true },
+    heroBannerUrl: { type: String, default: 'omarya-hero-banner.jpg', trim: true },
+    logoUrl: { type: String, default: 'omarya-logo.jpg', trim: true },
+    updatedAt: { type: Date, default: Date.now }
+});
+
+const OmaryaSettings = mongoose.models.OmaryaSettings || mongoose.model('OmaryaSettings', omaryaSettingsSchema);
+
+function verifyOmaryaAdminKey(req) {
+    const providedKey = req.headers['x-hoknex-admin-key'] || req.body?.adminKey;
+    if (!process.env.ADMIN_SECRET_KEY) {
+        return { ok: false, status: 500, error: 'Server ADMIN_SECRET_KEY is not configured.' };
+    }
+    if (!providedKey || providedKey !== process.env.ADMIN_SECRET_KEY) {
+        return { ok: false, status: 401, error: 'Unauthorized admin key.' };
+    }
+    return { ok: true };
+}
+
+// Public: Fetch all published Omarya Games
+app.get('/api/omarya/games', async (req, res) => {
+    try {
+        const games = await OmaryaGame.find().sort({ featured: -1, createdAt: -1 });
+        res.json({ games });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to load Omarya Games catalog.' });
+    }
+});
+
+// Admin: Publish a new game to Omarya Games
+app.post('/api/omarya/games', async (req, res) => {
+    const auth = verifyOmaryaAdminKey(req);
+    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+
+    const { title, tagline, status, description, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
+    if (!title || !description) {
+        return res.status(400).json({ error: 'Game title and description are required.' });
+    }
+
+    try {
+        const game = await OmaryaGame.create({
+            title: title.trim(),
+            tagline: (tagline || 'Action Arcade').trim(),
+            status: (status || 'Live • v1.0').trim(),
+            description: description.trim(),
+            embedUrl: (embedUrl || '').trim(),
+            itchPageUrl: (itchPageUrl || '').trim(),
+            playStoreUrl: (playStoreUrl || '').trim(),
+            bannerTheme: ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson',
+            platforms: Array.isArray(platforms) && platforms.length ? platforms : ['Desktop', 'Mobile Touch', 'Google Play'],
+            featured: typeof featured === 'boolean' ? featured : true
+        });
+        res.status(201).json({ message: 'Game published to Omarya Games!', game });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to save game.' });
+    }
+});
+
+// Admin: Update an existing game in Omarya Games
+app.put('/api/omarya/games/:id', async (req, res) => {
+    const auth = verifyOmaryaAdminKey(req);
+    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+
+    const { title, tagline, status, description, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
+    if (!title || !description) {
+        return res.status(400).json({ error: 'Game title and description are required.' });
+    }
+
+    try {
+        const updated = await OmaryaGame.findByIdAndUpdate(
+            req.params.id,
+            {
+                title: title.trim(),
+                tagline: (tagline || 'Action Arcade').trim(),
+                status: (status || 'Live • v1.0').trim(),
+                description: description.trim(),
+                embedUrl: (embedUrl || '').trim(),
+                itchPageUrl: (itchPageUrl || '').trim(),
+                playStoreUrl: (playStoreUrl || '').trim(),
+                bannerTheme: ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson',
+                platforms: Array.isArray(platforms) && platforms.length ? platforms : ['Desktop', 'Mobile Touch', 'Google Play'],
+                ...(typeof featured === 'boolean' ? { featured } : {})
+            },
+            { new: true, runValidators: true }
+        );
+        if (!updated) {
+            return res.status(404).json({ error: 'Game not found.' });
+        }
+        res.json({ message: 'Game updated!', game: updated });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to update game.' });
+    }
+});
+
+// Admin: Delete a game from Omarya Games
+app.delete('/api/omarya/games/:id', async (req, res) => {
+    const auth = verifyOmaryaAdminKey(req);
+    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+
+    try {
+        const deleted = await OmaryaGame.findByIdAndDelete(req.params.id);
+        if (!deleted) {
+            return res.status(404).json({ error: 'Game not found.' });
+        }
+        res.json({ message: 'Game removed from catalog.' });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to delete game.' });
+    }
+});
+
+// Public: Get active Hero Banner & Logo settings
+app.get('/api/omarya/settings', async (req, res) => {
+    try {
+        const settings = await OmaryaSettings.findOne({ key: 'default' });
+        res.json({
+            heroBannerUrl: settings?.heroBannerUrl || 'omarya-hero-banner.jpg',
+            logoUrl: settings?.logoUrl || 'omarya-logo.jpg'
+        });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to load Omarya studio settings.' });
+    }
+});
+
+// Admin: Update Hero Banner & Logo settings
+app.post('/api/omarya/settings', async (req, res) => {
+    const auth = verifyOmaryaAdminKey(req);
+    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+
+    const { heroBannerUrl, logoUrl } = req.body;
+    try {
+        const updateFields = { updatedAt: new Date() };
+        if (typeof heroBannerUrl === 'string' && heroBannerUrl.trim()) {
+            updateFields.heroBannerUrl = heroBannerUrl.trim();
+        }
+        if (typeof logoUrl === 'string' && logoUrl.trim()) {
+            updateFields.logoUrl = logoUrl.trim();
+        }
+
+        const updated = await OmaryaSettings.findOneAndUpdate(
+            { key: 'default' },
+            { $set: updateFields },
+            { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
+        res.json({ message: 'Omarya studio banner & logo updated!', settings: updated });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to save Omarya studio settings.' });
+    }
+});
+
+
 const PORT = process.env.PORT || 5000;
 
 // ✅ Render Standalone Server Listener
