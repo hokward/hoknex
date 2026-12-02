@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#14C8C8">
+    <title>Hoknex Vision — Connecting Every School &amp; College Campus Worldwide</title>
+    <meta name="description" content="Run by students, for students. Discover the Hoknex Vision, interactive posters, global campus roadmap, and share your own ideas directly with the Hoknex team.">
+    <link rel="icon" type="image/jpeg" href="https://hoknex.com/hoknexlogo.png.jpeg.jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hkx-teal: #14C8C8;
+            --hkx-deep-teal: #0F8F9A;
+            --hkx-aqua: #6EE7E7;
+            --hkx-mint: #E6FFFF;
+            --hkx-coral: #FF6B6B;
+            --hkx-purple: #7B3FF2;
+            --hkx-dark: #081C24;
+            --hkx-card-dark: #0D2631;
+            --hkx-light: #F7FCFC;
+            --grad-teal: linear-gradient(135deg, #14C8C8 0%, #0F8F9A 100%);
+            --grad-cosmic: linear-gradient(135deg, #14C8C8 0%, #7B3FF2 55%, #FF6B6B 100%);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--hkx-dark);
+            color: #FFFFFF;
+            overflow-x: hidden;
+            line-height: 1.65;
+        }
+
+        @keyframes floatPoster {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-9px) rotate(1deg); }
+        }
+        @keyframes orbitPulse {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.05); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        @keyframes shimmerText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.9rem 3rem; background: rgba(8, 28, 36, 0.88);
+            backdrop-filter: blur(18px); border-bottom: 1px solid rgba(20, 200, 200, 0.22);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .brand {
+            display: flex; align-items: center; gap: 10px; text-decoration: none;
+            color: #FFFFFF; font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.35rem;
+        }
+        .brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 2px solid var(--hkx-teal); }
+        .nav-actions { display: flex; gap: 1rem; align-items: center; }
+        .nav-link { color: #BCE6EE; text-decoration: none; font-size: 0.84rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+        .nav-link:hover { color: var(--hkx-teal); }
+        .btn-cta {
+            background: var(--grad-teal); color: #081C24; text-decoration: none; border: none;
+            padding: 0.62rem 1.3rem; border-radius: 11px; font-weight: 800; font-size: 0.8rem;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em;
+            box-shadow: 0 8px 24px rgba(20, 200, 200, 0.32); transition: transform 0.2s var(--ease-spring);
+        }
+        .btn-cta:hover { transform: translateY(-2px); }
+
+        /* HERO */
+        .vision-hero {
+            position: relative; padding: 5rem 2rem 4rem; text-align: center;
+            background: radial-gradient(circle at 50% 20%, rgba(20, 200, 200, 0.2) 0%, rgba(123, 63, 242, 0.12) 45%, #081C24 85%);
+            overflow: hidden; border-bottom: 1px solid rgba(20, 200, 200, 0.18);
+        }
+        .orbit-ring {
+            position: absolute; top: -120px; left: 50%; margin-left: -260px;
+            width: 520px; height: 520px; border-radius: 50%;
+            border: 1.5px dashed rgba(20, 200, 200, 0.22);
+            animation: orbitPulse 22s linear infinite; pointer-events: none;
+        }
+        .hero-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(20, 200, 200, 0.14); border: 1px solid rgba(20, 200, 200, 0.45);
+            color: var(--hkx-aqua); padding: 6px 16px; border-radius: 999px;
+            font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+            margin-bottom: 1.15rem;
+        }
+        .vision-hero h1 {
+            font-size: 3.3rem; font-weight: 900; line-height: 1.12; max-width: 880px; margin: 0 auto 1.1rem;
+            letter-spacing: -0.02em;
+        }
+        .vision-hero h1 span {
+            background: linear-gradient(90deg, #14C8C8, #6EE7E7, #A78BFA, #FF6B6B);
+            background-size: 220% 220%; animation: shimmerText 5s ease infinite;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .vision-hero p {
+            max-width: 720px; margin: 0 auto 2rem; font-size: 1.08rem; color: #B4D7DF; font-weight: 500;
+        }
+        .hero-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(110, 231, 231, 0.35);
+            color: #FFFFFF; text-decoration: none; padding: 0.65rem 1.35rem; border-radius: 11px;
+            font-weight: 700; font-size: 0.82rem; transition: 0.2s;
+        }
+        .btn-outline:hover { background: rgba(20, 200, 200, 0.16); border-color: var(--hkx-teal); }
+
+        /* INTERACTIVE ANIMATED VISION POSTERS */
+        .section { max-width: 1220px; margin: 0 auto; padding: 4.2rem 1.5rem; }
+        .section-head { text-align: center; margin-bottom: 2.6rem; }
+        .section-head span { color: var(--hkx-teal); font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; }
+        .section-head h2 { font-size: 2.25rem; font-weight: 900; margin-top: 0.35rem; }
+        .section-head p { color: #9CC2CA; max-width: 640px; margin: 0.5rem auto 0; font-size: 0.95rem; }
+
+        .posters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.5rem; }
+        .vision-poster {
+            border-radius: 24px; padding: 2rem 1.65rem; position: relative; overflow: hidden;
+            border: 1.5px solid rgba(20, 200, 200, 0.32);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 310px;
+            transition: transform 0.3s var(--ease-spring), border-color 0.25s;
+        }
+        .vision-poster:hover { transform: translateY(-8px) scale(1.01); border-color: var(--hkx-aqua); }
+        .poster-1 { background: linear-gradient(155deg, #0D2D38 0%, #091C24 60%, #163C49 100%); }
+        .poster-2 { background: linear-gradient(155deg, #1E163B 0%, #0A1E28 65%, #113440 100%); }
+        .poster-3 { background: linear-gradient(155deg, #2D1724 0%, #0B1F29 65%, #0F3942 100%); }
+        .poster-4 { background: linear-gradient(155deg, #0D353A 0%, #091B23 60%, #241942 100%); }
+
+        .poster-num {
+            font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--hkx-aqua); background: rgba(20, 200, 200, 0.15); border: 1px solid rgba(20, 200, 200, 0.35);
+            padding: 4px 11px; border-radius: 999px; width: fit-content; margin-bottom: 1rem;
+        }
+        .poster-icon { font-size: 2.5rem; margin-bottom: 0.75rem; animation: floatPoster 4s ease-in-out infinite; display: inline-block; }
+        .vision-poster h3 { font-size: 1.32rem; font-weight: 800; margin-bottom: 0.55rem; color: #FFFFFF; }
+        .vision-poster p { font-size: 0.88rem; color: #B4D7DF; line-height: 1.55; }
+        .poster-footer {
+            margin-top: 1.35rem; padding-top: 0.85rem; border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hkx-teal);
+        }
+
+        /* ROADMAP TIMELINE */
+        .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+        .roadmap-step {
+            background: var(--hkx-card-dark); border: 1px solid rgba(20, 200, 200, 0.22);
+            border-radius: 20px; padding: 1.6rem; position: relative;
+        }
+        .phase-tag {
+            display: inline-block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+            padding: 4px 10px; border-radius: 8px; background: rgba(20, 200, 200, 0.15); color: var(--hkx-aqua);
+            margin-bottom: 0.7rem;
+        }
+        .roadmap-step h3 { font-size: 1.12rem; margin-bottom: 0.45rem; }
+        .roadmap-step p { font-size: 0.86rem; color: #9CC2CA; }
+
+        /* INTERACTIVE POLL / VOTE ON NEXT FEATURE */
+        .poll-box {
+            background: linear-gradient(145deg, #0D2A35, #091B23);
+            border: 1.5px solid rgba(20, 200, 200, 0.35);
+            border-radius: 24px; padding: 2.2rem; margin-bottom: 3rem;
+        }
+        .poll-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin-top: 1.2rem; }
+        .poll-opt-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(110, 231, 231, 0.25);
+            color: #FFFFFF; padding: 1rem; border-radius: 14px; text-align: left; cursor: pointer;
+            font-weight: 700; font-size: 0.88rem; transition: 0.2s;
+        }
+        .poll-opt-btn:hover, .poll-opt-btn.voted {
+            border-color: var(--hkx-teal); background: rgba(20, 200, 200, 0.18);
+        }
+
+        /* SHARE YOUR VISION & IDEA FORM (WIRED TO SUPPORT ADMIN) */
+        .idea-form-card {
+            background: #FFFFFF; color: #081C24; border-radius: 26px; padding: 2.6rem;
+            box-shadow: 0 26px 64px rgba(0, 0, 0, 0.45); border: 2px solid var(--hkx-teal);
+            max-width: 760px; margin: 0 auto;
+        }
+        .idea-form-card h2 { font-size: 1.85rem; font-weight: 900; color: #081C24; margin-bottom: 0.4rem; }
+        .idea-form-card p { color: #3D5A61; font-size: 0.92rem; margin-bottom: 1.5rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+        .field label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #3D5A61; }
+        .field input, .field select, .field textarea {
+            background: #F7FCFC; border: 1.5px solid rgba(20, 200, 200, 0.3);
+            padding: 12px 14px; border-radius: 12px; font-size: 0.95rem; font-weight: 600;
+            color: #081C24; outline: none; width: 100%;
+        }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            border-color: var(--hkx-teal); box-shadow: 0 0 0 4px rgba(20, 200, 200, 0.16);
+        }
+
+        .footer {
+            background: #051117; border-top: 2px solid rgba(20, 200, 200, 0.25);
+            padding: 2.2rem 1.5rem; text-align: center; font-size: 0.84rem; color: #9CC2CA;
+        }
+        .footer a { color: var(--hkx-aqua); text-decoration: none; font-weight: 700; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0.75rem 1rem; }
+            .vision-hero h1 { font-size: 2rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .idea-form-card { padding: 1.6rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="index.html" class="brand">
+            <img src="hoknexlogo.png.jpeg.jpeg" alt="Hoknex">
+            <span>Hoknex</span>
+        </a>
+        <div class="nav-actions">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="#share-vision" class="btn-cta">Submit Idea 💡</a>
+        </div>
+    </header>
+
+    <section class="vision-hero">
+        <div class="orbit-ring"></div>
+        <div class="hero-pill">🌍 The Hoknex Manifesto • Build Beyond</div>
+        <h1>Run by students, <span>for students.</span></h1>
+        <p>
+            Hoknex connects every school and college campus in the world into a single student network—giving every learner, builder, creator, and dreamer a unified place to collaborate without borders.
+        </p>
+        <div class="hero-btns">
+            <a href="#share-vision" class="btn-cta">Share Your Vision &amp; Idea ✨</a>
+            <a href="index.html#auth-box" class="btn-outline">Join Hoknex Free →</a>
+        </div>
+    </section>
+
+    <!-- ANIMATED VISION POSTERS -->
+    <section class="section reveal">
+        <div class="section-head">
+            <span>Visual Posters • Core Pillars</span>
+            <h2>Four Pillars of the Hoknex Universe</h2>
+            <p>From local classrooms to global hackathons, every tool inside Hoknex is designed to turn student ideas into reality.</p>
+        </div>
+
+        <div class="posters-grid">
+            <article class="vision-poster poster-1">
+                <div>
+                    <span class="poster-num">Poster 01 • Borderless Campuses</span>
+                    <div class="poster-icon">🏫</div>
+                    <h3>One Global Campus Network</h3>
+                    <p>Whether you study in a small-town school or a global university, Hoknex connects students across every campus to share notes, projects, and opportunities.</p>
+                </div>
+                <div class="poster-footer">Hoknex Global Network • Build Beyond</div>
+            </article>
+
+            <article class="vision-poster poster-2">
+                <div>
+                    <span class="poster-num">Poster 02 • Student Ownership</span>
+                    <div class="poster-icon">⚡</div>
+                    <h3>Run by Students, For Students</h3>
+                    <p>Built from the ground up by student builders who understand real campus challenges—no gatekeeping, no institutional email barriers, open to everyone.</p>
+                </div>
+                <div class="poster-footer">100% Builder Driven • Zero Gatekeeping</div>
+            </article>
+
+            <article class="vision-poster poster-3">
+                <div>
+                    <span class="poster-num">Poster 03 • Ship Real Projects</span>
+                    <div class="poster-icon">🚀</div>
+                    <h3>From Idea to Launch</h3>
+                    <p>Find teammates for hackathons, showcase indie games and apps, design event certificates in Design Studio, and raise community backing on Hoknex Fund.</p>
+                </div>
+                <div class="poster-footer">Design Studio • Fund • Hackathons</div>
+            </article>
+
+            <article class="vision-poster poster-4">
+                <div>
+                    <span class="poster-num">Poster 04 • Creator Economy</span>
+                    <div class="poster-icon">🎨</div>
+                    <h3>Every Creator Has a Voice</h3>
+                    <p>Publish articles in Hoknex Magazine, share short reels, launch custom swag in Hoknex Store, and build your verified digital portfolio early.</p>
+                </div>
+                <div class="poster-footer">Magazine • Store • Verified Identity</div>
+            </article>
+        </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="section reveal" style="padding-top:1rem;">
+        <div class="section-head">
+            <span>2026–2027 Roadmap</span>
+            <h2>Where We Are Heading Next</h2>
+        </div>
+        <div class="roadmap-grid">
+            <div class="roadmap-step">
+                <span class="phase-tag">Phase 01 • Live</span>
+                <h3>Unified Campus Hub &amp; Feed</h3>
+                <p>Real-time spaces, creator reels, polls, and instant OTP-verified accounts open to every student worldwide.</p>
+            </div>
+            <div class="roadmap-step">
+                <span class="phase-tag">Phase 02 • Live</span>
+                <h3>Design Studio, Magazine &amp; Store</h3>
+                <p>Zero-cost certificate/poster generation, global student publications, and official creator merch drops.</p>
+            </div>
+            <div class="roadmap-step">
+                <span class="phase-tag">Phase 03 • Scaling</span>
+                <h3>Global Student Hackathon League</h3>
+                <p>Inter-school and inter-university buildathons with verified digital passes and community micro-grants.</p>
+            </div>
+            <div class="roadmap-step">
+                <span class="phase-tag">Phase 04 • Future</span>
+                <h3>Open Student Collaborator Graph</h3>
+                <p>AI-assisted teammate matching for hardware prototypes, open-source codebases, and student startups.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE COMMUNITY VOTE + SHARE YOUR VISION FORM -->
+    <section class="section reveal" id="share-vision" style="padding-top:1rem;">
+        <div class="poll-box">
+            <span style="color:#6EE7E7; font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em;">🗳️ Community Pulse</span>
+            <h3 style="font-size:1.45rem; margin-top:4px;">What should Hoknex build next for students?</h3>
+            <div class="poll-options" id="visionPollOptions">
+                <button type="button" class="poll-opt-btn" onclick="voteVisionFeature(this, 'Inter-Campus Hackathon Matchmaker')">🏆 Inter-Campus Hackathon Matchmaker</button>
+                <button type="button" class="poll-opt-btn" onclick="voteVisionFeature(this, 'Student Startup & Project Grants')">💰 Student Startup &amp; Project Grants</button>
+                <button type="button" class="poll-opt-btn" onclick="voteVisionFeature(this, 'Live Study Rooms & Notes Exchange')">📚 Live Study Rooms &amp; Notes Exchange</button>
+                <button type="button" class="poll-opt-btn" onclick="voteVisionFeature(this, 'Verified Skill Badges & Portfolios')">🎓 Verified Skill Badges &amp; Portfolios</button>
+            </div>
+            <p id="pollVoteStatus" style="margin-top:0.9rem; font-size:0.84rem; color:#6EE7E7; font-weight:700;"></p>
+        </div>
+
+        <div class="idea-form-card">
+            <span style="display:inline-block; background:#E6FFFF; color:#0F8F9A; padding:4px 12px; border-radius:999px; font-size:0.72rem; font-weight:800; text-transform:uppercase; margin-bottom:0.65rem;">
+                💡 Direct to Hoknex Admin Control
+            </span>
+            <h2>Share Your Vision &amp; Idea With Us</h2>
+            <p>Have a bold feature idea, campus partnership, or vision for the global student network? Fill out this form—it goes directly to our Support Admin Dashboard.</p>
+
+            <form onsubmit="submitVisionIdeaForm(event)">
+                <div class="form-grid">
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Your Name or @Username *</label>
+                        <input type="text" id="visionSenderName" placeholder="e.g. Aarav / @aarav_dev" required>
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Email Address *</label>
+                        <input type="email" id="visionSenderEmail" placeholder="you@gmail.com" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field" style="margin-bottom:0;">
+                        <label>School / College / Organization</label>
+                        <input type="text" id="visionCampusName" placeholder="Your school, college, or community">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Category</label>
+                        <select id="visionCategory">
+                            <option value="New Platform Feature">✨ New Platform Feature</option>
+                            <option value="Campus Chapter / Hackathon">🚀 Campus Chapter / Hackathon</option>
+                            <option value="Design Studio / Store Idea">🎨 Design Studio / Store Idea</option>
+                            <option value="Global Student Vision">🌍 Global Student Vision</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Your Vision or Idea *</label>
+                    <textarea id="visionIdeaText" rows="4" placeholder="Describe your vision, how it helps students worldwide, and what we should build..." required></textarea>
+                </div>
+
+                <button type="submit" id="visionSubmitBtn" class="btn-cta" style="width:100%; padding:1rem; font-size:0.9rem;">
+                    Send Vision &amp; Idea to Hoknex Team 🚀
+                </button>
+                <p id="visionFormFeedback" style="margin-top:0.85rem; font-size:0.88rem; font-weight:700; text-align:center;"></p>
+            </form>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p style="margin-bottom:0.5rem; color:#FFFFFF; font-weight:700;">
+            Run by students, for students. Hoknex connects every school and college campus in the world into a single student network.
+        </p>
+        <p>
+            &copy; 2026 Hoknex (hoknex.com) &bull;
+            <a href="index.html">Home</a> &bull;
+            <a href="privacy.html">Privacy Policy</a> &bull;
+            <a href="terms.html">Terms of Service</a> &bull;
+            <a href="mailto:support@hoknex.com">support@hoknex.com</a>
+        </p>
+    </footer>
+
+    <script>
+        const API_URL = 'https://api.hoknex.com';
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem('hoknex_user');
+            if (savedUser) {
+                const nameEl = document.getElementById('visionSenderName');
+                if (nameEl && !nameEl.value) nameEl.value = `@${savedUser.replace(/^@/, '')}`;
+            }
+        });
+
+        function voteVisionFeature(btn, choice) {
+            document.querySelectorAll('.poll-opt-btn').forEach(b => b.classList.remove('voted'));
+            btn.classList.add('voted');
+            localStorage.setItem('hoknex_vision_vote', choice);
+            document.getElementById('pollVoteStatus').textContent = `✅ Vote recorded for "${choice}"! Want to explain more? Drop your thoughts in the form below.`;
+        }
+
+        async function submitVisionIdeaForm(e) {
+            e.preventDefault();
+            const btn = document.getElementById('visionSubmitBtn');
+            const feedback = document.getElementById('visionFormFeedback');
+
+            const sender = document.getElementById('visionSenderName').value.trim();
+            const email = document.getElementById('visionSenderEmail').value.trim();
+            const campus = document.getElementById('visionCampusName').value.trim() || 'Independent / Global';
+            const category = document.getElementById('visionCategory').value;
+            const idea = document.getElementById('visionIdeaText').value.trim();
+
+            btn.disabled = true;
+            btn.textContent = 'Sending to Hoknex Admin...';
+            feedback.textContent = '';
+
+            const formattedQuery = `[VISION & IDEA SUBMISSION] Category: ${category} | From: ${sender} (${email}) | Campus: ${campus} | Idea: ${idea}`;
+
+            try {
+                const res = await fetch(`${API_URL}/api/support`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: sender.replace(/^@/, ''),
+                        query: formattedQuery
+                    })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    feedback.style.color = '#0F8F9A';
+                    feedback.textContent = '🎉 Thank you! Your vision & idea has been delivered directly to the Hoknex Support Admin Dashboard.';
+                    document.getElementById('visionIdeaText').value = '';
+                } else {
+                    feedback.style.color = '#EF4444';
+                    feedback.textContent = data.error || 'Could not submit right now. Please try again.';
+                }
+            } catch (err) {
+                feedback.style.color = '#EF4444';
+                feedback.textContent = 'Network error while connecting to Hoknex server.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Vision & Idea to Hoknex Team 🚀';
+            }
+        }
+    </script>
+</body>
+</html>
