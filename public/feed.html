@@ -9,35 +9,78 @@
     </script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     
-     <script>
-  function handleLogout() {
-    try {
-        // 1. Clear all Hoknex session keys & reset intro flag so index.html starts completely fresh
-        localStorage.removeItem('hoknex_user');
-        localStorage.removeItem('hoknex_token');
-        localStorage.removeItem('hoknex_email');
-        localStorage.removeItem('hoknex_intro_seen_v1');
-        sessionStorage.clear();
+     
+  <script>
+    (function bootHoknexFeedSession() {
+        if (window.__hkxFeedSessionReady) return;
+        window.__hkxFeedSessionReady = true;
 
-        // 2. Expire session cookies across both root and .hoknex.com domain paths
-        const cookiesToClear = ['hoknex_session_user', 'hoknex_saved_handle', 'hoknex_token'];
-        cookiesToClear.forEach((name) => {
-            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
-            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.hoknex.com; SameSite=Lax`;
-        });
+        const cookieRow = document.cookie
+            .split('; ')
+            .find(row => row.startsWith('hoknex_session_user='));
+        const cookieUser = cookieRow ? decodeURIComponent(cookieRow.split('=')[1]) : '';
+        const localUser = localStorage.getItem('hoknex_user') || '';
+        const activeUser = (localUser || cookieUser).trim();
 
-        // 3. Disable Google Identity auto-select if active
-        if (window.google?.accounts?.id) {
-            google.accounts.id.disableAutoSelect();
+        // If not logged in or invalid string, go cleanly to index.html once
+        if (!activeUser || activeUser === 'undefined' || activeUser === 'null') {
+            localStorage.removeItem('hoknex_user');
+            window.location.replace('index.html?logged_out=1');
+            return;
         }
-    } catch (e) {
-        console.error('Logout error:', e);
-    }
 
-    // 4. Hard redirect to index.html?logged_out=1 so it never bounces back to feed.html
-    window.location.replace('index.html?logged_out=1');
-}
-window.hoknexLogout = handleLogout;
+        // Sync both storage and cookie so feed.html scripts always find the user
+        localStorage.setItem('hoknex_user', activeUser);
+        if (!cookieUser) {
+            const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = `hoknex_session_user=${encodeURIComponent(activeUser)}; max-age=${365 * 86400}; path=/; SameSite=Lax${secureFlag}`;
+        }
+
+        // Keep mobile/browser Back button inside feed.html while logged in
+        try {
+            window.history.pushState({ hkxFeedLock: true }, '', window.location.href);
+            window.addEventListener('popstate', function () {
+                const stillLogged = (localStorage.getItem('hoknex_user') || '').trim();
+                if (stillLogged && !window.__hkxLoggingOut) {
+                    window.history.pushState({ hkxFeedLock: true }, '', window.location.href);
+                }
+            });
+        } catch (_) {}
+    })();
+
+    function handleLogout() {
+        window.__hkxLoggingOut = true;
+
+        try {
+            [
+                'hoknex_user',
+                'hoknex_token',
+                'hoknex_email',
+                'hoknex_session_user',
+                'hoknex_saved_handle',
+                'hoknex_intro_seen_v1'
+            ].forEach(function (key) {
+                localStorage.removeItem(key);
+            });
+
+            sessionStorage.clear();
+
+            ['hoknex_session_user', 'hoknex_saved_handle', 'hoknex_token'].forEach(function (name) {
+                document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+                document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.hoknex.com; SameSite=Lax`;
+                document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=hoknex.com; SameSite=Lax`;
+            });
+
+            if (window.google && window.google.accounts && window.google.accounts.id) {
+                window.google.accounts.id.disableAutoSelect();
+            }
+        } catch (err) {
+            console.error('Logout error:', err);
+        }
+
+        window.location.replace('index.html?logged_out=1');
+    }
+    window.hoknexLogout = handleLogout;
 </script>
     
     <meta charset="UTF-8">
