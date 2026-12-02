@@ -8,6 +8,38 @@
         const API_URL = 'https://hoknex-backend.onrender.com';
     </script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    
+     <script>
+    (function protectFeedSessionAndBackButton() {
+        const cookieUser = document.cookie.split('; ').find(r => r.startsWith('hoknex_session_user='))?.split('=')[1];
+        const activeUser = localStorage.getItem('hoknex_user') || (cookieUser ? decodeURIComponent(cookieUser) : '');
+
+        if (!activeUser || activeUser.trim() === '') {
+            window.location.replace('index.html');
+            return;
+        }
+
+        if (!localStorage.getItem('hoknex_user') && activeUser) {
+            localStorage.setItem('hoknex_user', activeUser);
+        }
+
+        // Trap mobile/browser Back button while logged in so it stays on feed.html
+        history.pushState({ hoknexFeedLock: true }, '', window.location.href);
+        window.addEventListener('popstate', function () {
+            const stillLoggedIn = localStorage.getItem('hoknex_user');
+            if (stillLoggedIn && stillLoggedIn.trim() !== '') {
+                history.pushState({ hoknexFeedLock: true }, '', window.location.href);
+            }
+        });
+    })();
+
+    function hoknexLogout() {
+        localStorage.removeItem('hoknex_user');
+        document.cookie = 'hoknex_session_user=; max-age=0; path=/; SameSite=Lax';
+        window.location.replace('index.html');
+    }
+</script>
+    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
