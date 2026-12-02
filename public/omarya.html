@@ -39,7 +39,7 @@
         html { scroll-behavior: smooth; }
         body {
             background:
-                radial-gradient(circle at 50% 0%, rgba(255, 42, 84, 0.09), transparent 42%),
+                radial-gradient(circle at 50% 0%, rgba(255, 42, 84, 0.11), transparent 42%),
                 var(--og-bg);
             color: var(--og-text);
             overflow-x: hidden;
@@ -142,14 +142,13 @@
             position: relative;
             overflow: hidden;
             min-height: 220px;
-            background:
-                radial-gradient(circle at 50% 35%, rgba(255, 42, 84, 0.28), rgba(15, 18, 25, 0.96) 72%);
+            background: radial-gradient(circle at 50% 35%, rgba(255, 42, 84, 0.28), rgba(15, 18, 25, 0.96) 72%);
         }
         .og-hero-banner-frame::after {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(7, 8, 12, 0.08) 0%, rgba(7, 8, 12, 0.72) 100%);
+            background: linear-gradient(180deg, rgba(7, 8, 12, 0.08) 0%, rgba(7, 8, 12, 0.78) 100%);
             pointer-events: none;
         }
         .og-hero-banner-img {
@@ -170,13 +169,56 @@
             flex-wrap: wrap;
         }
         .hero-headline {
-            font-size: 1.65rem;
+            font-size: 1.7rem;
             font-weight: 900;
             line-height: 1.2;
             margin-top: 0.2rem;
             background: linear-gradient(90deg, #FFFFFF 0%, #FFD54F 55%, #FF7A94 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+
+        /* FEATURED SPOTLIGHT DECK (STEAM / ROCKSTAR STYLE) */
+        .spotlight-panel {
+            max-width: 1220px;
+            margin: 0 auto 1.35rem;
+            padding: 0 1.5rem;
+        }
+        .spotlight-card {
+            background: linear-gradient(125deg, rgba(255, 42, 84, 0.14) 0%, rgba(20, 24, 36, 0.98) 48%, rgba(0, 229, 255, 0.1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 1.35rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .spotlight-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.85rem;
+        }
+        .spot-tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--og-border);
+            color: var(--og-muted);
+            padding: 5px 11px;
+            border-radius: 7px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .spot-tab.active, .spot-tab:hover {
+            color: #FFFFFF;
+            border-color: var(--og-amber);
+            background: rgba(255, 184, 0, 0.16);
         }
 
         .platform-strip {
@@ -202,8 +244,15 @@
             text-transform: uppercase;
         }
 
-        .section { max-width: 1220px; margin: 0 auto; padding: 3.8rem 1.5rem; }
-        .sec-header { margin-bottom: 2.2rem; }
+        .section { max-width: 1220px; margin: 0 auto; padding: 3.4rem 1.5rem; }
+        .sec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.6rem;
+        }
         .sec-header span {
             color: var(--og-crimson);
             font-family: 'Rajdhani', sans-serif;
@@ -212,7 +261,76 @@
             letter-spacing: 0.14em;
             text-transform: uppercase;
         }
-        .sec-header h2 { font-size: 2.1rem; font-weight: 900; margin-top: 0.3rem; text-transform: uppercase; }
+        .sec-header h2 { font-size: 2.05rem; font-weight: 900; margin-top: 0.25rem; text-transform: uppercase; }
+
+        /* STOREFRONT TOOLBAR (SEARCH + FILTERS + SORT) */
+        .store-toolbar {
+            background: var(--og-surface);
+            border: 1px solid var(--og-border);
+            border-radius: 14px;
+            padding: 0.95rem 1.15rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .filter-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+        .filter-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--og-border);
+            color: #CBD5E1;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.84rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .filter-pill.active, .filter-pill:hover {
+            border-color: var(--og-crimson);
+            background: rgba(255, 42, 84, 0.18);
+            color: #FFFFFF;
+        }
+        .toolbar-right { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
+        .store-input, .store-select {
+            background: #090B12;
+            border: 1px solid var(--og-border);
+            color: #FFFFFF;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .store-input:focus, .store-select:focus { border-color: var(--og-cyan); }
+
+        /* TOP CHARTS STRIP */
+        .charts-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1.75rem;
+        }
+        .chart-item {
+            background: linear-gradient(135deg, rgba(20, 24, 36, 0.96), rgba(12, 15, 24, 0.96));
+            border: 1px solid var(--og-border);
+            border-radius: 12px;
+            padding: 0.85rem 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .chart-pos {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            color: var(--og-amber);
+            font-weight: 800;
+        }
 
         .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.75rem; }
         .empty-catalog-box {
@@ -374,6 +492,7 @@
             </div>
         </a>
         <nav class="og-nav-links">
+            <a href="#spotlight">Spotlight</a>
             <a href="#games">Games</a>
             <a href="#tech">Engine &amp; Mobile</a>
             <a href="https://hoknex.com">Hoknex</a>
@@ -397,6 +516,18 @@
             </div>
         </div>
 
+        <div class="spotlight-panel" id="spotlight">
+            <div class="spotlight-card" id="spotlightCard">
+                <div>
+                    <span class="sub-font" style="color:var(--og-cyan); font-size:0.78rem; font-weight:700;">🔥 Featured Studio Spotlight</span>
+                    <h3 id="spotTitle" class="display-font" style="font-size:1.35rem; margin-top:0.15rem;">Loading Featured Release...</h3>
+                    <p id="spotDesc" style="color:var(--og-muted); font-size:0.88rem; max-width:680px; margin-top:0.25rem;">Play instant browser builds, check player rankings, and pick your favorite titles.</p>
+                    <div class="spotlight-tabs" id="spotlightTabs"></div>
+                </div>
+                <div id="spotActions" style="display:flex; gap:0.65rem; flex-wrap:wrap;"></div>
+            </div>
+        </div>
+
         <div class="platform-strip">
             <div class="plat-badge">🖥️ Windows &amp; Web</div>
             <div class="plat-badge">📱 Android &amp; Google Play</div>
@@ -407,8 +538,29 @@
 
     <section class="section reveal" id="games">
         <div class="sec-header">
-            <span>Studio Releases</span>
-            <h2>Published Games</h2>
+            <div>
+                <span>Studio Releases &amp; Charts</span>
+                <h2>Published Games</h2>
+            </div>
+        </div>
+
+        <div class="charts-strip" id="topChartsStrip"></div>
+
+        <div class="store-toolbar">
+            <div class="filter-pills" id="platformFilters">
+                <button type="button" class="filter-pill active" data-platform="ALL" onclick="setPlatformFilter('ALL')">All Games</button>
+                <button type="button" class="filter-pill" data-platform="Desktop" onclick="setPlatformFilter('Desktop')">🖥️ Desktop</button>
+                <button type="button" class="filter-pill" data-platform="Mobile Touch" onclick="setPlatformFilter('Mobile Touch')">📱 Mobile Touch</button>
+                <button type="button" class="filter-pill" data-platform="Google Play" onclick="setPlatformFilter('Google Play')">🤖 Google Play</button>
+            </div>
+            <div class="toolbar-right">
+                <input type="search" id="gameSearchInput" class="store-input" placeholder="Search games..." oninput="applyCatalogFilters()">
+                <select id="gameSortSelect" class="store-select" onchange="applyCatalogFilters()">
+                    <option value="rank">Sort: Studio Rank</option>
+                    <option value="choices">Sort: Top User Picks</option>
+                    <option value="plays">Sort: Most Played</option>
+                </select>
+            </div>
         </div>
 
         <div class="games-grid" id="omaryaGamesGrid">
@@ -418,8 +570,10 @@
 
     <section class="section reveal" id="tech" style="padding-top:1rem;">
         <div class="sec-header">
-            <span>Omarya Core Architecture</span>
-            <h2>Built for Mobile, Web &amp; Google Play</h2>
+            <div>
+                <span>Omarya Core Architecture</span>
+                <h2>Built for Mobile, Web &amp; Google Play</h2>
+            </div>
         </div>
         <div class="tech-grid">
             <div class="tech-card">
@@ -469,6 +623,11 @@
 
     <script>
         const API_URL = 'https://api.hoknex.com';
+        const LOCAL_GAMES_KEY = 'omarya_local_games_v1';
+
+        let allRankedGames = [];
+        let activePlatformFilter = 'ALL';
+        let activeSpotlightIndex = 0;
 
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -491,13 +650,136 @@
             } catch (_) {}
         }
 
+        function readLocalGames() {
+            try {
+                const raw = localStorage.getItem(LOCAL_GAMES_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
         function trackGameEvent(gameId, eventType) {
             if (!gameId || !eventType) return;
-            fetch(`${API_URL}/api/omarya/games/${gameId}/track`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ event: eventType })
-            }).catch(() => {});
+            if (!String(gameId).startsWith('local_')) {
+                fetch(`${API_URL}/api/omarya/games/${gameId}/track`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ event: eventType })
+                }).catch(() => {});
+            }
+        }
+
+        function rankGames(games) {
+            const scored = games.map(g => {
+                const views = Number(g.views || 0);
+                const plays = Number(g.plays || 0);
+                const userChoices = Number(g.userChoices || 0);
+                const score = Number(g.performanceScore ?? (userChoices * 3 + plays * 2 + views));
+                return { ...g, views, plays, userChoices, performanceScore: score };
+            });
+
+            scored.sort((a, b) => {
+                if (b.performanceScore !== a.performanceScore) return b.performanceScore - a.performanceScore;
+                if (b.userChoices !== a.userChoices) return b.userChoices - a.userChoices;
+                if (b.plays !== a.plays) return b.plays - a.plays;
+                return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+            });
+
+            return scored.map((g, i) => ({ ...g, rank: i + 1 }));
+        }
+
+        function renderSpotlight(games) {
+            const card = document.getElementById('spotlightCard');
+            const titleEl = document.getElementById('spotTitle');
+            const descEl = document.getElementById('spotDesc');
+            const tabsEl = document.getElementById('spotlightTabs');
+            const actionsEl = document.getElementById('spotActions');
+
+            if (!Array.isArray(games) || games.length === 0) {
+                titleEl.textContent = 'OMARYA STUDIO LINEUP';
+                descEl.textContent = 'Cross-platform action and arcade titles built with Godot for Desktop, Mobile Touch, and Google Play.';
+                tabsEl.innerHTML = '';
+                actionsEl.innerHTML = `<a href="#games" class="btn-fire">Browse Studio 🔥</a>`;
+                return;
+            }
+
+            if (activeSpotlightIndex >= games.length) activeSpotlightIndex = 0;
+            const g = games[activeSpotlightIndex];
+
+            titleEl.textContent = `#${g.rank} ${g.title.toUpperCase()} — ${g.status || 'Live'}`;
+            descEl.textContent = `${g.tagline || 'Omarya Games'} • ${g.description}`;
+
+            tabsEl.innerHTML = games.slice(0, 5).map((item, idx) => `
+                <button type="button" class="spot-tab ${idx === activeSpotlightIndex ? 'active' : ''}" onclick="selectSpotlight(${idx})">
+                    #${item.rank} ${item.title}
+                </button>
+            `).join('');
+
+            const playBtn = g.embedUrl
+                ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play Now ▶</button>`
+                : (g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-fire" onclick="trackGameEvent('${g._id}', 'play')">Play / Download ▶</a>` : '');
+            const storeBtn = g.playStoreUrl
+                ? `<a href="${g.playStoreUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Google Play 🤖</a>`
+                : '';
+
+            actionsEl.innerHTML = `${playBtn}${storeBtn}`;
+            card.style.display = 'flex';
+        }
+
+        function selectSpotlight(idx) {
+            activeSpotlightIndex = idx;
+            renderSpotlight(allRankedGames);
+        }
+
+        function renderTopCharts(games) {
+            const strip = document.getElementById('topChartsStrip');
+            if (!Array.isArray(games) || games.length === 0) {
+                strip.innerHTML = '';
+                return;
+            }
+            strip.innerHTML = games.slice(0, 3).map(g => `
+                <div class="chart-item">
+                    <div>
+                        <div class="chart-pos">#${g.rank} TOP CHART</div>
+                        <strong style="font-size:0.98rem;">${g.title}</strong>
+                        <div style="color:var(--og-muted); font-size:0.76rem;">🎮 ${g.plays} Plays • ⭐ ${g.userChoices} Picks</div>
+                    </div>
+                    <span class="rank-pill">Score ${g.performanceScore}</span>
+                </div>
+            `).join('');
+        }
+
+        function setPlatformFilter(platform) {
+            activePlatformFilter = platform;
+            document.querySelectorAll('#platformFilters .filter-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.platform === platform);
+            });
+            applyCatalogFilters();
+        }
+
+        function applyCatalogFilters() {
+            const q = (document.getElementById('gameSearchInput')?.value || '').trim().toLowerCase();
+            const sortBy = document.getElementById('gameSortSelect')?.value || 'rank';
+
+            let list = allRankedGames.filter(g => {
+                const platforms = Array.isArray(g.platforms) ? g.platforms : ['Desktop', 'Mobile Touch', 'Google Play'];
+                const matchPlatform = activePlatformFilter === 'ALL' || platforms.includes(activePlatformFilter);
+                const matchQuery = !q
+                    || (g.title || '').toLowerCase().includes(q)
+                    || (g.tagline || '').toLowerCase().includes(q)
+                    || (g.description || '').toLowerCase().includes(q);
+                return matchPlatform && matchQuery;
+            });
+
+            if (sortBy === 'choices') {
+                list = [...list].sort((a, b) => Number(b.userChoices || 0) - Number(a.userChoices || 0));
+            } else if (sortBy === 'plays') {
+                list = [...list].sort((a, b) => Number(b.plays || 0) - Number(a.plays || 0));
+            }
+
+            renderGames(list);
         }
 
         function renderGames(games) {
@@ -505,8 +787,8 @@
             if (!Array.isArray(games) || games.length === 0) {
                 grid.innerHTML = `
                     <div class="empty-catalog-box">
-                        <h3 class="display-font" style="font-size:1.15rem; margin-bottom:0.4rem;">NO GAMES PUBLISHED YET</h3>
-                        <p style="color:var(--og-muted); font-size:0.9rem;">New Omarya Games titles will appear right here as soon as they release.</p>
+                        <h3 class="display-font" style="font-size:1.15rem; margin-bottom:0.4rem;">NO MATCHING GAMES FOUND</h3>
+                        <p style="color:var(--og-muted); font-size:0.9rem;">Try clearing your search or selecting another platform filter above.</p>
                     </div>
                 `;
                 return;
@@ -520,7 +802,7 @@
                 const views = Number(g.views || 0);
                 const plays = Number(g.plays || 0);
                 const choices = Number(g.userChoices || 0);
-                const rankNumber = idx + 1;
+                const rankNumber = g.rank || (idx + 1);
                 const isPicked = pickedSet.has(g._id);
 
                 const playAction = g.embedUrl
@@ -584,35 +866,48 @@
                 btn.innerHTML = `${!alreadyPicked ? '★ Picked' : '☆ Top Pick'} (<span id="choiceCount-${gameId}">${nextCount}</span>)`;
             }
 
-            try {
-                const res = await fetch(`${API_URL}/api/omarya/games/${gameId}/choice`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ delta })
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (typeof data.userChoices === 'number' && document.getElementById(`choiceCount-${gameId}`)) {
-                        document.getElementById(`choiceCount-${gameId}`).textContent = String(data.userChoices);
+            allRankedGames = allRankedGames.map(item =>
+                String(item._id) === String(gameId) ? { ...item, userChoices: nextCount } : item
+            );
+
+            if (!String(gameId).startsWith('local_')) {
+                try {
+                    const res = await fetch(`${API_URL}/api/omarya/games/${gameId}/choice`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ delta })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (typeof data.userChoices === 'number' && document.getElementById(`choiceCount-${gameId}`)) {
+                            document.getElementById(`choiceCount-${gameId}`).textContent = String(data.userChoices);
+                        }
                     }
-                }
-            } catch (_) {}
+                } catch (_) {}
+            }
         }
 
         async function loadOmaryaStudio() {
+            let serverGames = [];
             try {
                 const gamesRes = await fetch(`${API_URL}/api/omarya/games`);
                 if (gamesRes.ok) {
                     const data = await gamesRes.json();
-                    const games = data.games || [];
-                    renderGames(games);
-                    games.forEach(g => trackGameEvent(g._id, 'view'));
-                } else {
-                    renderGames([]);
+                    serverGames = Array.isArray(data.games) ? data.games : [];
                 }
-            } catch (_) {
-                renderGames([]);
-            }
+            } catch (_) {}
+
+            const localGames = readLocalGames();
+            const mergedMap = new Map();
+            [...serverGames, ...localGames].forEach(item => {
+                if (item && item._id) mergedMap.set(String(item._id), item);
+            });
+
+            allRankedGames = rankGames(Array.from(mergedMap.values()));
+            renderSpotlight(allRankedGames);
+            renderTopCharts(allRankedGames);
+            applyCatalogFilters();
+            allRankedGames.forEach(g => trackGameEvent(g._id, 'view'));
         }
 
         function launchEmbeddedGame(gameId, encodedTitle, encodedUrl) {
