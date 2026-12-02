@@ -10,34 +10,33 @@
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     
      <script>
-    (function protectFeedSessionAndBackButton() {
-        const cookieUser = document.cookie.split('; ').find(r => r.startsWith('hoknex_session_user='))?.split('=')[1];
-        const activeUser = localStorage.getItem('hoknex_user') || (cookieUser ? decodeURIComponent(cookieUser) : '');
-
-        if (!activeUser || activeUser.trim() === '') {
-            window.location.replace('index.html');
-            return;
-        }
-
-        if (!localStorage.getItem('hoknex_user') && activeUser) {
-            localStorage.setItem('hoknex_user', activeUser);
-        }
-
-        // Trap mobile/browser Back button while logged in so it stays on feed.html
-        history.pushState({ hoknexFeedLock: true }, '', window.location.href);
-        window.addEventListener('popstate', function () {
-            const stillLoggedIn = localStorage.getItem('hoknex_user');
-            if (stillLoggedIn && stillLoggedIn.trim() !== '') {
-                history.pushState({ hoknexFeedLock: true }, '', window.location.href);
-            }
-        });
-    })();
-
-    function hoknexLogout() {
+   function hoknexLogout() {
+    try {
+        // 1. Clear all Hoknex session keys in localStorage & sessionStorage
         localStorage.removeItem('hoknex_user');
-        document.cookie = 'hoknex_session_user=; max-age=0; path=/; SameSite=Lax';
-        window.location.replace('index.html');
+        localStorage.removeItem('hoknex_token');
+        localStorage.removeItem('hoknex_email');
+        localStorage.removeItem('hoknex_intro_seen_v1'); // Starts fresh with intro animation on index.html
+        sessionStorage.clear();
+
+        // 2. Expire session cookies across both root and domain paths
+        const cookiesToClear = ['hoknex_session_user', 'hoknex_saved_handle', 'hoknex_token'];
+        cookiesToClear.forEach((name) => {
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.hoknex.com; SameSite=Lax`;
+        });
+
+        // 3. Disable Google Identity auto-select if loaded
+        if (window.google?.accounts?.id) {
+            google.accounts.id.disableAutoSelect();
+        }
+    } catch (e) {
+        console.error('Logout cleanup error:', e);
     }
+
+    // 4. Hard redirect to index.html with a fresh query param so bfcache never restores feed.html
+    window.location.replace('index.html?logged_out=1');
+}
 </script>
     
     <meta charset="UTF-8">
