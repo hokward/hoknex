@@ -4303,7 +4303,7 @@ app.post('/api/reset-password', async (req, res) => {
 
 
 // ==========================================
-// OMARYA GAMES STUDIO CATALOG & BRANDING API
+// OMARYA GAMES STUDIO CATALOG & PERFORMANCE API
 // ==========================================
 const omaryaGameSchema = new mongoose.Schema({
     title: { type: String, required: true, trim: true },
@@ -4316,19 +4316,13 @@ const omaryaGameSchema = new mongoose.Schema({
     bannerTheme: { type: String, enum: ['crimson', 'cyan', 'purple'], default: 'crimson' },
     platforms: { type: [String], default: ['Desktop', 'Mobile Touch', 'Google Play'] },
     featured: { type: Boolean, default: true },
+    views: { type: Number, default: 0 },
+    plays: { type: Number, default: 0 },
+    userChoices: { type: Number, default: 0 },
     createdAt: { type: Date, default: Date.now }
 });
 
 const OmaryaGame = mongoose.models.OmaryaGame || mongoose.model('OmaryaGame', omaryaGameSchema);
-
-const omaryaSettingsSchema = new mongoose.Schema({
-    key: { type: String, default: 'default', unique: true },
-    heroBannerUrl: { type: String, default: 'omarya-hero-banner.jpg', trim: true },
-    logoUrl: { type: String, default: 'omarya-logo.jpg', trim: true },
-    updatedAt: { type: Date, default: Date.now }
-});
-
-const OmaryaSettings = mongoose.models.OmaryaSettings || mongoose.model('OmaryaSettings', omaryaSettingsSchema);
 
 function verifyOmaryaAdminKey(req) {
     const providedKey = req.headers['x-hoknex-admin-key'] || req.body?.adminKey;
@@ -4341,13 +4335,71 @@ function verifyOmaryaAdminKey(req) {
     return { ok: true };
 }
 
-// Public: Fetch all published Omarya Games
+function computeOmaryaRankPayload(games) {
+    const scored = games.map(g => {
+        const doc = g.toObject ? g.toObject() : g;
+        const views = Number(doc.views || 0);
+        const plays = Number(doc.plays || 0);
+        const userChoices = Number(doc.userChoices || 0);
+        const performanceScore = userChoices * 3 + plays * 2 + views;
+        return { ...doc, views, plays, userChoices, performanceScore };
+    });
+
+    scored.sort((a, b) => {
+        if (b.performanceScore !== a.performanceScore) return b.performanceScore - a.performanceScore;
+        if (b.userChoices !== a.userChoices) return b.userChoices - a.userChoices;
+        if (b.plays !== a.plays) return b.plays - a.plays;
+        if (b.views !== a.views) return b.views - a.views;
+        return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+
+    return scored.map((item, index) => ({
+        ...item,
+        rank: index + 1
+    }));
+}
+
+// Public: Fetch all published Omarya Games sorted by performance rank
 app.get('/api/omarya/games', async (req, res) => {
     try {
-        const games = await OmaryaGame.find().sort({ featured: -1, createdAt: -1 });
+        const rawGames = await OmaryaGame.find().sort({ createdAt: -1 });
+        const games = computeOmaryaRankPayload(rawGames);
         res.json({ games });
     } catch (err) {
         res.status(500).json({ error: 'Failed to load Omarya Games catalog.' });
+    }
+});
+
+// Public: Track game view or play event
+app.post('/api/omarya/games/:id/track', async (req, res) => {
+    const eventType = req.body?.event === 'play' ? 'plays' : 'views';
+    try {
+        const updated = await OmaryaGame.findByIdAndUpdate(
+            req.params.id,
+            { $inc: { [eventType]: 1 } },
+            { new: true }
+        );
+        if (!updated) return res.status(404).json({ error: 'Game not found.' });
+        res.json({ ok: true, views: updated.views || 0, plays: updated.plays || 0 });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to track event.' });
+    }
+});
+
+// Public: Toggle / record user choice (top pick / like)
+app.post('/api/omarya/games/:id/choice', async (req, res) => {
+    const delta = Number(req.body?.delta) === -1 ? -1 : 1;
+    try {
+        const existing = await OmaryaGame.findById(req.params.id);
+        if (!existing) return res.status(404).json({ error: 'Game not found.' });
+
+        const nextChoices = Math.max(0, Number(existing.userChoices || 0) + delta);
+        existing.userChoices = nextChoices;
+        await existing.save();
+
+        res.json({ ok: true, userChoices: nextChoices });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to update user choice.' });
     }
 });
 
@@ -4431,46 +4483,6 @@ app.delete('/api/omarya/games/:id', async (req, res) => {
         res.status(500).json({ error: 'Failed to delete game.' });
     }
 });
-
-// Public: Get active Hero Banner & Logo settings
-app.get('/api/omarya/settings', async (req, res) => {
-    try {
-        const settings = await OmaryaSettings.findOne({ key: 'default' });
-        res.json({
-            heroBannerUrl: settings?.heroBannerUrl || 'omarya-hero-banner.jpg',
-            logoUrl: settings?.logoUrl || 'omarya-logo.jpg'
-        });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to load Omarya studio settings.' });
-    }
-});
-
-// Admin: Update Hero Banner & Logo settings
-app.post('/api/omarya/settings', async (req, res) => {
-    const auth = verifyOmaryaAdminKey(req);
-    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
-
-    const { heroBannerUrl, logoUrl } = req.body;
-    try {
-        const updateFields = { updatedAt: new Date() };
-        if (typeof heroBannerUrl === 'string' && heroBannerUrl.trim()) {
-            updateFields.heroBannerUrl = heroBannerUrl.trim();
-        }
-        if (typeof logoUrl === 'string' && logoUrl.trim()) {
-            updateFields.logoUrl = logoUrl.trim();
-        }
-
-        const updated = await OmaryaSettings.findOneAndUpdate(
-            { key: 'default' },
-            { $set: updateFields },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
-        );
-        res.json({ message: 'Omarya studio banner & logo updated!', settings: updated });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to save Omarya studio settings.' });
-    }
-});
-
 
 const PORT = process.env.PORT || 5000;
 
