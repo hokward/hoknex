@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omarya Games — Studio Admin Portal</title>
+    <link rel="icon" type="image/jpeg" href="omarya-logo.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #07080C;
+            --card: #111521;
+            --border: rgba(255, 255, 255, 0.12);
+            --crimson: #FF2A54;
+            --amber: #FFB800;
+            --cyan: #00E5FF;
+            --text: #F4F6FB;
+            --muted: #94A0B8;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 1.5rem; line-height: 1.5; }
+        .wrap { max-width: 960px; margin: 0 auto; }
+        header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+            padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.75rem;
+        }
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; }
+        .btn {
+            background: linear-gradient(135deg, #FF2A54, #FF7A00); color: #fff; border: none;
+            padding: 11px 18px; border-radius: 9px; font-weight: 800; cursor: pointer; text-decoration: none;
+            font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-ghost {
+            background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border);
+        }
+        .card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 1.5rem; margin-bottom: 1.5rem;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+        label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+        input, select, textarea {
+            background: #090B12; border: 1px solid var(--border); color: #fff;
+            padding: 11px 13px; border-radius: 9px; font-size: 0.92rem; width: 100%; outline: none;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--crimson); }
+        .checks-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .check-pill {
+            display: inline-flex; align-items: center; gap: 7px; background: #090B12;
+            border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px;
+            font-size: 0.84rem; font-weight: 600; cursor: pointer; text-transform: none; color: var(--text);
+        }
+        .check-pill input { width: auto; }
+        .preview-box {
+            width: 100%; height: 140px; border-radius: 10px; border: 1px dashed var(--border);
+            overflow: hidden; background: #090B12; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: center;
+        }
+        .preview-box img { width: 100%; height: 100%; object-fit: cover; }
+        .game-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+            padding: 1rem; background: #0A0D15; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 0.75rem;
+        }
+        .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <div>
+                <h1>OMARYA GAMES • ADMIN PORTAL</h1>
+                <p style="color:var(--muted); font-size:0.84rem;">Manage Hero Banner, Logo, and Godot Web / Mobile / Google Play releases</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="omarya.html" target="_blank" class="btn btn-ghost">View Live Studio ↗</a>
+            </div>
+        </header>
+
+        <div class="card">
+            <div class="field" style="margin-bottom:0;">
+                <label>Hoknex Admin Secret Key *</label>
+                <input type="password" id="adminSecretKey" placeholder="Enter your ADMIN_SECRET_KEY to unlock changes">
+            </div>
+        </div>
+
+        <!-- STUDIO HERO BANNER & LOGO MANAGER -->
+        <div class="card">
+            <h2 style="font-size:1.15rem; margin-bottom:1rem;">🖼️ Studio Hero Banner &amp; Logo Manager</h2>
+            <form onsubmit="saveStudioBranding(event)">
+                <div class="grid-2">
+                    <div>
+                        <label style="display:block; margin-bottom:6px;">Hero Banner Preview</label>
+                        <div class="preview-box">
+                            <img id="bannerPreviewImg" src="omarya-hero-banner.jpg" alt="Hero Banner Preview">
+                        </div>
+                        <div class="field">
+                            <label>Upload New Hero Banner File (JPG/PNG/WebP)</label>
+                            <input type="file" accept="image/*" onchange="uploadAssetToCloudinary(this, 'heroBannerUrlInput', 'bannerPreviewImg')">
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label>Or Paste Hero Banner URL / Filename</label>
+                            <input type="text" id="heroBannerUrlInput" value="omarya-hero-banner.jpg" oninput="document.getElementById('bannerPreviewImg').src=this.value">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display:block; margin-bottom:6px;">Studio Logo Preview</label>
+                        <div class="preview-box">
+                            <img id="logoPreviewImg" src="omarya-logo.jpg" alt="Logo Preview" style="object-fit:contain; padding:8px;">
+                        </div>
+                        <div class="field">
+                            <label>Upload New Square Logo File (JPG/PNG/WebP)</label>
+                            <input type="file" accept="image/*" onchange="uploadAssetToCloudinary(this, 'logoUrlInput', 'logoPreviewImg')">
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label>Or Paste Studio Logo URL / Filename</label>
+                            <input type="text" id="logoUrlInput" value="omarya-logo.jpg" oninput="document.getElementById('logoPreviewImg').src=this.value">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="saveBrandBtn" class="btn" style="width:100%; padding:13px; margin-top:0.5rem;">Save &amp; Update Live Hero Banner &amp; Logo ✨</button>
+                <p id="brandMsg" style="margin-top:10px; font-size:0.86rem; font-weight:700;"></p>
+            </form>
+        </div>
+
+        <!-- GAME PUBLISHER -->
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:1rem;">
+                <h2 id="gameFormHeading" style="font-size:1.15rem;">🚀 Publish New Game to Omarya Games</h2>
+                <button type="button" id="cancelEditBtn" class="btn btn-ghost" style="display:none; padding:7px 12px; font-size:0.78rem;" onclick="resetGameForm()">Cancel Edit</button>
+            </div>
+            <form onsubmit="publishOmaryaGame(event)">
+                <input type="hidden" id="editingGameId" value="">
+                <div class="grid-2">
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Game Title *</label>
+                        <input type="text" id="gameTitle" placeholder="e.g. Arrow or Devenger" required>
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Genre / Tagline</label>
+                        <input type="text" id="gameTagline" placeholder="e.g. 2D Sword-Combat Monster Action">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Release Badge</label>
+                        <input type="text" id="gameStatus" value="Live • v1.0">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Card Banner Theme</label>
+                        <select id="gameTheme">
+                            <option value="crimson">Crimson Fire (Action / Combat)</option>
+                            <option value="cyan">Cyber Emerald (Arcade / Adventure)</option>
+                            <option value="purple">Royal Violet (Open World / Sci-Fi)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Game Description *</label>
+                    <textarea id="gameDesc" rows="3" placeholder="Describe controls, gameplay loop, mobile touch support, and boss battles..." required></textarea>
+                </div>
+
+                <label style="display:block; margin-bottom:6px;">Supported Platforms</label>
+                <div class="checks-row">
+                    <label class="check-pill"><input type="checkbox" class="plat-check" value="Desktop" checked> 🖥️ Desktop</label>
+                    <label class="check-pill"><input type="checkbox" class="plat-check" value="Mobile Touch" checked> 📱 Mobile Touch</label>
+                    <label class="check-pill"><input type="checkbox" class="plat-check" value="Google Play" checked> 🤖 Google Play</label>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Playable HTML5 / itch.io Embed URL (Optional)</label>
+                        <input type="url" id="gameEmbedUrl" placeholder="https://itch.io/embed-upload/1234567?color=07080c">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label>itch.io / Direct Download URL</label>
+                        <input type="url" id="gameItchUrl" placeholder="https://omaryagames.itch.io/arrow">
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top:1rem;">
+                    <label>Google Play Store URL (When Published on Play Store)</label>
+                    <input type="url" id="gamePlayStoreUrl" placeholder="https://play.google.com/store/apps/details?id=com.omaryagames.arrow">
+                </div>
+
+                <button type="submit" id="pubBtn" class="btn" style="width:100%; padding:13px;">Publish Game Live on Omarya Games 🔥</button>
+                <p id="pubMsg" style="margin-top:10px; font-size:0.86rem; font-weight:700;"></p>
+            </form>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h2 style="font-size:1.15rem;">🎮 Live Published Catalog</h2>
+                <button type="button" class="btn btn-ghost" onclick="loadAdminData()">Refresh</button>
+            </div>
+            <div id="adminGamesList" style="color:var(--muted); font-size:0.88rem;">Loading games...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://api.hoknex.com';
+        let cachedGames = [];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedKey = sessionStorage.getItem('hkx_admin_key');
+            if (savedKey) document.getElementById('adminSecretKey').value = savedKey;
+            loadAdminData();
+        });
+
+        function getSelectedPlatforms() {
+            const selected = Array.from(document.querySelectorAll('.plat-check:checked')).map(el => el.value);
+            return selected.length ? selected : ['Desktop', 'Mobile Touch', 'Google Play'];
+        }
+
+        function setSelectedPlatforms(platforms) {
+            const set = new Set(Array.isArray(platforms) ? platforms : ['Desktop', 'Mobile Touch', 'Google Play']);
+            document.querySelectorAll('.plat-check').forEach(el => {
+                el.checked = set.has(el.value);
+            });
+        }
+
+        function resetGameForm() {
+            document.getElementById('editingGameId').value = '';
+            document.getElementById('gameFormHeading').textContent = '🚀 Publish New Game to Omarya Games';
+            document.getElementById('pubBtn').textContent = 'Publish Game Live on Omarya Games 🔥';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+            document.getElementById('gameTitle').value = '';
+            document.getElementById('gameTagline').value = '';
+            document.getElementById('gameStatus').value = 'Live • v1.0';
+            document.getElementById('gameTheme').value = 'crimson';
+            document.getElementById('gameDesc').value = '';
+            document.getElementById('gameEmbedUrl').value = '';
+            document.getElementById('gameItchUrl').value = '';
+            document.getElementById('gamePlayStoreUrl').value = '';
+            setSelectedPlatforms(['Desktop', 'Mobile Touch', 'Google Play']);
+        }
+
+        function startEditGame(id) {
+            const g = cachedGames.find(item => item._id === id);
+            if (!g) return;
+            document.getElementById('editingGameId').value = g._id;
+            document.getElementById('gameFormHeading').textContent = `✏️ Editing Game: ${g.title}`;
+            document.getElementById('pubBtn').textContent = 'Save Game Changes 💾';
+            document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+            document.getElementById('gameTitle').value = g.title || '';
+            document.getElementById('gameTagline').value = g.tagline || '';
+            document.getElementById('gameStatus').value = g.status || 'Live • v1.0';
+            document.getElementById('gameTheme').value = g.bannerTheme || 'crimson';
+            document.getElementById('gameDesc').value = g.description || '';
+            document.getElementById('gameEmbedUrl').value = g.embedUrl || '';
+            document.getElementById('gameItchUrl').value = g.itchPageUrl || '';
+            document.getElementById('gamePlayStoreUrl').value = g.playStoreUrl || '';
+            setSelectedPlatforms(g.platforms);
+            document.getElementById('gameFormHeading').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function uploadAssetToCloudinary(fileInput, urlInputId, previewImgId) {
+            const file = fileInput.files?.[0];
+            if (!file) return;
+            const msg = document.getElementById('brandMsg');
+            msg.style.color = '#FFB800';
+            msg.textContent = 'Uploading image to cloud storage...';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                const res = await fetch(`${API_URL}/api/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                const uploadedUrl = data.url || data.secure_url || data.fileUrl;
+                if (res.ok && uploadedUrl) {
+                    document.getElementById(urlInputId).value = uploadedUrl;
+                    document.getElementById(previewImgId).src = uploadedUrl;
+                    msg.style.color = '#00E5FF';
+                    msg.textContent = '✅ Image uploaded! Click "Save & Update Live Hero Banner & Logo" to apply.';
+                } else {
+                    msg.style.color = '#FF2A54';
+                    msg.textContent = data.error || 'Upload failed—you can also paste an image URL or filename directly.';
+                }
+            } catch (err) {
+                msg.style.color = '#FF2A54';
+                msg.textContent = 'Network error uploading image.';
+            }
+        }
+
+        async function saveStudioBranding(e) {
+            e.preventDefault();
+            const key = document.getElementById('adminSecretKey').value.trim();
+            const msg = document.getElementById('brandMsg');
+            const btn = document.getElementById('saveBrandBtn');
+
+            if (!key) {
+                msg.style.color = '#FF2A54';
+                msg.textContent = 'Please enter your Hoknex Admin Secret Key first.';
+                return;
+            }
+            sessionStorage.setItem('hkx_admin_key', key);
+
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            try {
+                const res = await fetch(`${API_URL}/api/omarya/settings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-hoknex-admin-key': key
+                    },
+                    body: JSON.stringify({
+                        heroBannerUrl: document.getElementById('heroBannerUrlInput').value,
+                        logoUrl: document.getElementById('logoUrlInput').value
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    msg.style.color = '#00E5FF';
+                    msg.textContent = '✅ Live Hero Banner & Logo updated on Omarya Games!';
+                } else {
+                    msg.style.color = '#FF2A54';
+                    msg.textContent = data.error || 'Failed to save branding.';
+                }
+            } catch (err) {
+                msg.style.color = '#FF2A54';
+                msg.textContent = 'Network error connecting to backend.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save & Update Live Hero Banner & Logo ✨';
+            }
+        }
+
+        async function loadAdminData() {
+            const box = document.getElementById('adminGamesList');
+            try {
+                const [settingsRes, gamesRes] = await Promise.all([
+                    fetch(`${API_URL}/api/omarya/settings`),
+                    fetch(`${API_URL}/api/omarya/games`)
+                ]);
+
+                if (settingsRes.ok) {
+                    const s = await settingsRes.json();
+                    if (s.heroBannerUrl) {
+                        document.getElementById('heroBannerUrlInput').value = s.heroBannerUrl;
+                        document.getElementById('bannerPreviewImg').src = s.heroBannerUrl;
+                    }
+                    if (s.logoUrl) {
+                        document.getElementById('logoUrlInput').value = s.logoUrl;
+                        document.getElementById('logoPreviewImg').src = s.logoUrl;
+                    }
+                }
+
+                const data = await gamesRes.json();
+                cachedGames = data.games || [];
+                if (!cachedGames.length) {
+                    box.innerHTML = 'No games published yet. Use the form above to publish your first game.';
+                    return;
+                }
+                box.innerHTML = cachedGames.map(g => `
+                    <div class="game-row">
+                        <div>
+                            <strong>${g.title}</strong> <span style="color:#FFB800; font-size:0.78rem;">(${g.status})</span><br>
+                            <span style="color:#94A0B8; font-size:0.8rem;">${g.embedUrl ? '✅ Live Playable Embed' : '🔗 External Link'} ${g.playStoreUrl ? '• 🤖 Play Store Linked' : ''} • ${(g.platforms || []).join(', ')}</span>
+                        </div>
+                        <div class="row-actions">
+                            <button type="button" class="btn btn-ghost" onclick="startEditGame('${g._id}')">Edit</button>
+                            <button type="button" class="btn btn-ghost" style="border-color:#FF2A54; color:#FF7A94;" onclick="deleteOmaryaGame('${g._id}')">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                box.textContent = 'Could not connect to API server.';
+            }
+        }
+
+        async function publishOmaryaGame(e) {
+            e.preventDefault();
+            const key = document.getElementById('adminSecretKey').value.trim();
+            const editId = document.getElementById('editingGameId').value.trim();
+            const msg = document.getElementById('pubMsg');
+            const btn = document.getElementById('pubBtn');
+
+            if (!key) {
+                msg.style.color = '#FF2A54';
+                msg.textContent = 'Please enter your Hoknex Admin Secret Key first.';
+                return;
+            }
+            sessionStorage.setItem('hkx_admin_key', key);
+
+            btn.disabled = true;
+            btn.textContent = editId ? 'Saving...' : 'Publishing...';
+            msg.textContent = '';
+
+            try {
+                const url = editId ? `${API_URL}/api/omarya/games/${editId}` : `${API_URL}/api/omarya/games`;
+                const method = editId ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-hoknex-admin-key': key
+                    },
+                    body: JSON.stringify({
+                        title: document.getElementById('gameTitle').value,
+                        tagline: document.getElementById('gameTagline').value,
+                        status: document.getElementById('gameStatus').value,
+                        bannerTheme: document.getElementById('gameTheme').value,
+                        description: document.getElementById('gameDesc').value,
+                        platforms: getSelectedPlatforms(),
+                        embedUrl: document.getElementById('gameEmbedUrl').value,
+                        itchPageUrl: document.getElementById('gameItchUrl').value,
+                        playStoreUrl: document.getElementById('gamePlayStoreUrl').value
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    msg.style.color = '#00E5FF';
+                    msg.textContent = editId ? '✅ Game updated live!' : '✅ Game published! Refresh omarya.html to see it live.';
+                    resetGameForm();
+                    loadAdminData();
+                } else {
+                    msg.style.color = '#FF2A54';
+                    msg.textContent = data.error || 'Action failed.';
+                }
+            } catch (err) {
+                msg.style.color = '#FF2A54';
+                msg.textContent = 'Network error connecting to backend.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = editId ? 'Save Game Changes 💾' : 'Publish Game Live on Omarya Games 🔥';
+            }
+        }
+
+        async function deleteOmaryaGame(id) {
+            const key = document.getElementById('adminSecretKey').value.trim();
+            if (!key) {
+                const msg = document.getElementById('pubMsg');
+                msg.style.color = '#FF2A54';
+                msg.textContent = 'Enter your Admin Secret Key first.';
+                return;
+            }
+            if (!confirm('Remove this game from Omarya Games?')) return;
+
+            const res = await fetch(`${API_URL}/api/omarya/games/${id}`, {
+                method: 'DELETE',
+                headers: { 'x-hoknex-admin-key': key }
+            });
+            if (res.ok) {
+                if (document.getElementById('editingGameId').value === id) resetGameForm();
+                loadAdminData();
+            }
+        }
+    </script>
+</body>
+</html>
