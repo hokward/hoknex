@@ -38,7 +38,9 @@
         .sub-font { font-family: 'Rajdhani', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
         html { scroll-behavior: smooth; }
         body {
-            background: var(--og-bg);
+            background:
+                radial-gradient(circle at 50% 0%, rgba(255, 42, 84, 0.09), transparent 42%),
+                var(--og-bg);
             color: var(--og-text);
             overflow-x: hidden;
             line-height: 1.6;
@@ -52,8 +54,8 @@
             justify-content: space-between;
             align-items: center;
             padding: 0.9rem 3rem;
-            background: rgba(7, 8, 12, 0.92);
-            backdrop-filter: blur(18px);
+            background: rgba(7, 8, 12, 0.84);
+            backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--og-border);
             position: sticky;
             top: 0;
@@ -66,9 +68,10 @@
             border-radius: 10px;
             object-fit: cover;
             border: 1.5px solid rgba(255, 184, 0, 0.55);
+            box-shadow: 0 0 18px rgba(255, 42, 84, 0.25);
             background: #141824;
         }
-        .og-nav-links { display: flex; gap: 1.8rem; align-items: center; }
+        .og-nav-links { display: flex; gap: 1.9rem; align-items: center; }
         .og-nav-links a {
             color: var(--og-muted);
             text-decoration: none;
@@ -84,8 +87,8 @@
             background: var(--grad-fire);
             color: #FFFFFF;
             border: none;
-            padding: 0.7rem 1.4rem;
-            border-radius: 8px;
+            padding: 0.72rem 1.45rem;
+            border-radius: 9px;
             font-family: 'Rajdhani', sans-serif;
             font-weight: 700;
             font-size: 0.95rem;
@@ -96,15 +99,16 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: transform 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 6px 22px rgba(255, 42, 84, 0.28);
+            transition: transform 0.2s var(--ease-out), filter 0.2s ease, box-shadow 0.2s ease;
         }
-        .btn-fire:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .btn-fire:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 10px 28px rgba(255, 122, 0, 0.34); }
         .btn-ghost {
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.05);
             color: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 0.7rem 1.35rem;
-            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 0.72rem 1.4rem;
+            border-radius: 9px;
             font-family: 'Rajdhani', sans-serif;
             font-weight: 700;
             font-size: 0.95rem;
@@ -115,7 +119,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: 0.2s;
+            transition: 0.2s ease;
         }
         .btn-ghost:hover { border-color: var(--og-crimson); background: rgba(255, 42, 84, 0.14); }
         .btn-choice.active {
@@ -125,7 +129,9 @@
         }
 
         .og-hero-wrap {
-            background: #07080C;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(255, 42, 84, 0.18), transparent 55%),
+                linear-gradient(180deg, #0B0E16 0%, #07080C 100%);
             border-bottom: 1px solid var(--og-border);
             position: relative;
         }
@@ -135,7 +141,16 @@
             margin: 0 auto;
             position: relative;
             overflow: hidden;
-            background: radial-gradient(circle at 50% 25%, rgba(255, 42, 84, 0.22), rgba(15, 18, 25, 0.95) 70%);
+            min-height: 220px;
+            background:
+                radial-gradient(circle at 50% 35%, rgba(255, 42, 84, 0.28), rgba(15, 18, 25, 0.96) 72%);
+        }
+        .og-hero-banner-frame::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(7, 8, 12, 0.08) 0%, rgba(7, 8, 12, 0.72) 100%);
+            pointer-events: none;
         }
         .og-hero-banner-img {
             width: 100%;
@@ -147,21 +162,31 @@
         .og-hero-bar {
             max-width: 1220px;
             margin: 0 auto;
-            padding: 1.35rem 1.5rem;
+            padding: 1.5rem 1.5rem 1.35rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 1rem;
+            gap: 1.25rem;
             flex-wrap: wrap;
+        }
+        .hero-headline {
+            font-size: 1.65rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-top: 0.2rem;
+            background: linear-gradient(90deg, #FFFFFF 0%, #FFD54F 55%, #FF7A94 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .platform-strip {
             display: flex;
             justify-content: center;
-            gap: 1.5rem;
+            gap: 1.6rem;
             flex-wrap: wrap;
-            padding: 1.25rem 1.5rem;
+            padding: 1.15rem 1.5rem;
             border-top: 1px solid var(--og-border);
+            background: rgba(255, 255, 255, 0.015);
             max-width: 1220px;
             margin: 0 auto;
         }
@@ -193,21 +218,26 @@
         .empty-catalog-box {
             grid-column: 1 / -1;
             background: var(--og-card);
-            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border: 1px dashed rgba(255, 255, 255, 0.18);
             border-radius: 16px;
-            padding: 2.4rem 1.5rem;
+            padding: 2.5rem 1.5rem;
             text-align: center;
         }
         .game-card {
-            background: var(--og-card);
+            background: linear-gradient(180deg, rgba(20, 24, 36, 0.98) 0%, rgba(14, 17, 26, 0.98) 100%);
             border: 1px solid var(--og-border);
             border-radius: 16px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: transform 0.25s ease, border-color 0.25s;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s var(--ease-out), border-color 0.25s ease, box-shadow 0.25s ease;
         }
-        .game-card:hover { transform: translateY(-6px); border-color: var(--og-crimson); }
+        .game-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255, 42, 84, 0.65);
+            box-shadow: 0 18px 38px rgba(255, 42, 84, 0.16);
+        }
         .game-banner {
             height: 185px;
             padding: 1.35rem;
@@ -266,11 +296,13 @@
 
         .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.35rem; }
         .tech-card {
-            background: var(--og-surface);
+            background: linear-gradient(180deg, rgba(16, 20, 30, 0.96) 0%, rgba(11, 14, 21, 0.96) 100%);
             border: 1px solid var(--og-border);
             border-radius: 14px;
             padding: 1.6rem;
+            transition: border-color 0.2s ease, transform 0.2s ease;
         }
+        .tech-card:hover { border-color: rgba(255, 184, 0, 0.4); transform: translateY(-3px); }
         .tech-card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
         .tech-card p { font-size: 0.88rem; color: var(--og-muted); }
 
@@ -327,6 +359,7 @@
             .og-nav { padding: 0.85rem 1rem; }
             .og-nav-links { display: none; }
             .og-hero-banner-img { max-height: 280px; object-fit: cover; }
+            .hero-headline { font-size: 1.25rem; }
         }
     </style>
 </head>
@@ -334,7 +367,7 @@
 
     <header class="og-nav">
         <a href="omarya.html" class="og-logo">
-            <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="og-logo-img" onerror="this.style.opacity='0.2'">
+            <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="og-logo-img" onerror="this.style.opacity='0.25'">
             <div>
                 <div class="display-font" style="font-size:1.15rem; font-weight:900; line-height:1.1;">OMARYA GAMES</div>
                 <div class="sub-font" style="font-size:0.68rem; color:var(--og-muted);">A Hoknex Company</div>
@@ -343,7 +376,7 @@
         <nav class="og-nav-links">
             <a href="#games">Games</a>
             <a href="#tech">Engine &amp; Mobile</a>
-            <a href="omarya-admin.html">Studio Admin</a>
+            <a href="https://hoknex.com">Hoknex</a>
         </nav>
         <a href="#games" class="btn-fire">Play Now 🎮</a>
     </header>
@@ -355,11 +388,12 @@
         <div class="og-hero-bar">
             <div>
                 <span class="sub-font" style="color:var(--og-amber); font-weight:700; font-size:0.82rem;">⚔️ Omarya Games • Godot Studio</span>
-                <p style="color:var(--og-muted); font-size:0.9rem;">Cross-platform releases built for Desktop, Mobile Touchscreens, and Google Play.</p>
+                <div class="display-font hero-headline">Original Worlds. High-Speed Action.</div>
+                <p style="color:var(--og-muted); font-size:0.92rem; margin-top:0.2rem;">Cross-platform releases built for Desktop, Mobile Touchscreens, and Google Play.</p>
             </div>
             <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
                 <a href="#games" class="btn-fire">Explore Games 🔥</a>
-                <a href="omarya-admin.html" class="btn-ghost">Studio Admin</a>
+                <a href="#tech" class="btn-ghost">Mobile &amp; PC Tech</a>
             </div>
         </div>
 
@@ -402,7 +436,7 @@
             </div>
             <div class="tech-card">
                 <h3>🎬 Independent Studio IP</h3>
-                <p>Operates as its own game studio brand under Hoknex with dedicated releases managed from the admin portal.</p>
+                <p>Operates as its own game studio brand under Hoknex with dedicated releases and live player rankings.</p>
             </div>
         </div>
     </section>
@@ -472,8 +506,7 @@
                 grid.innerHTML = `
                     <div class="empty-catalog-box">
                         <h3 class="display-font" style="font-size:1.15rem; margin-bottom:0.4rem;">NO GAMES PUBLISHED YET</h3>
-                        <p style="color:var(--og-muted); font-size:0.9rem; margin-bottom:1rem;">Publish your real game releases (such as Arrow and Devenger) from the Studio Admin portal to display them here.</p>
-                        <a href="omarya-admin.html" class="btn-fire">Open Studio Admin →</a>
+                        <p style="color:var(--og-muted); font-size:0.9rem;">New Omarya Games titles will appear right here as soon as they release.</p>
                     </div>
                 `;
                 return;
