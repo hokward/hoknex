@@ -13,22 +13,33 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 
     <!-- Instant Session Guard: Redirect logged-in users straight to feed.html before rendering -->
-    <script>
-        (function enforcePersistentSession() {
-            const cookieUser = document.cookie.split('; ').find(r => r.startsWith('hoknex_session_user='))?.split('=')[1];
-            const activeUser = localStorage.getItem('hoknex_user') || (cookieUser ? decodeURIComponent(cookieUser) : '');
-            if (activeUser && activeUser.trim() !== '') {
+        <script>
+    (function enforcePersistentSession() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('logged_out') === '1') {
+            localStorage.removeItem('hoknex_user');
+            localStorage.removeItem('hoknex_intro_seen_v1');
+            document.cookie = 'hoknex_session_user=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax';
+            document.cookie = 'hoknex_session_user=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.hoknex.com; SameSite=Lax';
+            window.history.replaceState({}, '', 'index.html');
+            return;
+        }
+
+        const cookieUser = document.cookie.split('; ').find(r => r.startsWith('hoknex_session_user='))?.split('=')[1];
+        const activeUser = localStorage.getItem('hoknex_user') || (cookieUser ? decodeURIComponent(cookieUser) : '');
+        if (activeUser && activeUser.trim() !== '') {
+            window.location.replace('feed.html');
+        }
+        window.addEventListener('pageshow', function (event) {
+            const recheckCookie = document.cookie.split('; ').find(r => r.startsWith('hoknex_session_user='))?.split('=')[1];
+            const recheckUser = localStorage.getItem('hoknex_user') || (recheckCookie ? decodeURIComponent(recheckCookie) : '');
+            if (event.persisted && recheckUser && recheckUser.trim() !== '') {
                 window.location.replace('feed.html');
             }
-            window.addEventListener('pageshow', function (event) {
-                const recheckCookie = document.cookie.split('; ').find(r => r.startsWith('hoknex_session_user='))?.split('=')[1];
-                const recheckUser = localStorage.getItem('hoknex_user') || (recheckCookie ? decodeURIComponent(recheckCookie) : '');
-                if (event.persisted && recheckUser && recheckUser.trim() !== '') {
-                    window.location.replace('feed.html');
-                }
-            });
-        })();
-    </script>
+        });
+    })();
+</script>
+    
 
     <!-- Primary SEO Meta Tags -->
     <title>Hoknex — Build Beyond. Global Student, Creator &amp; Innovation Network</title>
