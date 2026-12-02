@@ -67,7 +67,7 @@
             border-radius: 10px;
             object-fit: cover;
             border: 1.5px solid rgba(255, 184, 0, 0.55);
-            background: #07080C;
+            background: #141824;
         }
         .og-nav-links { display: flex; gap: 1.8rem; align-items: center; }
         .og-nav-links a {
@@ -132,6 +132,7 @@
             margin: 0 auto;
             position: relative;
             overflow: hidden;
+            background: radial-gradient(circle at 50% 25%, rgba(255, 42, 84, 0.22), rgba(15, 18, 25, 0.95) 70%);
         }
         .og-hero-banner-img {
             width: 100%;
@@ -314,8 +315,8 @@
 <body>
 
     <header class="og-nav">
-        <a href="index.html" class="og-logo">
-            <img id="navStudioLogo" src="omarya-logo.jpg" alt="Omarya Games" class="og-logo-img">
+        <a href="omarya.html" class="og-logo">
+            <img id="navStudioLogo" src="omarya-logo.jpg" alt="Omarya Games" class="og-logo-img" onerror="this.style.opacity='0.2'">
             <div>
                 <div class="display-font" style="font-size:1.15rem; font-weight:900; line-height:1.1;">OMARYA GAMES</div>
                 <div class="sub-font" style="font-size:0.68rem; color:var(--og-muted);">A Hoknex Company</div>
@@ -332,7 +333,7 @@
     <!-- HERO BANNER -->
     <section class="og-hero-wrap">
         <div class="og-hero-banner-frame">
-            <img id="heroStudioBanner" src="omarya-hero-banner.jpg" alt="Omarya Games — A Hoknex Company" class="og-hero-banner-img">
+            <img id="heroStudioBanner" src="omarya-hero-banner.jpg" alt="Omarya Games — A Hoknex Company" class="og-hero-banner-img" onerror="this.style.display='none'">
         </div>
         <div class="og-hero-bar">
             <div>
@@ -406,7 +407,7 @@
 
     <footer class="og-footer">
         <div class="parent-badge">
-            <img id="footerStudioLogo" src="omarya-logo.jpg" alt="Omarya" style="width:24px; height:24px; border-radius:6px; object-fit:cover;">
+            <img id="footerStudioLogo" src="omarya-logo.jpg" alt="Omarya" style="width:24px; height:24px; border-radius:6px; object-fit:cover;" onerror="this.style.display='none'">
             <span><strong>Omarya Games</strong> &bull; <strong>A <a href="https://hoknex.com">Hoknex</a> Company</strong></span>
         </div>
         <p style="color:var(--og-muted); font-size:0.8rem;">
@@ -417,6 +418,7 @@
     </footer>
 
     <script>
+        // Set to your live backend URL (e.g. 'https://api.hoknex.com' or your standalone omarya-server Render URL)
         const API_URL = 'https://api.hoknex.com';
 
         const observer = new IntersectionObserver((entries) => {
@@ -483,11 +485,17 @@
                 if (settingsRes.ok) {
                     const s = await settingsRes.json();
                     if (s.heroBannerUrl) {
-                        document.getElementById('heroStudioBanner').src = s.heroBannerUrl;
+                        const bannerEl = document.getElementById('heroStudioBanner');
+                        bannerEl.style.display = 'block';
+                        bannerEl.src = s.heroBannerUrl;
                     }
                     if (s.logoUrl) {
-                        document.getElementById('navStudioLogo').src = s.logoUrl;
-                        document.getElementById('footerStudioLogo').src = s.logoUrl;
+                        const navLogo = document.getElementById('navStudioLogo');
+                        const footerLogo = document.getElementById('footerStudioLogo');
+                        navLogo.style.opacity = '1';
+                        navLogo.src = s.logoUrl;
+                        footerLogo.style.display = 'inline-block';
+                        footerLogo.src = s.logoUrl;
                         document.getElementById('dynamicFavicon').href = s.logoUrl;
                     }
                 }
@@ -525,6 +533,12 @@
             document.getElementById('playerStage').innerHTML = '';
             document.getElementById('omaryaPlayerModal').style.display = 'none';
         }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('omaryaPlayerModal').style.display === 'flex') {
+                closeOmaryaPlayer();
+            }
+        });
 
         window.addEventListener('DOMContentLoaded', loadOmaryaStudio);
     </script>
