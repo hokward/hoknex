@@ -141,7 +141,7 @@
         <form class="auth-box" onsubmit="unlockAdminPortal(event)">
             <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="auth-logo" onerror="this.style.display='none'">
             <h2>OMARYA ADMIN LOCK</h2>
-            <p>Enter your Hoknex Admin Password to access Omarya Games controls and analytics.</p>
+            <p>Enter your admin password to unlock Omarya Games controls and analytics.</p>
             <div class="field" style="margin-bottom:0.5rem;">
                 <label>Admin Password *</label>
                 <div class="pass-wrap" style="margin-bottom:0;">
@@ -266,6 +266,9 @@
 
     <script>
         const API_URL = 'https://api.hoknex.com';
+        // Write your portal password below (and set the same value as ADMIN_SECRET_KEY on your backend if publishing/deleting)
+        const ADMIN_PORTAL_PASSWORD = 'YOUR_PASSWORD_HERE';
+
         let cachedGames = [];
         let activeAdminPassword = '';
 
@@ -279,17 +282,6 @@
                 input.type = 'password';
                 btn.textContent = 'Show';
             }
-        }
-
-        async function verifyPasswordWithServer(password) {
-            const res = await fetch(`${API_URL}/api/omarya/admin/verify`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-hoknex-admin-key': password
-                }
-            });
-            return res;
         }
 
         function showUnlockedPortal(password) {
@@ -309,61 +301,30 @@
             document.getElementById('adminAuthGate').style.display = 'flex';
         }
 
-        async function unlockAdminPortal(e) {
+        function unlockAdminPortal(e) {
             e.preventDefault();
             const password = document.getElementById('gatePasswordInput').value.trim();
             const msg = document.getElementById('gateMsg');
-            const btn = document.getElementById('unlockBtn');
 
             if (!password) {
                 msg.textContent = 'Please enter your admin password.';
                 return;
             }
 
-            btn.disabled = true;
-            btn.textContent = 'Verifying...';
-            msg.textContent = '';
-
-            try {
-                const res = await verifyPasswordWithServer(password);
-                if (res.ok) {
-                    showUnlockedPortal(password);
-                } else if (res.status === 404) {
-                    // Fallback check if /verify route isn't deployed yet: test key against PUT non-existent id
-                    const fallbackRes = await fetch(`${API_URL}/api/omarya/games/000000000000000000000000`, {
-                        method: 'DELETE',
-                        headers: { 'x-hoknex-admin-key': password }
-                    });
-                    if (fallbackRes.status === 401 || fallbackRes.status === 403) {
-                        msg.textContent = '❌ Invalid admin password.';
-                    } else {
-                        showUnlockedPortal(password);
-                    }
-                } else {
-                    const data = await res.json().catch(() => ({}));
-                    msg.textContent = data.error || '❌ Invalid admin password.';
-                }
-            } catch (_) {
-                msg.textContent = 'Network error connecting to backend.';
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Unlock Admin Portal 🔐';
+            if (password !== ADMIN_PORTAL_PASSWORD) {
+                msg.textContent = '❌ Incorrect admin password.';
+                return;
             }
+
+            msg.textContent = '';
+            showUnlockedPortal(password);
         }
 
-        window.addEventListener('DOMContentLoaded', async () => {
+        window.addEventListener('DOMContentLoaded', () => {
             const savedKey = sessionStorage.getItem('hkx_admin_key');
-            if (!savedKey) return;
-            try {
-                const res = await verifyPasswordWithServer(savedKey);
-                if (res.ok) {
-                    showUnlockedPortal(savedKey);
-                } else if (res.status === 404) {
-                    showUnlockedPortal(savedKey);
-                } else {
-                    sessionStorage.removeItem('hkx_admin_key');
-                }
-            } catch (_) {}
+            if (savedKey && savedKey === ADMIN_PORTAL_PASSWORD) {
+                showUnlockedPortal(savedKey);
+            }
         });
 
         function getSelectedPlatforms() {
@@ -508,8 +469,8 @@
                 });
                 const data = await res.json();
                 if (res.status === 401) {
-                    lockAdminPortal();
-                    document.getElementById('gateMsg').textContent = 'Session expired or invalid password.';
+                    msg.style.color = '#FF2A54';
+                    msg.textContent = 'Backend rejected key: make sure ADMIN_SECRET_KEY on Render matches ADMIN_PORTAL_PASSWORD.';
                     return;
                 }
                 if (res.ok) {
@@ -543,7 +504,7 @@
                 headers: { 'x-hoknex-admin-key': key }
             });
             if (res.status === 401) {
-                lockAdminPortal();
+                alert('Backend rejected key: make sure ADMIN_SECRET_KEY on Render matches ADMIN_PORTAL_PASSWORD.');
                 return;
             }
             if (res.ok) {
