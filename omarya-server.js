@@ -13,15 +13,23 @@ const ADMIN_SECRET_KEY = process.env.ADMIN_SECRET_KEY;
 // ==========================================
 // CLOUDINARY & MULTER SETUP
 // ==========================================
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-});
+const hasCloudinary = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+);
+
+if (hasCloudinary) {
+    cloudinary.config({
+        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+        api_key: process.env.CLOUDINARY_API_KEY,
+        api_secret: process.env.CLOUDINARY_API_SECRET
+    });
+}
 
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 10 * 1024 * 1024 } // 10MB max
+    limits: { fileSize: 8 * 1024 * 1024 } // 8MB max
 });
 
 // ==========================================
@@ -38,7 +46,7 @@ const allowedOrigins = [
     'http://127.0.0.1:5500'
 ];
 
-app.use(cors({
+const corsOptions = {
     origin: function (origin, callback) {
         if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.pages.dev')) {
             return callback(null, true);
@@ -47,10 +55,12 @@ app.use(cors({
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-hoknex-admin-key']
-}));
+};
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+app.use(express.json({ limit: '12mb' }));
+app.use(express.urlencoded({ extended: true, limit: '12mb' }));
 
 // ==========================================
 // MONGODB CONNECTION
@@ -109,39 +119,55 @@ const OmaryaSettings = mongoose.models.OmaryaSettings || mongoose.model('OmaryaS
 // HEALTH CHECK
 // ==========================================
 app.get('/', (req, res) => {
-    res.json({ service: 'Omarya Games API', status: 'online' });
+    res.json({
+        service: 'Omarya Games API',
+        status: 'online',
+        dbConnected: mongoose.connection.readyState === 1,
+        cloudinaryConfigured: hasCloudinary
+    });
 });
 
 // ==========================================
 // IMAGE UPLOAD ROUTE (HERO BANNER & LOGO)
 // ==========================================
-app.post('/api/upload', upload.fields([{ name: 'file', maxCount: 1 }, { name: 'image', maxCount: 1 }]), async (req, res) => {
-    try {
-        const uploadedFile = req.files?.file?.[0] || req.files?.image?.[0];
-        if (!uploadedFile) {
-            return res.status(400).json({ error: 'No image file received.' });
+app.post('/api/upload', (req, res) => {
+    const handler = upload.fields([{ name: 'file', maxCount: 1 }, { name: 'image', maxCount: 1 }]);
+
+    handler(req, res, async (multerErr) => {
+        if (multerErr) {
+            return res.status(400).json({ error: 'Upload error: ' + multerErr.message });
         }
 
-        if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
-            return res.status(500).json({ error: 'Cloudinary environment variables are missing on the server.' });
+        try {
+            const uploadedFile = req.files?.file?.[0] || req.files?.image?.[0];
+            if (!uploadedFile) {
+                return res.status(400).json({ error: 'No image file received.' });
+            }
+
+            // If Cloudinary env vars are set on Render, upload to Cloudinary
+            if (hasCloudinary) {
+                const result = await new Promise((resolve, reject) => {
+                    const stream = cloudinary.uploader.upload_stream(
+                        { folder: 'omarya-games', resource_type: 'image' },
+                        (err, uploadResult) => {
+                            if (err) reject(err);
+                            else resolve(uploadResult);
+                        }
+                    );
+                    stream.end(uploadedFile.buffer);
+                });
+                return res.json({ url: result.secure_url, secure_url: result.secure_url });
+            }
+
+            // Fallback if Cloudinary keys aren't set yet: return base64 Data URL so saving still works
+            const mime = uploadedFile.mimetype || 'image/jpeg';
+            const dataUri = `data:${mime};base64,${uploadedFile.buffer.toString('base64')}`;
+            return res.json({ url: dataUri, secure_url: dataUri });
+        } catch (err) {
+            console.error('❌ Upload error:', err.message);
+            return res.status(500).json({ error: 'Image upload failed: ' + err.message });
         }
-
-        const result = await new Promise((resolve, reject) => {
-            const stream = cloudinary.uploader.upload_stream(
-                { folder: 'omarya-games', resource_type: 'image' },
-                (err, uploadResult) => {
-                    if (err) reject(err);
-                    else resolve(uploadResult);
-                }
-            );
-            stream.end(uploadedFile.buffer);
-        });
-
-        res.json({ url: result.secure_url, secure_url: result.secure_url });
-    } catch (err) {
-        console.error('❌ Upload error:', err.message);
-        res.status(500).json({ error: 'Image upload failed: ' + err.message });
-    }
+    });
 });
 
 // ==========================================
