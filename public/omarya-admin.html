@@ -93,7 +93,7 @@
                     <div>
                         <label style="display:block; margin-bottom:6px;">Hero Banner Preview</label>
                         <div class="preview-box">
-                            <img id="bannerPreviewImg" src="omarya-hero-banner.jpg" alt="Hero Banner Preview">
+                            <img id="bannerPreviewImg" src="omarya-hero-banner.jpg" alt="Hero Banner Preview" onerror="this.style.opacity='0.25'">
                         </div>
                         <div class="field">
                             <label>Upload New Hero Banner File (JPG/PNG/WebP)</label>
@@ -101,14 +101,14 @@
                         </div>
                         <div class="field" style="margin-bottom:0;">
                             <label>Or Paste Hero Banner URL / Filename</label>
-                            <input type="text" id="heroBannerUrlInput" value="omarya-hero-banner.jpg" oninput="document.getElementById('bannerPreviewImg').src=this.value">
+                            <input type="text" id="heroBannerUrlInput" value="omarya-hero-banner.jpg" oninput="updatePreviewFromInput('heroBannerUrlInput', 'bannerPreviewImg')">
                         </div>
                     </div>
 
                     <div>
                         <label style="display:block; margin-bottom:6px;">Studio Logo Preview</label>
                         <div class="preview-box">
-                            <img id="logoPreviewImg" src="omarya-logo.jpg" alt="Logo Preview" style="object-fit:contain; padding:8px;">
+                            <img id="logoPreviewImg" src="omarya-logo.jpg" alt="Logo Preview" style="object-fit:contain; padding:8px;" onerror="this.style.opacity='0.25'">
                         </div>
                         <div class="field">
                             <label>Upload New Square Logo File (JPG/PNG/WebP)</label>
@@ -116,7 +116,7 @@
                         </div>
                         <div class="field" style="margin-bottom:0;">
                             <label>Or Paste Studio Logo URL / Filename</label>
-                            <input type="text" id="logoUrlInput" value="omarya-logo.jpg" oninput="document.getElementById('logoPreviewImg').src=this.value">
+                            <input type="text" id="logoUrlInput" value="omarya-logo.jpg" oninput="updatePreviewFromInput('logoUrlInput', 'logoPreviewImg')">
                         </div>
                     </div>
                 </div>
@@ -203,6 +203,7 @@
     </div>
 
     <script>
+        // Set to your live backend URL (e.g. 'https://api.hoknex.com' or your standalone omarya-server Render URL)
         const API_URL = 'https://api.hoknex.com';
         let cachedGames = [];
 
@@ -211,6 +212,14 @@
             if (savedKey) document.getElementById('adminSecretKey').value = savedKey;
             loadAdminData();
         });
+
+        function updatePreviewFromInput(inputId, previewImgId) {
+            const val = document.getElementById(inputId).value.trim();
+            const img = document.getElementById(previewImgId);
+            if (!val) return;
+            img.style.opacity = '1';
+            img.src = val;
+        }
 
         function getSelectedPlatforms() {
             const selected = Array.from(document.querySelectorAll('.plat-check:checked')).map(el => el.value);
@@ -263,30 +272,46 @@
             const file = fileInput.files?.[0];
             if (!file) return;
             const msg = document.getElementById('brandMsg');
+            const previewImg = document.getElementById(previewImgId);
             msg.style.color = '#FFB800';
             msg.textContent = 'Uploading image to cloud storage...';
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                if (typeof reader.result === 'string') {
+                    previewImg.style.opacity = '1';
+                    previewImg.src = reader.result;
+                }
+            };
+            reader.readAsDataURL(file);
 
             try {
                 const formData = new FormData();
                 formData.append('file', file);
+                formData.append('image', file);
+
                 const res = await fetch(`${API_URL}/api/upload`, {
                     method: 'POST',
                     body: formData
                 });
-                const data = await res.json();
-                const uploadedUrl = data.url || data.secure_url || data.fileUrl;
+
+                let data = {};
+                try { data = await res.json(); } catch (_) {}
+
+                const uploadedUrl = data.url || data.secure_url || data.fileUrl || data.imageUrl;
                 if (res.ok && uploadedUrl) {
                     document.getElementById(urlInputId).value = uploadedUrl;
-                    document.getElementById(previewImgId).src = uploadedUrl;
+                    previewImg.style.opacity = '1';
+                    previewImg.src = uploadedUrl;
                     msg.style.color = '#00E5FF';
                     msg.textContent = '✅ Image uploaded! Click "Save & Update Live Hero Banner & Logo" to apply.';
                 } else {
                     msg.style.color = '#FF2A54';
-                    msg.textContent = data.error || 'Upload failed—you can also paste an image URL or filename directly.';
+                    msg.textContent = data.error || `Upload failed (${res.status})—you can paste an image URL or filename directly.`;
                 }
             } catch (err) {
                 msg.style.color = '#FF2A54';
-                msg.textContent = 'Network error uploading image.';
+                msg.textContent = 'Network error uploading image—paste an image URL or filename directly.';
             }
         }
 
@@ -347,11 +372,15 @@
                     const s = await settingsRes.json();
                     if (s.heroBannerUrl) {
                         document.getElementById('heroBannerUrlInput').value = s.heroBannerUrl;
-                        document.getElementById('bannerPreviewImg').src = s.heroBannerUrl;
+                        const bImg = document.getElementById('bannerPreviewImg');
+                        bImg.style.opacity = '1';
+                        bImg.src = s.heroBannerUrl;
                     }
                     if (s.logoUrl) {
                         document.getElementById('logoUrlInput').value = s.logoUrl;
-                        document.getElementById('logoPreviewImg').src = s.logoUrl;
+                        const lImg = document.getElementById('logoPreviewImg');
+                        lImg.style.opacity = '1';
+                        lImg.src = s.logoUrl;
                     }
                 }
 
