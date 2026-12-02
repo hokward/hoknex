@@ -914,6 +914,14 @@
             trackGameEvent(gameId, 'play');
             const title = decodeURIComponent(encodedTitle);
             const url = decodeURIComponent(encodedUrl);
+
+            // itch.io regular game pages block iframe embedding unless using /embed/ or /embed-upload/
+            const isBlockedItchPage = /^https?:\/\/[^/]*itch\.io\/[^/]+\/?$/i.test(url) && !/\/embed(-upload)?\//i.test(url);
+            if (isBlockedItchPage) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+                return;
+            }
+
             document.getElementById('playerGameTitle').textContent = title.toUpperCase();
             document.getElementById('playerStage').innerHTML = `<iframe src="${url}" allowfullscreen="true" allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated"></iframe>`;
             document.getElementById('omaryaPlayerModal').style.display = 'flex';
