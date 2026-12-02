@@ -19,6 +19,7 @@
             --accent-purple: #8b5cf6;
             --accent-green: #10b981;
             --accent-amber: #f59e0b;
+            --accent-teal: #14C8C8;
         }
 
         * {
@@ -29,7 +30,7 @@
         }
 
         body {
-            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.12), transparent 42%), var(--bg-color);
+            background: radial-gradient(circle at top right, rgba(20, 200, 200, 0.12), transparent 42%), var(--bg-color);
             color: var(--text-main);
             padding: 2rem 5% 4rem;
             max-width: 1200px;
@@ -62,24 +63,24 @@
         }
 
         .back-link {
-            color: #93c5fd;
+            color: #6EE7E7;
             text-decoration: none;
             font-weight: 700;
             font-size: 0.86rem;
-            background: rgba(59, 130, 246, 0.12);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: rgba(20, 200, 200, 0.12);
+            border: 1px solid rgba(20, 200, 200, 0.35);
             padding: 8px 16px;
             border-radius: 10px;
             transition: 0.2s;
         }
 
         .back-link:hover {
-            background: rgba(59, 130, 246, 0.22);
+            background: rgba(20, 200, 200, 0.22);
         }
 
         .stats-bar {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 12px;
             margin-bottom: 1.5rem;
         }
@@ -139,10 +140,10 @@
         }
 
         .tab-btn.active {
-            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-blue));
-            color: #fff;
+            background: linear-gradient(135deg, #14C8C8, #0F8F9A);
+            color: #081C24;
             border-color: transparent;
-            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+            box-shadow: 0 6px 18px rgba(20, 200, 200, 0.35);
         }
 
         .filters-wrap {
@@ -164,7 +165,7 @@
         }
 
         .search-inp:focus, .filter-sel:focus {
-            border-color: var(--accent-indigo);
+            border-color: var(--accent-teal);
         }
 
         .tab-content {
@@ -200,13 +201,33 @@
         }
 
         .user-tag {
-            background: rgba(59, 130, 246, 0.14);
-            color: #93c5fd;
+            background: rgba(20, 200, 200, 0.14);
+            color: #6EE7E7;
             padding: 4px 12px;
             border-radius: 999px;
             font-weight: 700;
             font-size: 0.82rem;
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(20, 200, 200, 0.3);
+        }
+
+        .type-tag-vision {
+            background: rgba(139, 92, 246, 0.18);
+            color: #c4b5fd;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            border: 1px solid rgba(139, 92, 246, 0.35);
+        }
+
+        .type-tag-movement {
+            background: rgba(20, 200, 200, 0.18);
+            color: #6EE7E7;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            border: 1px solid rgba(20, 200, 200, 0.35);
         }
 
         .status-pill {
@@ -261,8 +282,8 @@
         }
 
         .autofill-btn {
-            background: linear-gradient(135deg, #8b5cf6, #ec4899);
-            color: #fff;
+            background: linear-gradient(135deg, #14C8C8, #0F8F9A);
+            color: #081C24;
             border: none;
             border-radius: 7px;
             padding: 4px 10px;
@@ -291,8 +312,8 @@
         }
 
         .quick-chip:hover {
-            border-color: #a78bfa;
-            background: rgba(139, 92, 246, 0.2);
+            border-color: #14C8C8;
+            background: rgba(20, 200, 200, 0.16);
         }
 
         .reply-box {
@@ -318,7 +339,7 @@
         }
 
         .reply-box textarea:focus {
-            border-color: var(--accent-blue);
+            border-color: var(--accent-teal);
         }
 
         .btn-row {
@@ -329,12 +350,12 @@
         }
 
         .btn-reply {
-            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-blue));
-            color: #fff;
+            background: linear-gradient(135deg, #14C8C8, #0F8F9A);
+            color: #081C24;
             border: none;
             padding: 8px 15px;
             border-radius: 9px;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 0.84rem;
             cursor: pointer;
         }
@@ -378,14 +399,14 @@
     <div class="header">
         <div>
             <h1>⚙️ Hoknex Admin Control</h1>
-            <div class="header-sub">Support tickets, server requests &amp; event organizer approvals</div>
+            <div class="header-sub">Support tickets, Vision &amp; Idea submissions, Movement joins &amp; organizer approvals</div>
         </div>
         <a href="index.html" class="back-link">← Back to Main Page</a>
     </div>
 
     <div class="stats-bar">
         <div class="stat-card">
-            <div class="stat-label">Total Tickets</div>
+            <div class="stat-label">Total Inbox</div>
             <div class="stat-val" id="statTotalTickets">0</div>
         </div>
         <div class="stat-card">
@@ -393,8 +414,8 @@
             <div class="stat-val" id="statPendingTickets" style="color:#fbbf24;">0</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Resolved</div>
-            <div class="stat-val" id="statResolvedTickets" style="color:#34d399;">0</div>
+            <div class="stat-label">Vision &amp; Movement</div>
+            <div class="stat-val" id="statVisionCount" style="color:#6EE7E7;">0</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">Organizer Apps</div>
@@ -404,15 +425,17 @@
 
     <div class="toolbar-row">
         <div class="tabs">
-            <button id="btn-tickets" class="tab-btn active" onclick="switchTab('tickets')">🎫 Support Tickets</button>
+            <button id="btn-tickets" class="tab-btn active" onclick="switchTab('tickets')">🎫 Tickets &amp; Ideas</button>
             <button id="btn-apps" class="tab-btn" onclick="switchTab('apps')">🚀 Organizer Applications</button>
         </div>
         <div class="filters-wrap">
-            <input type="text" id="ticketSearchInput" class="search-inp" placeholder="Search @user or query..." oninput="renderFilteredTickets()">
+            <input type="text" id="ticketSearchInput" class="search-inp" placeholder="Search @user, idea, or email..." oninput="renderFilteredTickets()">
             <select id="ticketStatusFilter" class="filter-sel" onchange="renderFilteredTickets()">
-                <option value="all">All Status</option>
+                <option value="all">All Submissions</option>
                 <option value="pending">Pending Only</option>
                 <option value="resolved">Resolved Only</option>
+                <option value="vision">💡 Vision &amp; Ideas</option>
+                <option value="movement">🦝 Movement Joins</option>
             </select>
             <button type="button" class="tab-btn" style="padding:8px 13px; font-size:0.8rem;" onclick="loadTickets(); loadApplications();">↻ Refresh</button>
         </div>
@@ -420,7 +443,7 @@
 
     <div id="tab-tickets" class="tab-content active">
         <div id="ticketsContainer" class="tickets-grid">
-            <p style="color: var(--text-muted);">Loading support tickets...</p>
+            <p style="color: var(--text-muted);">Loading support tickets &amp; submissions...</p>
         </div>
     </div>
 
@@ -431,7 +454,7 @@
     </div>
 
     <script>
-        const API_URL = 'https://hoknex-backend.onrender.com';
+        const API_URL = 'https://api.hoknex.com';
         let __allSupportTickets = [];
         const __ticketSuggestionsMap = {};
 
@@ -454,11 +477,30 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // Auto-detect query intent & generate tailored reply suggestions
         function detectSmartSuggestions(ticket) {
             const rawText = String(ticket?.description || '');
             const q = rawText.toLowerCase();
             const handle = ticket?.username ? `@${String(ticket.username).replace(/^@/, '')}` : 'there';
+
+            if (q.includes('[vision & idea submission]')) {
+                return {
+                    topic: '💡 Vision & Idea Submission',
+                    suggestions: [
+                        `Hey ${handle}, thank you for sharing your vision with Hoknex! Our product team has logged your idea for upcoming campus updates.`,
+                        `Hey ${handle}, love this idea! We're reviewing how we can bring this into the Hoknex student ecosystem.`
+                    ]
+                };
+            }
+
+            if (q.includes('[movement join]')) {
+                return {
+                    topic: '🦝 Hoknex Movement Join',
+                    suggestions: [
+                        `Welcome to the Hoknex Movement, ${handle}! Excited to have you building alongside students worldwide.`,
+                        `Thanks for joining the Hoknex Movement, ${handle}! Stay tuned for upcoming campus drops and hackathons.`
+                    ]
+                };
+            }
 
             if (q.includes('[server deletion request]')) {
                 return {
@@ -490,32 +532,12 @@
                 };
             }
 
-            if (/\b(gallery|photo|image|video|upload|camera|permission|file|dp|avatar|banner)\b/.test(q)) {
-                return {
-                    topic: '🖼️ Media, Gallery & Permissions',
-                    suggestions: [
-                        `Hey ${handle}, thanks for the feedback on media & gallery access! We're refining permission prompts and uploads so sharing feels effortless.`,
-                        `Hey ${handle}, if your upload didn't go through, check browser/app media permissions and file size, then try again—our team is also improving this flow.`
-                    ]
-                };
-            }
-
             if (/\b(login|log in|password|otp|email|account|sign in|wifi|ban|block)\b/.test(q)) {
                 return {
                     topic: '🔐 Account & Login Help',
                     suggestions: [
-                        `Hey ${handle}, if you're having trouble signing in or getting an OTP, double-check your username/email and try a fresh browser session or different network.`,
-                        `Hey ${handle}, our support team is looking into your account access issue—please share your registered email or details if it's still blocked.`
-                    ]
-                };
-            }
-
-            if (/\b(story|stories|reel|reels|chat|message|dm|club|space|follow|notification|notif)\b/.test(q)) {
-                return {
-                    topic: '✨ Social Features (Stories / Chat / Clubs)',
-                    suggestions: [
-                        `Hey ${handle}, thanks for testing that feature on Hoknex! We're actively upgrading Stories, Spaces, and notifications to make them super smooth.`,
-                        `Hey ${handle}, we noted your feedback on that feature and are rolling out improvements—keep sharing suggestions as you explore!`
+                        `Hey ${handle}, if you're having trouble signing in or getting an OTP, double-check your username/email and try a fresh browser session.`,
+                        `Hey ${handle}, our support team is looking into your account access issue—please share your registered email if it's still blocked.`
                     ]
                 };
             }
@@ -558,9 +580,14 @@
             const total = tickets.length;
             const resolved = tickets.filter(t => Boolean(t.reply)).length;
             const pending = total - resolved;
+            const visionAndMovement = tickets.filter(t => {
+                const d = String(t.description || '');
+                return d.includes('[VISION & IDEA SUBMISSION]') || d.includes('[MOVEMENT JOIN]');
+            }).length;
+
             document.getElementById('statTotalTickets').innerText = total;
             document.getElementById('statPendingTickets').innerText = pending;
-            document.getElementById('statResolvedTickets').innerText = resolved;
+            document.getElementById('statVisionCount').innerText = visionAndMovement;
         }
 
         function renderFilteredTickets() {
@@ -572,22 +599,28 @@
 
             const filtered = __allSupportTickets.filter(t => {
                 const isResolved = Boolean(t.reply);
+                const desc = String(t.description || '');
                 if (statusFilter === 'pending' && isResolved) return false;
                 if (statusFilter === 'resolved' && !isResolved) return false;
+                if (statusFilter === 'vision' && !desc.includes('[VISION & IDEA SUBMISSION]')) return false;
+                if (statusFilter === 'movement' && !desc.includes('[MOVEMENT JOIN]')) return false;
                 if (q) {
-                    const hay = `${t.username || ''} ${t.description || ''} ${t.reply || ''}`.toLowerCase();
+                    const hay = `${t.username || ''} ${desc} ${t.reply || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="ticket-card"><p style="color: var(--text-muted); text-align:center;">No matching support tickets.</p></div>`;
+                container.innerHTML = `<div class="ticket-card"><p style="color: var(--text-muted); text-align:center;">No matching tickets or submissions.</p></div>`;
                 return;
             }
 
             container.innerHTML = filtered.map(t => {
-                const isDeletionRequest = t.description && t.description.includes('[SERVER DELETION REQUEST]');
+                const desc = String(t.description || '');
+                const isDeletionRequest = desc.includes('[SERVER DELETION REQUEST]');
+                const isVision = desc.includes('[VISION & IDEA SUBMISSION]');
+                const isMovement = desc.includes('[MOVEMENT JOIN]');
                 const isResolved = Boolean(t.reply);
                 const smart = detectSmartSuggestions(t);
                 __ticketSuggestionsMap[t._id] = smart.suggestions;
@@ -602,6 +635,8 @@
                         <div class="ticket-header">
                             <div class="btn-row">
                                 <span class="user-tag">👤 @${escAdmin(t.username || 'Student')}</span>
+                                ${isVision ? '<span class="type-tag-vision">💡 Vision &amp; Idea</span>' : ''}
+                                ${isMovement ? '<span class="type-tag-movement">🦝 Movement Join</span>' : ''}
                                 <span class="status-pill ${isResolved ? 'status-resolved' : 'status-pending'}">${isResolved ? 'Resolved' : 'Pending'}</span>
                             </div>
                             <div class="btn-row">
@@ -611,7 +646,7 @@
                         </div>
 
                         <div>
-                            <p style="font-size:1rem; color:#fff; line-height:1.5;"><strong>Query:</strong> ${escAdmin(t.description || '')}</p>
+                            <p style="font-size:1rem; color:#fff; line-height:1.5;"><strong>Entry:</strong> ${escAdmin(desc)}</p>
                             ${t.screenshotUrl ? `
                                 <div class="screenshot-preview">
                                     <p style="font-size:0.8rem; color:var(--text-muted);">Attached Screenshot:</p>
