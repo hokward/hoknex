@@ -18,8 +18,65 @@
             --muted: #94A0B8;
         }
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-        body { background: var(--bg); color: var(--text); padding: 1.5rem; line-height: 1.5; }
-        .wrap { max-width: 1020px; margin: 0 auto; }
+        body { background: var(--bg); color: var(--text); padding: 1.5rem; line-height: 1.5; min-height: 100vh; }
+
+        /* PASSWORD GATE OVERLAY */
+        .auth-gate {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 25%, rgba(255, 42, 84, 0.18), rgba(7, 8, 12, 0.98) 65%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            z-index: 9999;
+        }
+        .auth-box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card);
+            border: 1px solid rgba(255, 42, 84, 0.45);
+            border-radius: 18px;
+            padding: 2rem 1.75rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            text-align: center;
+        }
+        .auth-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 1.5px solid rgba(255, 184, 0, 0.6);
+            margin-bottom: 0.85rem;
+        }
+        .auth-box h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            margin-bottom: 0.35rem;
+        }
+        .auth-box p {
+            color: var(--muted);
+            font-size: 0.84rem;
+            margin-bottom: 1.35rem;
+        }
+        .pass-wrap { position: relative; margin-bottom: 1rem; }
+        .pass-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .wrap { max-width: 1020px; margin: 0 auto; display: none; }
         header {
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
             padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.75rem;
@@ -49,7 +106,7 @@
         .kpi-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 800; }
         .kpi-val { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; margin-top: 0.25rem; color: var(--amber); }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
-        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; text-align: left; }
         label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
         input, select, textarea {
             background: #090B12; border: 1px solid var(--border); color: #fff;
@@ -78,7 +135,27 @@
     </style>
 </head>
 <body>
-    <div class="wrap">
+
+    <!-- LOCKED PASSWORD SCREEN -->
+    <div id="adminAuthGate" class="auth-gate">
+        <form class="auth-box" onsubmit="unlockAdminPortal(event)">
+            <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="auth-logo" onerror="this.style.display='none'">
+            <h2>OMARYA ADMIN LOCK</h2>
+            <p>Enter your Hoknex Admin Password to access Omarya Games controls and analytics.</p>
+            <div class="field" style="margin-bottom:0.5rem;">
+                <label>Admin Password *</label>
+                <div class="pass-wrap" style="margin-bottom:0;">
+                    <input type="password" id="gatePasswordInput" placeholder="Enter admin password" required autocomplete="current-password" style="padding-right:64px;">
+                    <button type="button" class="pass-toggle" onclick="toggleGatePassword()">Show</button>
+                </div>
+            </div>
+            <button type="submit" id="unlockBtn" class="btn" style="width:100%; padding:13px; margin-top:0.85rem;">Unlock Admin Portal 🔐</button>
+            <p id="gateMsg" style="margin-top:10px; font-size:0.84rem; font-weight:700; color:#FF2A54;"></p>
+        </form>
+    </div>
+
+    <!-- PROTECTED ADMIN DASHBOARD -->
+    <div class="wrap" id="adminDashboardWrap">
         <header>
             <div class="brand-head">
                 <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="brand-logo" onerror="this.style.opacity='0.2'">
@@ -89,6 +166,7 @@
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <a href="omarya.html" target="_blank" class="btn btn-ghost">View Live Studio ↗</a>
+                <button type="button" class="btn btn-ghost" style="border-color:#FF2A54; color:#FF7A94;" onclick="lockAdminPortal()">Lock 🔒</button>
             </div>
         </header>
 
@@ -108,13 +186,6 @@
             <div class="kpi-box">
                 <div class="kpi-label">#1 Ranked Game</div>
                 <div class="kpi-val" id="kpiTopGame" style="font-size:1rem; margin-top:0.45rem;">—</div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="field" style="margin-bottom:0;">
-                <label>Hoknex Admin Secret Key *</label>
-                <input type="password" id="adminSecretKey" placeholder="Enter your ADMIN_SECRET_KEY to unlock changes">
             </div>
         </div>
 
@@ -196,11 +267,103 @@
     <script>
         const API_URL = 'https://api.hoknex.com';
         let cachedGames = [];
+        let activeAdminPassword = '';
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedKey = sessionStorage.getItem('hkx_admin_key');
-            if (savedKey) document.getElementById('adminSecretKey').value = savedKey;
+        function toggleGatePassword() {
+            const input = document.getElementById('gatePasswordInput');
+            const btn = document.querySelector('.pass-toggle');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Hide';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Show';
+            }
+        }
+
+        async function verifyPasswordWithServer(password) {
+            const res = await fetch(`${API_URL}/api/omarya/admin/verify`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-hoknex-admin-key': password
+                }
+            });
+            return res;
+        }
+
+        function showUnlockedPortal(password) {
+            activeAdminPassword = password;
+            sessionStorage.setItem('hkx_admin_key', password);
+            document.getElementById('adminAuthGate').style.display = 'none';
+            document.getElementById('adminDashboardWrap').style.display = 'block';
             loadAdminData();
+        }
+
+        function lockAdminPortal() {
+            activeAdminPassword = '';
+            sessionStorage.removeItem('hkx_admin_key');
+            document.getElementById('gatePasswordInput').value = '';
+            document.getElementById('gateMsg').textContent = '';
+            document.getElementById('adminDashboardWrap').style.display = 'none';
+            document.getElementById('adminAuthGate').style.display = 'flex';
+        }
+
+        async function unlockAdminPortal(e) {
+            e.preventDefault();
+            const password = document.getElementById('gatePasswordInput').value.trim();
+            const msg = document.getElementById('gateMsg');
+            const btn = document.getElementById('unlockBtn');
+
+            if (!password) {
+                msg.textContent = 'Please enter your admin password.';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Verifying...';
+            msg.textContent = '';
+
+            try {
+                const res = await verifyPasswordWithServer(password);
+                if (res.ok) {
+                    showUnlockedPortal(password);
+                } else if (res.status === 404) {
+                    // Fallback check if /verify route isn't deployed yet: test key against PUT non-existent id
+                    const fallbackRes = await fetch(`${API_URL}/api/omarya/games/000000000000000000000000`, {
+                        method: 'DELETE',
+                        headers: { 'x-hoknex-admin-key': password }
+                    });
+                    if (fallbackRes.status === 401 || fallbackRes.status === 403) {
+                        msg.textContent = '❌ Invalid admin password.';
+                    } else {
+                        showUnlockedPortal(password);
+                    }
+                } else {
+                    const data = await res.json().catch(() => ({}));
+                    msg.textContent = data.error || '❌ Invalid admin password.';
+                }
+            } catch (_) {
+                msg.textContent = 'Network error connecting to backend.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Unlock Admin Portal 🔐';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const savedKey = sessionStorage.getItem('hkx_admin_key');
+            if (!savedKey) return;
+            try {
+                const res = await verifyPasswordWithServer(savedKey);
+                if (res.ok) {
+                    showUnlockedPortal(savedKey);
+                } else if (res.status === 404) {
+                    showUnlockedPortal(savedKey);
+                } else {
+                    sessionStorage.removeItem('hkx_admin_key');
+                }
+            } catch (_) {}
         });
 
         function getSelectedPlatforms() {
@@ -308,17 +471,15 @@
 
         async function publishOmaryaGame(e) {
             e.preventDefault();
-            const key = document.getElementById('adminSecretKey').value.trim();
+            const key = activeAdminPassword;
             const editId = document.getElementById('editingGameId').value.trim();
             const msg = document.getElementById('pubMsg');
             const btn = document.getElementById('pubBtn');
 
             if (!key) {
-                msg.style.color = '#FF2A54';
-                msg.textContent = 'Please enter your Hoknex Admin Secret Key first.';
+                lockAdminPortal();
                 return;
             }
-            sessionStorage.setItem('hkx_admin_key', key);
 
             btn.disabled = true;
             btn.textContent = editId ? 'Saving...' : 'Publishing...';
@@ -346,6 +507,11 @@
                     })
                 });
                 const data = await res.json();
+                if (res.status === 401) {
+                    lockAdminPortal();
+                    document.getElementById('gateMsg').textContent = 'Session expired or invalid password.';
+                    return;
+                }
                 if (res.ok) {
                     msg.style.color = '#00E5FF';
                     msg.textContent = editId ? '✅ Game updated live!' : '✅ Game published! Refresh omarya.html to see it live.';
@@ -365,11 +531,9 @@
         }
 
         async function deleteOmaryaGame(id) {
-            const key = document.getElementById('adminSecretKey').value.trim();
+            const key = activeAdminPassword;
             if (!key) {
-                const msg = document.getElementById('pubMsg');
-                msg.style.color = '#FF2A54';
-                msg.textContent = 'Enter your Admin Secret Key first.';
+                lockAdminPortal();
                 return;
             }
             if (!confirm('Remove this game from Omarya Games?')) return;
@@ -378,6 +542,10 @@
                 method: 'DELETE',
                 headers: { 'x-hoknex-admin-key': key }
             });
+            if (res.status === 401) {
+                lockAdminPortal();
+                return;
+            }
             if (res.ok) {
                 if (document.getElementById('editingGameId').value === id) resetGameForm();
                 loadAdminData();
