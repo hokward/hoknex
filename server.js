@@ -4484,6 +4484,12 @@ app.delete('/api/omarya/games/:id', async (req, res) => {
     }
 });
 
+app.post('/api/omarya/admin/verify', (req, res) => {
+    const auth = verifyOmaryaAdminKey(req);
+    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+    res.json({ ok: true });
+});
+
 const PORT = process.env.PORT || 5000;
 
 // ✅ Render Standalone Server Listener
