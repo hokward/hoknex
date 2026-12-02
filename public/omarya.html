@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#07080C">
     <title>Omarya Games — Interactive Worlds &amp; Action Studios | A Hoknex Company</title>
     <meta name="description" content="Omarya Games is an independent game development studio crafting high-intensity action, arcade, and cross-platform experiences for Web, Desktop, and Google Play. A Hoknex Company.">
-    <link id="dynamicFavicon" rel="icon" type="image/jpeg" href="omarya-logo.jpg">
+    <link rel="icon" type="image/jpeg" href="omarya-logo.jpg.jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -47,7 +47,6 @@
         .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
         .reveal.visible { opacity: 1; transform: translateY(0); }
 
-        /* STUDIO NAVBAR */
         .og-nav {
             display: flex;
             justify-content: space-between;
@@ -119,8 +118,12 @@
             transition: 0.2s;
         }
         .btn-ghost:hover { border-color: var(--og-crimson); background: rgba(255, 42, 84, 0.14); }
+        .btn-choice.active {
+            border-color: var(--og-amber);
+            background: rgba(255, 184, 0, 0.18);
+            color: #FFD54F;
+        }
 
-        /* CINEMATIC HERO BANNER SHOWCASE */
         .og-hero-wrap {
             background: #07080C;
             border-bottom: 1px solid var(--og-border);
@@ -174,7 +177,6 @@
             text-transform: uppercase;
         }
 
-        /* SECTIONS */
         .section { max-width: 1220px; margin: 0 auto; padding: 3.8rem 1.5rem; }
         .sec-header { margin-bottom: 2.2rem; }
         .sec-header span {
@@ -217,6 +219,7 @@
         .theme-cyan { background: linear-gradient(135deg, #082924 0%, #101624 65%, #1D1538 100%); }
         .theme-purple { background: linear-gradient(135deg, #24103B 0%, #0E121E 65%, #1B1D36 100%); }
 
+        .banner-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .game-status {
             width: fit-content;
             padding: 4px 10px;
@@ -230,9 +233,25 @@
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: var(--og-amber);
         }
+        .rank-pill {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: rgba(0, 229, 255, 0.16);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            color: var(--og-cyan);
+        }
         .game-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
         .game-body h3 { font-size: 1.38rem; margin-bottom: 0.45rem; }
-        .game-body p { color: var(--og-muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
+        .game-body p { color: var(--og-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+        .stats-mini {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem;
+            font-size: 0.78rem; color: #CBD5E1; font-weight: 600;
+        }
         .compat-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
         .compat-tag {
             background: rgba(255, 255, 255, 0.06);
@@ -243,7 +262,7 @@
             font-size: 0.72rem;
             font-weight: 700;
         }
-        .game-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        .game-actions { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
 
         .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.35rem; }
         .tech-card {
@@ -255,7 +274,6 @@
         .tech-card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
         .tech-card p { font-size: 0.88rem; color: var(--og-muted); }
 
-        /* FULLSCREEN-READY PLAYABLE GAME MODAL */
         .player-modal {
             position: fixed;
             inset: 0;
@@ -316,7 +334,7 @@
 
     <header class="og-nav">
         <a href="omarya.html" class="og-logo">
-            <img id="navStudioLogo" src="omarya-logo.jpg" alt="Omarya Games" class="og-logo-img" onerror="this.style.opacity='0.2'">
+            <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="og-logo-img" onerror="this.style.opacity='0.2'">
             <div>
                 <div class="display-font" style="font-size:1.15rem; font-weight:900; line-height:1.1;">OMARYA GAMES</div>
                 <div class="sub-font" style="font-size:0.68rem; color:var(--og-muted);">A Hoknex Company</div>
@@ -330,10 +348,9 @@
         <a href="#games" class="btn-fire">Play Now 🎮</a>
     </header>
 
-    <!-- HERO BANNER -->
     <section class="og-hero-wrap">
         <div class="og-hero-banner-frame">
-            <img id="heroStudioBanner" src="omarya-hero-banner.jpg" alt="Omarya Games — A Hoknex Company" class="og-hero-banner-img" onerror="this.style.display='none'">
+            <img src="omarya-hero-banner.jpg.jpeg" alt="Omarya Games — A Hoknex Company" class="og-hero-banner-img" onerror="this.style.display='none'">
         </div>
         <div class="og-hero-bar">
             <div>
@@ -342,7 +359,7 @@
             </div>
             <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
                 <a href="#games" class="btn-fire">Explore Games 🔥</a>
-                <a href="omarya-admin.html" class="btn-ghost">Publish Release</a>
+                <a href="omarya-admin.html" class="btn-ghost">Studio Admin</a>
             </div>
         </div>
 
@@ -390,7 +407,6 @@
         </div>
     </section>
 
-    <!-- PLAYABLE GAME EMBED & FULLSCREEN MODAL -->
     <div id="omaryaPlayerModal" class="player-modal">
         <div class="player-bar">
             <div>
@@ -407,7 +423,7 @@
 
     <footer class="og-footer">
         <div class="parent-badge">
-            <img id="footerStudioLogo" src="omarya-logo.jpg" alt="Omarya" style="width:24px; height:24px; border-radius:6px; object-fit:cover;" onerror="this.style.display='none'">
+            <img src="omarya-logo.jpg.jpeg" alt="Omarya" style="width:24px; height:24px; border-radius:6px; object-fit:cover;" onerror="this.style.display='none'">
             <span><strong>Omarya Games</strong> &bull; <strong>A <a href="https://hoknex.com">Hoknex</a> Company</strong></span>
         </div>
         <p style="color:var(--og-muted); font-size:0.8rem;">
@@ -418,7 +434,6 @@
     </footer>
 
     <script>
-        // Set to your live backend URL (e.g. 'https://api.hoknex.com' or your standalone omarya-server Render URL)
         const API_URL = 'https://api.hoknex.com';
 
         const observer = new IntersectionObserver((entries) => {
@@ -427,6 +442,29 @@
             });
         }, { threshold: 0.1 });
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        function getPickedGameIds() {
+            try {
+                return new Set(JSON.parse(localStorage.getItem('omarya_picked_games') || '[]'));
+            } catch (_) {
+                return new Set();
+            }
+        }
+
+        function savePickedGameIds(set) {
+            try {
+                localStorage.setItem('omarya_picked_games', JSON.stringify(Array.from(set)));
+            } catch (_) {}
+        }
+
+        function trackGameEvent(gameId, eventType) {
+            if (!gameId || !eventType) return;
+            fetch(`${API_URL}/api/omarya/games/${gameId}/track`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ event: eventType })
+            }).catch(() => {});
+        }
 
         function renderGames(games) {
             const grid = document.getElementById('omaryaGamesGrid');
@@ -441,20 +479,32 @@
                 return;
             }
 
-            grid.innerHTML = games.map(g => {
+            const pickedSet = getPickedGameIds();
+
+            grid.innerHTML = games.map((g, idx) => {
                 const themeClass = g.bannerTheme === 'cyan' ? 'theme-cyan' : g.bannerTheme === 'purple' ? 'theme-purple' : 'theme-crimson';
                 const tags = (g.platforms || ['Desktop', 'Mobile Touch', 'Android']).map(p => `<span class="compat-tag">${p}</span>`).join('');
+                const views = Number(g.views || 0);
+                const plays = Number(g.plays || 0);
+                const choices = Number(g.userChoices || 0);
+                const rankNumber = idx + 1;
+                const isPicked = pickedSet.has(g._id);
+
                 const playAction = g.embedUrl
-                    ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play in Browser ▶</button>`
-                    : (g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-fire">Play / Download ▶</a>` : '');
+                    ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play in Browser ▶</button>`
+                    : (g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-fire" onclick="trackGameEvent('${g._id}', 'play')">Play / Download ▶</a>` : '');
                 const storeAction = g.playStoreUrl
-                    ? `<a href="${g.playStoreUrl}" target="_blank" rel="noopener" class="btn-ghost">Google Play 🤖</a>`
-                    : (g.embedUrl && g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-ghost">Download Build</a>` : '');
+                    ? `<a href="${g.playStoreUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Google Play 🤖</a>`
+                    : (g.embedUrl && g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Download Build</a>` : '');
+                const choiceAction = `<button type="button" id="choiceBtn-${g._id}" class="btn-ghost btn-choice ${isPicked ? 'active' : ''}" onclick="toggleUserChoice('${g._id}')">${isPicked ? '★ Picked' : '☆ Top Pick'} (<span id="choiceCount-${g._id}">${choices}</span>)</button>`;
 
                 return `
                     <article class="game-card">
                         <div class="game-banner ${themeClass}">
-                            <span class="game-status">${g.status || 'Live'}</span>
+                            <div class="banner-top-row">
+                                <span class="game-status">${g.status || 'Live'}</span>
+                                <span class="rank-pill">#${rankNumber} Rank</span>
+                            </div>
                             <div>
                                 <span class="sub-font" style="color:#FF7A94; font-size:0.78rem; font-weight:700;">${g.tagline || 'Omarya Games'}</span>
                                 <h3 class="display-font" style="font-size:1.65rem;">${g.title.toUpperCase()}</h3>
@@ -463,11 +513,17 @@
                         <div class="game-body">
                             <div>
                                 <p>${g.description}</p>
+                                <div class="stats-mini">
+                                    <span>👁️ ${views} Views</span>
+                                    <span>🎮 ${plays} Plays</span>
+                                    <span>⭐ ${choices} Choices</span>
+                                </div>
                                 <div class="compat-tags">${tags}</div>
                             </div>
                             <div class="game-actions">
                                 ${playAction}
                                 ${storeAction}
+                                ${choiceAction}
                             </div>
                         </div>
                     </article>
@@ -475,34 +531,49 @@
             }).join('');
         }
 
-        async function loadOmaryaStudio() {
-            try {
-                const [settingsRes, gamesRes] = await Promise.all([
-                    fetch(`${API_URL}/api/omarya/settings`),
-                    fetch(`${API_URL}/api/omarya/games`)
-                ]);
+        async function toggleUserChoice(gameId) {
+            const pickedSet = getPickedGameIds();
+            const alreadyPicked = pickedSet.has(gameId);
+            const delta = alreadyPicked ? -1 : 1;
 
-                if (settingsRes.ok) {
-                    const s = await settingsRes.json();
-                    if (s.heroBannerUrl) {
-                        const bannerEl = document.getElementById('heroStudioBanner');
-                        bannerEl.style.display = 'block';
-                        bannerEl.src = s.heroBannerUrl;
-                    }
-                    if (s.logoUrl) {
-                        const navLogo = document.getElementById('navStudioLogo');
-                        const footerLogo = document.getElementById('footerStudioLogo');
-                        navLogo.style.opacity = '1';
-                        navLogo.src = s.logoUrl;
-                        footerLogo.style.display = 'inline-block';
-                        footerLogo.src = s.logoUrl;
-                        document.getElementById('dynamicFavicon').href = s.logoUrl;
+            if (alreadyPicked) pickedSet.delete(gameId);
+            else pickedSet.add(gameId);
+            savePickedGameIds(pickedSet);
+
+            const btn = document.getElementById(`choiceBtn-${gameId}`);
+            const countSpan = document.getElementById(`choiceCount-${gameId}`);
+            const currentCount = Number(countSpan?.textContent || 0);
+            const nextCount = Math.max(0, currentCount + delta);
+
+            if (countSpan) countSpan.textContent = String(nextCount);
+            if (btn) {
+                btn.classList.toggle('active', !alreadyPicked);
+                btn.innerHTML = `${!alreadyPicked ? '★ Picked' : '☆ Top Pick'} (<span id="choiceCount-${gameId}">${nextCount}</span>)`;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/omarya/games/${gameId}/choice`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ delta })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data.userChoices === 'number' && document.getElementById(`choiceCount-${gameId}`)) {
+                        document.getElementById(`choiceCount-${gameId}`).textContent = String(data.userChoices);
                     }
                 }
+            } catch (_) {}
+        }
 
+        async function loadOmaryaStudio() {
+            try {
+                const gamesRes = await fetch(`${API_URL}/api/omarya/games`);
                 if (gamesRes.ok) {
                     const data = await gamesRes.json();
-                    renderGames(data.games || []);
+                    const games = data.games || [];
+                    renderGames(games);
+                    games.forEach(g => trackGameEvent(g._id, 'view'));
                 } else {
                     renderGames([]);
                 }
@@ -511,7 +582,8 @@
             }
         }
 
-        function launchEmbeddedGame(encodedTitle, encodedUrl) {
+        function launchEmbeddedGame(gameId, encodedTitle, encodedUrl) {
+            trackGameEvent(gameId, 'play');
             const title = decodeURIComponent(encodedTitle);
             const url = decodeURIComponent(encodedUrl);
             document.getElementById('playerGameTitle').textContent = title.toUpperCase();
