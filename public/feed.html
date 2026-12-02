@@ -10,7 +10,7 @@
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     
      
-  <script>
+   <script>
     (function bootHoknexFeedSession() {
         if (window.__hkxFeedSessionReady) return;
         window.__hkxFeedSessionReady = true;
@@ -22,21 +22,18 @@
         const localUser = localStorage.getItem('hoknex_user') || '';
         const activeUser = (localUser || cookieUser).trim();
 
-        // If not logged in or invalid string, go cleanly to index.html once
         if (!activeUser || activeUser === 'undefined' || activeUser === 'null') {
             localStorage.removeItem('hoknex_user');
             window.location.replace('index.html?logged_out=1');
             return;
         }
 
-        // Sync both storage and cookie so feed.html scripts always find the user
         localStorage.setItem('hoknex_user', activeUser);
         if (!cookieUser) {
             const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
             document.cookie = `hoknex_session_user=${encodeURIComponent(activeUser)}; max-age=${365 * 86400}; path=/; SameSite=Lax${secureFlag}`;
         }
 
-        // Keep mobile/browser Back button inside feed.html while logged in
         try {
             window.history.pushState({ hkxFeedLock: true }, '', window.location.href);
             window.addEventListener('popstate', function () {
@@ -48,7 +45,7 @@
         } catch (_) {}
     })();
 
-    function handleLogout() {
+    function executeHoknexLogout() {
         window.__hkxLoggingOut = true;
 
         try {
@@ -80,7 +77,14 @@
 
         window.location.replace('index.html?logged_out=1');
     }
-    window.hoknexLogout = handleLogout;
+
+    function handleLogout() {
+        executeHoknexLogout();
+    }
+
+    window.executeHoknexLogout = executeHoknexLogout;
+    window.handleLogout = executeHoknexLogout;
+    window.hoknexLogout = executeHoknexLogout;
 </script>
     
     <meta charset="UTF-8">
@@ -592,9 +596,9 @@
             </nav>
         </div>
         <div class="sidebar-footer">
-            <button type="button" onclick="handleLogout()" style="background: rgba(255, 107, 107, 0.14); color: var(--accent-coral); border: 1px solid rgba(255, 107, 107, 0.35); padding: 8px 12px; border-radius: 11px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 0.75rem; font-size: 0.8rem;">
-                🚪 Logout
-            </button>
+            <button type="button" onclick="executeHoknexLogout()" style="background: rgba(255, 107, 107, 0.14); color: var(--accent-coral); border: 1px solid rgba(255, 107, 107, 0.35); padding: 8px 12px; border-radius: 11px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 0.75rem; font-size: 0.8rem;">
+    🚪 Logout
+</button>
         </div>
     </aside>
 
