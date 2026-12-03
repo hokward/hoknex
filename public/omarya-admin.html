@@ -164,7 +164,7 @@
         <form class="auth-box" onsubmit="unlockAdminPortal(event)">
             <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="auth-logo" onerror="this.style.display='none'">
             <h2>OMARYA ADMIN LOCK</h2>
-            <p>Enter your admin password to upload games, media, and view live analytics.</p>
+            <p>Enter your admin password to publish games, media, and view live analytics.</p>
             <div class="field" style="margin-bottom:0.5rem;">
                 <label>Admin Password *</label>
                 <div class="pass-wrap" style="margin-bottom:0;">
@@ -183,7 +183,7 @@
                 <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="brand-logo" onerror="this.style.opacity='0.2'">
                 <div>
                     <h1>OMARYA GAMES • ADMIN PORTAL</h1>
-                    <p style="color:var(--muted); font-size:0.84rem;">Upload game files, logos, banners, screenshots &amp; trailers directly from your device</p>
+                    <p style="color:var(--muted); font-size:0.84rem;">Publish hosted Web games with logos, banners, screenshots &amp; trailers</p>
                 </div>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -213,7 +213,7 @@
 
         <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:1rem;">
-                <h2 id="gameFormHeading" style="font-size:1.15rem;">🚀 Upload &amp; Publish New Game to Omarya Games</h2>
+                <h2 id="gameFormHeading" style="font-size:1.15rem;">🚀 Publish Game to Omarya Games</h2>
                 <button type="button" id="cancelEditBtn" class="btn btn-ghost" style="display:none; padding:7px 12px; font-size:0.78rem;" onclick="resetGameForm()">Cancel Edit</button>
             </div>
             <form onsubmit="publishOmaryaGame(event)">
@@ -249,7 +249,7 @@
                     <textarea id="gameDesc" rows="3" placeholder="Describe controls, gameplay loop, mobile touch support, and boss battles..." required></textarea>
                 </div>
 
-                <label style="display:block; margin-bottom:8px;">Upload Media &amp; Game Build From Device</label>
+                <label style="display:block; margin-bottom:8px;">Upload Media &amp; Link Hosted Web Build</label>
                 <div class="upload-grid">
                     <div class="upload-tile">
                         <label>1. Game Logo (PNG/JPG)</label>
@@ -276,9 +276,9 @@
                     </div>
 
                     <div class="upload-tile game-build-tile">
-                        <label style="color:var(--cyan);">5. Godot Web Game (.ZIP) *</label>
-                        <div class="thumb-preview" id="previewZip" style="color:var(--cyan);">Select exported Godot Web .zip (must contain index.html)</div>
-                        <input type="file" id="gameZipFile" accept=".zip,application/zip" onchange="previewDeviceZip(this)">
+                        <label style="color:var(--cyan);">5. Hosted Web Game URL *</label>
+                        <div class="thumb-preview" id="previewHostedUrl" style="color:var(--cyan);">Paste your public Netlify game link</div>
+                        <input type="url" id="hostedGameUrlInput" placeholder="https://your-game.netlify.app/Index.html" oninput="previewHostedUrl(this)">
                     </div>
                 </div>
 
@@ -289,7 +289,7 @@
                     <label class="check-pill"><input type="checkbox" class="plat-check" value="Android" checked> 🤖 Android</label>
                 </div>
 
-                <button type="submit" id="pubBtn" class="btn" style="width:100%; padding:13px;">Upload Files &amp; Publish Game on Omarya Games 🔥</button>
+                <button type="submit" id="pubBtn" class="btn" style="width:100%; padding:13px;">Publish Game on Omarya Games 🔥</button>
                 <p id="pubMsg" style="margin-top:10px; font-size:0.86rem; font-weight:700; white-space:pre-line;"></p>
             </form>
         </div>
@@ -374,27 +374,12 @@
             }
         }
 
-        function previewDeviceZip(input) {
-            const box = document.getElementById('previewZip');
-            const msg = document.getElementById('pubMsg');
-            const file = input.files?.[0];
-            if (!file || !box) return;
-
-            if (file.size === 0) {
-                box.style.color = '#FF2A54';
-                box.textContent = `❌ ${file.name} is 0 bytes (empty). Close Godot/Explorer and zip the exported Web files cleanly.`;
-                input.value = '';
-                if (msg) {
-                    msg.style.color = '#FF2A54';
-                    msg.textContent = `❌ Selected file "${file.name}" is 0 bytes (empty) and cannot be uploaded.`;
-                }
-                return;
-            }
-
-            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        function previewHostedUrl(input) {
+            const box = document.getElementById('previewHostedUrl');
+            if (!box) return;
+            const val = (input.value || '').trim();
             box.style.color = '#00E5FF';
-            box.textContent = `📦 ${file.name} (${sizeMb} MB) ready to host`;
-            if (msg && msg.textContent.includes('0 bytes')) msg.textContent = '';
+            box.textContent = val ? `🌐 Ready: ${val}` : 'Paste your public Netlify game link';
         }
 
         function getSelectedPlatforms() {
@@ -411,8 +396,8 @@
 
         function resetGameForm() {
             document.getElementById('editingGameId').value = '';
-            document.getElementById('gameFormHeading').textContent = '🚀 Upload & Publish New Game to Omarya Games';
-            document.getElementById('pubBtn').textContent = 'Upload Files & Publish Game on Omarya Games 🔥';
+            document.getElementById('gameFormHeading').textContent = '🚀 Publish Game to Omarya Games';
+            document.getElementById('pubBtn').textContent = 'Publish Game on Omarya Games 🔥';
             document.getElementById('cancelEditBtn').style.display = 'none';
             document.getElementById('gameTitle').value = '';
             document.getElementById('gameTagline').value = '';
@@ -423,14 +408,14 @@
             document.getElementById('bannerFile').value = '';
             document.getElementById('screenshotFile').value = '';
             document.getElementById('videoFile').value = '';
-            document.getElementById('gameZipFile').value = '';
+            document.getElementById('hostedGameUrlInput').value = '';
             document.getElementById('previewLogo').textContent = 'No logo selected';
             document.getElementById('previewBanner').textContent = 'No banner selected';
             document.getElementById('previewShot').textContent = 'No screenshot selected';
             document.getElementById('previewVideo').textContent = 'No video selected';
-            const zipPreview = document.getElementById('previewZip');
-            zipPreview.style.color = '#00E5FF';
-            zipPreview.textContent = 'Select exported Godot Web .zip (must contain index.html)';
+            const urlPreview = document.getElementById('previewHostedUrl');
+            urlPreview.style.color = '#00E5FF';
+            urlPreview.textContent = 'Paste your public Netlify game link';
             setSelectedPlatforms(['Desktop', 'Mobile Touch', 'Android']);
         }
 
@@ -439,19 +424,20 @@
             if (!g) return;
             document.getElementById('editingGameId').value = g._id;
             document.getElementById('gameFormHeading').textContent = `✏️ Editing Game: ${g.title}`;
-            document.getElementById('pubBtn').textContent = 'Save Game & Upload Any New Files 💾';
+            document.getElementById('pubBtn').textContent = 'Save Changes on Omarya Games 💾';
             document.getElementById('cancelEditBtn').style.display = 'inline-flex';
             document.getElementById('gameTitle').value = g.title || '';
             document.getElementById('gameTagline').value = g.tagline || '';
             document.getElementById('gameStatus').value = g.status || 'Live • v1.0';
             document.getElementById('gameTheme').value = g.bannerTheme || 'crimson';
             document.getElementById('gameDesc').value = g.description || '';
+            document.getElementById('hostedGameUrlInput').value = g.hostedGameUrl || '';
 
             document.getElementById('previewLogo').innerHTML = g.gameLogoUrl ? `<img src="${g.gameLogoUrl}" alt="Logo">` : 'No logo uploaded';
             document.getElementById('previewBanner').innerHTML = g.bannerImageUrl ? `<img src="${g.bannerImageUrl}" alt="Banner">` : 'No banner uploaded';
             document.getElementById('previewShot').innerHTML = g.screenshotUrl ? `<img src="${g.screenshotUrl}" alt="Shot">` : 'No screenshot uploaded';
             document.getElementById('previewVideo').innerHTML = g.videoUrl ? `<video src="${g.videoUrl}" muted playsinline></video>` : 'No video uploaded';
-            document.getElementById('previewZip').textContent = g.hostedGameUrl ? '✅ Web build hosted on Omarya (pick new .zip to replace)' : 'Select exported Godot Web .zip';
+            document.getElementById('previewHostedUrl').textContent = g.hostedGameUrl ? `🌐 ${g.hostedGameUrl}` : 'Paste your public Netlify game link';
 
             setSelectedPlatforms(g.platforms);
             document.getElementById('gameFormHeading').scrollIntoView({ behavior: 'smooth' });
@@ -476,7 +462,7 @@
                 updateSummaryKPIs(cachedGames);
 
                 if (!cachedGames.length) {
-                    box.innerHTML = 'No games published yet. Upload your first game above.';
+                    box.innerHTML = 'No games published yet. Publish your first game above.';
                     return;
                 }
 
@@ -500,7 +486,7 @@
                                         📈 Score: <strong>${perfScore}</strong>
                                     </div>
                                     <div style="color:#94A0B8; font-size:0.76rem; margin-top:2px;">
-                                        ${g.hostedGameUrl ? '✅ Hosted Directly on Omarya' : '⚠️ No .zip Game Build Uploaded'} •
+                                        ${g.hostedGameUrl ? `✅ Hosted URL: ${g.hostedGameUrl}` : '⚠️ No Hosted Game URL Set'} •
                                         ${g.screenshotUrl ? '📸 Shot' : ''} ${g.videoUrl ? '• 🎬 Trailer' : ''}
                                     </div>
                                 </div>
@@ -541,16 +527,10 @@
                 return;
             }
 
-            const zipFile = document.getElementById('gameZipFile').files?.[0];
-            if (!editId && !zipFile) {
+            const hostedUrl = document.getElementById('hostedGameUrlInput').value.trim();
+            if (!editId && !hostedUrl) {
                 msg.style.color = '#FF2A54';
-                msg.textContent = 'Please select your exported Godot Web .zip file so players can play directly on Omarya Games.';
-                return;
-            }
-
-            if (zipFile && zipFile.size === 0) {
-                msg.style.color = '#FF2A54';
-                msg.textContent = `❌ "${zipFile.name}" is 0 bytes (empty). Close Godot/Explorer, zip the exported Web files cleanly, and select it again.`;
+                msg.textContent = 'Please paste your public hosted Web game URL (for example your Netlify game link) so players can play on Omarya Games.';
                 return;
             }
 
@@ -560,6 +540,7 @@
             formData.append('status', document.getElementById('gameStatus').value.trim() || 'Live • v1.0');
             formData.append('bannerTheme', document.getElementById('gameTheme').value);
             formData.append('description', document.getElementById('gameDesc').value.trim());
+            formData.append('hostedGameUrl', hostedUrl);
             formData.append('platforms', JSON.stringify(getSelectedPlatforms()));
 
             const logoFile = document.getElementById('gameLogoFile').files?.[0];
@@ -571,12 +552,11 @@
             if (bannerFile) formData.append('bannerFile', bannerFile);
             if (shotFile) formData.append('screenshotFile', shotFile);
             if (videoFile) formData.append('videoFile', videoFile);
-            if (zipFile) formData.append('gameZipFile', zipFile);
 
             btn.disabled = true;
-            btn.textContent = 'Uploading & Extracting Build...';
+            btn.textContent = 'Publishing to Omarya Games...';
             msg.style.color = '#FFB800';
-            msg.textContent = 'Uploading files to Omarya Games server...';
+            msg.textContent = 'Saving game & media to Omarya Games...';
 
             try {
                 const url = editId ? `${API_URL}/api/omarya/games/${editId}` : `${API_URL}/api/omarya/games`;
@@ -590,20 +570,20 @@
                 if (res.ok) {
                     const data = await res.json().catch(() => ({}));
                     msg.style.color = '#00E5FF';
-                    msg.textContent = data.message || (editId ? '✅ Game & files updated live!' : '✅ Game uploaded & live inside Omarya Games!');
+                    msg.textContent = data.message || (editId ? '✅ Game & media updated live!' : '✅ Game published & live inside Omarya Games!');
                     resetGameForm();
                     loadAdminData();
                 } else {
                     const backendError = await extractBackendError(res);
                     msg.style.color = '#FF2A54';
-                    msg.textContent = `❌ Upload failed: ${backendError}`;
+                    msg.textContent = `❌ Publish failed: ${backendError}`;
                 }
             } catch (err) {
                 msg.style.color = '#FF2A54';
-                msg.textContent = `❌ Network error uploading files to backend: ${err?.message || 'Unable to reach server.'}`;
+                msg.textContent = `❌ Network error reaching backend: ${err?.message || 'Unable to reach server.'}`;
             } finally {
                 btn.disabled = false;
-                btn.textContent = editId ? 'Save Game & Upload Any New Files 💾' : 'Upload Files & Publish Game on Omarya Games 🔥';
+                btn.textContent = editId ? 'Save Changes on Omarya Games 💾' : 'Publish Game on Omarya Games 🔥';
             }
         }
 
@@ -613,7 +593,7 @@
                 lockAdminPortal();
                 return;
             }
-            if (!confirm('Remove this game and its hosted files from Omarya Games?')) return;
+            if (!confirm('Remove this game from Omarya Games?')) return;
 
             const res = await fetch(`${API_URL}/api/omarya/games/${id}`, {
                 method: 'DELETE',
