@@ -4310,6 +4310,9 @@ const omaryaGameSchema = new mongoose.Schema({
     tagline: { type: String, default: 'Action Arcade', trim: true },
     status: { type: String, default: 'Live • v1.0', trim: true },
     description: { type: String, required: true, trim: true },
+    bannerImageUrl: { type: String, default: '', trim: true },
+    screenshotUrl: { type: String, default: '', trim: true },
+    videoUrl: { type: String, default: '', trim: true },
     embedUrl: { type: String, default: '', trim: true },
     itchPageUrl: { type: String, default: '', trim: true },
     playStoreUrl: { type: String, default: '', trim: true },
@@ -4361,14 +4364,12 @@ function computeOmaryaRankPayload(games) {
     }));
 }
 
-// Admin password check endpoint
 app.post('/api/omarya/admin/verify', (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
     res.json({ ok: true });
 });
 
-// Public: Fetch all published Omarya Games sorted by performance rank
 app.get('/api/omarya/games', async (req, res) => {
     try {
         const rawGames = await OmaryaGame.find().sort({ createdAt: -1 });
@@ -4379,7 +4380,6 @@ app.get('/api/omarya/games', async (req, res) => {
     }
 });
 
-// Public: Track game view or play event
 app.post('/api/omarya/games/:id/track', async (req, res) => {
     if (!isValidOmaryaObjectId(req.params.id)) {
         return res.status(400).json({ error: 'Invalid game ID.' });
@@ -4398,7 +4398,6 @@ app.post('/api/omarya/games/:id/track', async (req, res) => {
     }
 });
 
-// Public: Toggle / record user choice (top pick / like)
 app.post('/api/omarya/games/:id/choice', async (req, res) => {
     if (!isValidOmaryaObjectId(req.params.id)) {
         return res.status(400).json({ error: 'Invalid game ID.' });
@@ -4425,12 +4424,11 @@ app.post('/api/omarya/games/:id/choice', async (req, res) => {
     }
 });
 
-// Admin: Publish a new game to Omarya Games
 app.post('/api/omarya/games', async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
 
-    const { title, tagline, status, description, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
+    const { title, tagline, status, description, bannerImageUrl, screenshotUrl, videoUrl, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
     if (!title || !description) {
         return res.status(400).json({ error: 'Game title and description are required.' });
     }
@@ -4441,6 +4439,9 @@ app.post('/api/omarya/games', async (req, res) => {
             tagline: (tagline || 'Action Arcade').trim(),
             status: (status || 'Live • v1.0').trim(),
             description: description.trim(),
+            bannerImageUrl: (bannerImageUrl || '').trim(),
+            screenshotUrl: (screenshotUrl || '').trim(),
+            videoUrl: (videoUrl || '').trim(),
             embedUrl: (embedUrl || '').trim(),
             itchPageUrl: (itchPageUrl || '').trim(),
             playStoreUrl: (playStoreUrl || '').trim(),
@@ -4454,7 +4455,6 @@ app.post('/api/omarya/games', async (req, res) => {
     }
 });
 
-// Admin: Update an existing game in Omarya Games
 app.put('/api/omarya/games/:id', async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
@@ -4463,7 +4463,7 @@ app.put('/api/omarya/games/:id', async (req, res) => {
         return res.status(400).json({ error: 'Invalid game ID.' });
     }
 
-    const { title, tagline, status, description, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
+    const { title, tagline, status, description, bannerImageUrl, screenshotUrl, videoUrl, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
     if (!title || !description) {
         return res.status(400).json({ error: 'Game title and description are required.' });
     }
@@ -4476,6 +4476,9 @@ app.put('/api/omarya/games/:id', async (req, res) => {
                 tagline: (tagline || 'Action Arcade').trim(),
                 status: (status || 'Live • v1.0').trim(),
                 description: description.trim(),
+                bannerImageUrl: (bannerImageUrl || '').trim(),
+                screenshotUrl: (screenshotUrl || '').trim(),
+                videoUrl: (videoUrl || '').trim(),
                 embedUrl: (embedUrl || '').trim(),
                 itchPageUrl: (itchPageUrl || '').trim(),
                 playStoreUrl: (playStoreUrl || '').trim(),
@@ -4494,7 +4497,6 @@ app.put('/api/omarya/games/:id', async (req, res) => {
     }
 });
 
-// Admin: Delete a game from Omarya Games
 app.delete('/api/omarya/games/:id', async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
