@@ -421,7 +421,6 @@
         .tech-card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
         .tech-card p { font-size: 0.88rem; color: var(--og-muted); }
 
-        /* BRANDED OMARYA GAMES PLAYER MODAL */
         .player-modal {
             position: fixed;
             inset: 0;
@@ -646,7 +645,6 @@
         </div>
     </section>
 
-    <!-- BRANDED OMARYA GAMES PLAYER FRAME -->
     <div id="omaryaPlayerModal" class="player-modal">
         <div class="player-shell">
             <div class="player-bar">
@@ -680,7 +678,6 @@
 
     <script>
         const API_URL = 'https://api.hoknex.com';
-        const LOCAL_GAMES_KEY = 'omarya_local_games_v1';
 
         let allRankedGames = [];
         let activePlatformFilter = 'ALL';
@@ -707,25 +704,13 @@
             } catch (_) {}
         }
 
-        function readLocalGames() {
-            try {
-                const raw = localStorage.getItem(LOCAL_GAMES_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
-            } catch (_) {
-                return [];
-            }
-        }
-
         function trackGameEvent(gameId, eventType) {
             if (!gameId || !eventType) return;
-            if (!String(gameId).startsWith('local_')) {
-                fetch(`${API_URL}/api/omarya/games/${gameId}/track`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ event: eventType })
-                }).catch(() => {});
-            }
+            fetch(`${API_URL}/api/omarya/games/${gameId}/track`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ event: eventType })
+            }).catch(() => {});
         }
 
         function rankGames(games) {
@@ -927,21 +912,19 @@
                 String(item._id) === String(gameId) ? { ...item, userChoices: nextCount } : item
             );
 
-            if (!String(gameId).startsWith('local_')) {
-                try {
-                    const res = await fetch(`${API_URL}/api/omarya/games/${gameId}/choice`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ delta })
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (typeof data.userChoices === 'number' && document.getElementById(`choiceCount-${gameId}`)) {
-                            document.getElementById(`choiceCount-${gameId}`).textContent = String(data.userChoices);
-                        }
+            try {
+                const res = await fetch(`${API_URL}/api/omarya/games/${gameId}/choice`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ delta })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data.userChoices === 'number' && document.getElementById(`choiceCount-${gameId}`)) {
+                        document.getElementById(`choiceCount-${gameId}`).textContent = String(data.userChoices);
                     }
-                } catch (_) {}
-            }
+                }
+            } catch (_) {}
         }
 
         async function loadOmaryaStudio() {
@@ -954,13 +937,7 @@
                 }
             } catch (_) {}
 
-            const localGames = readLocalGames();
-            const mergedMap = new Map();
-            [...serverGames, ...localGames].forEach(item => {
-                if (item && item._id) mergedMap.set(String(item._id), item);
-            });
-
-            allRankedGames = rankGames(Array.from(mergedMap.values()));
+            allRankedGames = rankGames(serverGames);
             renderSpotlight(allRankedGames);
             renderTopCharts(allRankedGames);
             applyCatalogFilters();
@@ -972,7 +949,6 @@
             const title = decodeURIComponent(encodedTitle);
             const url = decodeURIComponent(encodedUrl);
 
-            // Regular *.itch.io/<slug> pages refuse iframe connections; open them cleanly in a new tab
             const isBlockedItchPage = /^https?:\/\/[^/]*itch\.io\/[^/]+\/?$/i.test(url) && !/\/embed(-upload)?\//i.test(url);
             if (isBlockedItchPage) {
                 window.open(url, '_blank', 'noopener,noreferrer');
