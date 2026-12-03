@@ -4303,21 +4303,55 @@ app.post('/api/reset-password', async (req, res) => {
 
 
 // ==========================================
-// OMARYA GAMES STUDIO CATALOG & PERFORMANCE API
+// OMARYA GAMES STUDIO — DIRECT DEVICE UPLOADS & HOSTED WEB BUILDS
 // ==========================================
+const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
+const AdmZip = require('adm-zip');
+
+const OMARYA_UPLOAD_ROOT = path.join(__dirname, 'uploads', 'omarya');
+const OMARYA_MEDIA_DIR = path.join(OMARYA_UPLOAD_ROOT, 'media');
+const OMARYA_BUILDS_DIR = path.join(OMARYA_UPLOAD_ROOT, 'builds');
+
+fs.mkdirSync(OMARYA_MEDIA_DIR, { recursive: true });
+fs.mkdirSync(OMARYA_BUILDS_DIR, { recursive: true });
+
+// Serve uploaded logos, banners, screenshots, videos, and hosted Godot HTML5 builds
+// Includes COOP/COEP headers so Godot 4 WebAssembly (.wasm / SharedArrayBuffer) runs in any browser
+app.use('/omarya-assets', (req, res, next) => {
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+    next();
+}, express.static(OMARYA_UPLOAD_ROOT));
+
+const omaryaStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, OMARYA_MEDIA_DIR),
+    filename: (req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase() || '.bin';
+        const safeName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+        cb(null, safeName);
+    }
+});
+
+const omaryaUpload = multer({
+    storage: omaryaStorage,
+    limits: { fileSize: 150 * 1024 * 1024 } // Up to 150 MB per file (supports Godot HTML5 .zip & MP4 trailers)
+});
+
 const omaryaGameSchema = new mongoose.Schema({
     title: { type: String, required: true, trim: true },
     tagline: { type: String, default: 'Action Arcade', trim: true },
     status: { type: String, default: 'Live • v1.0', trim: true },
     description: { type: String, required: true, trim: true },
+    gameLogoUrl: { type: String, default: '', trim: true },
     bannerImageUrl: { type: String, default: '', trim: true },
     screenshotUrl: { type: String, default: '', trim: true },
     videoUrl: { type: String, default: '', trim: true },
-    embedUrl: { type: String, default: '', trim: true },
-    itchPageUrl: { type: String, default: '', trim: true },
-    playStoreUrl: { type: String, default: '', trim: true },
+    hostedGameUrl: { type: String, default: '', trim: true },
     bannerTheme: { type: String, enum: ['crimson', 'cyan', 'purple'], default: 'crimson' },
-    platforms: { type: [String], default: ['Desktop', 'Mobile Touch', 'Google Play'] },
+    platforms: { type: [String], default: ['Desktop', 'Mobile Touch', 'Android'] },
     featured: { type: Boolean, default: true },
     views: { type: Number, default: 0 },
     plays: { type: Number, default: 0 },
@@ -4338,6 +4372,48 @@ function verifyOmaryaAdminKey(req) {
         return { ok: false, status: 401, error: 'Unauthorized admin key.' };
     }
     return { ok: true };
+}
+
+function getPublicBaseUrl(req) {
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    return `${proto}://${req.get('host')}`;
+}
+
+function findEntryHtml(dirPath, baseDir = dirPath) {
+    const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+    // Prefer root index.html first
+    const rootIndex = entries.find(e => e.isFile() && e.name.toLowerCase() === 'index.html');
+    if (rootIndex) {
+        return path.relative(baseDir, path.join(dirPath, rootIndex.name)).replace(/\\/g, '/');
+    }
+    // Otherwise check one nested folder level (common when zipping a folder)
+    for (const entry of entries) {
+        if (entry.isDirectory()) {
+            const nested = findEntryHtml(path.join(dirPath, entry.name), baseDir);
+            if (nested) return nested;
+        }
+    }
+    const anyHtml = entries.find(e => e.isFile() && e.name.toLowerCase().endsWith('.html'));
+    if (anyHtml) {
+        return path.relative(baseDir, path.join(dirPath, anyHtml.name)).replace(/\\/g, '/');
+    }
+    return '';
+}
+
+function extractGodotZipBuild(zipFilePath, buildId, baseUrl) {
+    const targetDir = path.join(OMARYA_BUILDS_DIR, buildId);
+    fs.rmSync(targetDir, { recursive: true, force: true });
+    fs.mkdirSync(targetDir, { recursive: true });
+
+    const zip = new AdmZip(zipFilePath);
+    zip.extractAllTo(targetDir, true);
+    fs.unlinkSync(zipFilePath);
+
+    const entryRelative = findEntryHtml(targetDir);
+    if (!entryRelative) {
+        throw new Error('No index.html found inside the uploaded game ZIP. Export your Godot Web build with index.html and zip the files.');
+    }
+    return `${baseUrl}/omarya-assets/builds/${buildId}/${entryRelative}`;
 }
 
 function computeOmaryaRankPayload(games) {
@@ -4381,9 +4457,7 @@ app.get('/api/omarya/games', async (req, res) => {
 });
 
 app.post('/api/omarya/games/:id/track', async (req, res) => {
-    if (!isValidOmaryaObjectId(req.params.id)) {
-        return res.status(400).json({ error: 'Invalid game ID.' });
-    }
+    if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
     const eventType = req.body?.event === 'play' ? 'plays' : 'views';
     try {
         const updated = await OmaryaGame.findByIdAndUpdate(
@@ -4399,22 +4473,12 @@ app.post('/api/omarya/games/:id/track', async (req, res) => {
 });
 
 app.post('/api/omarya/games/:id/choice', async (req, res) => {
-    if (!isValidOmaryaObjectId(req.params.id)) {
-        return res.status(400).json({ error: 'Invalid game ID.' });
-    }
+    if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
     const delta = Number(req.body?.delta) === -1 ? -1 : 1;
     try {
         const updated = await OmaryaGame.findByIdAndUpdate(
             req.params.id,
-            [
-                {
-                    $set: {
-                        userChoices: {
-                            $max: [0, { $add: [{ $ifNull: ['$userChoices', 0] }, delta] }]
-                        }
-                    }
-                }
-            ],
+            [{ $set: { userChoices: { $max: [0, { $add: [{ $ifNull: ['$userChoices', 0] }, delta] }] } } }],
             { new: true }
         );
         if (!updated) return res.status(404).json({ error: 'Game not found.' });
@@ -4424,92 +4488,134 @@ app.post('/api/omarya/games/:id/choice', async (req, res) => {
     }
 });
 
-app.post('/api/omarya/games', async (req, res) => {
+const omaryaUploadFields = omaryaUpload.fields([
+    { name: 'gameLogoFile', maxCount: 1 },
+    { name: 'bannerFile', maxCount: 1 },
+    { name: 'screenshotFile', maxCount: 1 },
+    { name: 'videoFile', maxCount: 1 },
+    { name: 'gameZipFile', maxCount: 1 }
+]);
+
+// Admin: Publish a new game directly from device files
+app.post('/api/omarya/games', omaryaUploadFields, async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
 
-    const { title, tagline, status, description, bannerImageUrl, screenshotUrl, videoUrl, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
+    const { title, tagline, status, description, bannerTheme, platforms } = req.body;
     if (!title || !description) {
         return res.status(400).json({ error: 'Game title and description are required.' });
     }
 
     try {
+        const baseUrl = getPublicBaseUrl(req);
+        const files = req.files || {};
+        const buildId = `game-${Date.now()}`;
+
+        const gameLogoUrl = files.gameLogoFile?.[0]
+            ? `${baseUrl}/omarya-assets/media/${files.gameLogoFile[0].filename}`
+            : '';
+        const bannerImageUrl = files.bannerFile?.[0]
+            ? `${baseUrl}/omarya-assets/media/${files.bannerFile[0].filename}`
+            : '';
+        const screenshotUrl = files.screenshotFile?.[0]
+            ? `${baseUrl}/omarya-assets/media/${files.screenshotFile[0].filename}`
+            : '';
+        const videoUrl = files.videoFile?.[0]
+            ? `${baseUrl}/omarya-assets/media/${files.videoFile[0].filename}`
+            : '';
+
+        let hostedGameUrl = '';
+        if (files.gameZipFile?.[0]) {
+            hostedGameUrl = extractGodotZipBuild(files.gameZipFile[0].path, buildId, baseUrl);
+        }
+
+        let parsedPlatforms = ['Desktop', 'Mobile Touch', 'Android'];
+        if (typeof platforms === 'string' && platforms.trim()) {
+            try {
+                const arr = JSON.parse(platforms);
+                if (Array.isArray(arr) && arr.length) parsedPlatforms = arr;
+            } catch (_) {}
+        }
+
         const game = await OmaryaGame.create({
             title: title.trim(),
             tagline: (tagline || 'Action Arcade').trim(),
             status: (status || 'Live • v1.0').trim(),
             description: description.trim(),
-            bannerImageUrl: (bannerImageUrl || '').trim(),
-            screenshotUrl: (screenshotUrl || '').trim(),
-            videoUrl: (videoUrl || '').trim(),
-            embedUrl: (embedUrl || '').trim(),
-            itchPageUrl: (itchPageUrl || '').trim(),
-            playStoreUrl: (playStoreUrl || '').trim(),
+            gameLogoUrl,
+            bannerImageUrl,
+            screenshotUrl,
+            videoUrl,
+            hostedGameUrl,
             bannerTheme: ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson',
-            platforms: Array.isArray(platforms) && platforms.length ? platforms : ['Desktop', 'Mobile Touch', 'Google Play'],
-            featured: typeof featured === 'boolean' ? featured : true
+            platforms: parsedPlatforms,
+            featured: true
         });
-        res.status(201).json({ message: 'Game published to Omarya Games!', game });
+
+        res.status(201).json({ message: 'Game & files published live on Omarya Games!', game });
     } catch (err) {
-        res.status(500).json({ error: 'Failed to save game.' });
+        res.status(500).json({ error: err.message || 'Failed to publish game.' });
     }
 });
 
-app.put('/api/omarya/games/:id', async (req, res) => {
+// Admin: Update an existing game & replace any newly selected device files
+app.put('/api/omarya/games/:id', omaryaUploadFields, async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+    if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
 
-    if (!isValidOmaryaObjectId(req.params.id)) {
-        return res.status(400).json({ error: 'Invalid game ID.' });
-    }
-
-    const { title, tagline, status, description, bannerImageUrl, screenshotUrl, videoUrl, embedUrl, itchPageUrl, playStoreUrl, bannerTheme, platforms, featured } = req.body;
+    const { title, tagline, status, description, bannerTheme, platforms } = req.body;
     if (!title || !description) {
         return res.status(400).json({ error: 'Game title and description are required.' });
     }
 
     try {
-        const updated = await OmaryaGame.findByIdAndUpdate(
-            req.params.id,
-            {
-                title: title.trim(),
-                tagline: (tagline || 'Action Arcade').trim(),
-                status: (status || 'Live • v1.0').trim(),
-                description: description.trim(),
-                bannerImageUrl: (bannerImageUrl || '').trim(),
-                screenshotUrl: (screenshotUrl || '').trim(),
-                videoUrl: (videoUrl || '').trim(),
-                embedUrl: (embedUrl || '').trim(),
-                itchPageUrl: (itchPageUrl || '').trim(),
-                playStoreUrl: (playStoreUrl || '').trim(),
-                bannerTheme: ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson',
-                platforms: Array.isArray(platforms) && platforms.length ? platforms : ['Desktop', 'Mobile Touch', 'Google Play'],
-                ...(typeof featured === 'boolean' ? { featured } : {})
-            },
-            { new: true, runValidators: true }
-        );
-        if (!updated) {
-            return res.status(404).json({ error: 'Game not found.' });
+        const existing = await OmaryaGame.findById(req.params.id);
+        if (!existing) return res.status(404).json({ error: 'Game not found.' });
+
+        const baseUrl = getPublicBaseUrl(req);
+        const files = req.files || {};
+
+        let parsedPlatforms = existing.platforms;
+        if (typeof platforms === 'string' && platforms.trim()) {
+            try {
+                const arr = JSON.parse(platforms);
+                if (Array.isArray(arr) && arr.length) parsedPlatforms = arr;
+            } catch (_) {}
         }
-        res.json({ message: 'Game updated!', game: updated });
+
+        existing.title = title.trim();
+        existing.tagline = (tagline || 'Action Arcade').trim();
+        existing.status = (status || 'Live • v1.0').trim();
+        existing.description = description.trim();
+        existing.bannerTheme = ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson';
+        existing.platforms = parsedPlatforms;
+
+        if (files.gameLogoFile?.[0]) existing.gameLogoUrl = `${baseUrl}/omarya-assets/media/${files.gameLogoFile[0].filename}`;
+        if (files.bannerFile?.[0]) existing.bannerImageUrl = `${baseUrl}/omarya-assets/media/${files.bannerFile[0].filename}`;
+        if (files.screenshotFile?.[0]) existing.screenshotUrl = `${baseUrl}/omarya-assets/media/${files.screenshotFile[0].filename}`;
+        if (files.videoFile?.[0]) existing.videoUrl = `${baseUrl}/omarya-assets/media/${files.videoFile[0].filename}`;
+        if (files.gameZipFile?.[0]) {
+            existing.hostedGameUrl = extractGodotZipBuild(files.gameZipFile[0].path, `game-${existing._id}`, baseUrl);
+        }
+
+        await existing.save();
+        res.json({ message: 'Game updated live!', game: existing });
     } catch (err) {
-        res.status(500).json({ error: 'Failed to update game.' });
+        res.status(500).json({ error: err.message || 'Failed to update game.' });
     }
 });
 
+// Admin: Delete a game from Omarya Games
 app.delete('/api/omarya/games/:id', async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
-
-    if (!isValidOmaryaObjectId(req.params.id)) {
-        return res.status(400).json({ error: 'Invalid game ID.' });
-    }
+    if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
 
     try {
         const deleted = await OmaryaGame.findByIdAndDelete(req.params.id);
-        if (!deleted) {
-            return res.status(404).json({ error: 'Game not found.' });
-        }
+        if (!deleted) return res.status(404).json({ error: 'Game not found.' });
+        fs.rmSync(path.join(OMARYA_BUILDS_DIR, `game-${req.params.id}`), { recursive: true, force: true });
         res.json({ message: 'Game removed from catalog.' });
     } catch (err) {
         res.status(500).json({ error: 'Failed to delete game.' });
