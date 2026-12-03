@@ -4307,15 +4307,7 @@ app.post('/api/reset-password', async (req, res) => {
 // ==========================================
 const path = require('path');
 const fs = require('fs');
-const { execFileSync } = require('child_process');
 const multer = require('multer');
-
-let AdmZip = null;
-try {
-    AdmZip = require('adm-zip');
-} catch (_) {
-    AdmZip = null;
-}
 
 const OMARYA_UPLOAD_ROOT = path.join(__dirname, 'uploads', 'omarya');
 const OMARYA_MEDIA_DIR = path.join(OMARYA_UPLOAD_ROOT, 'media');
@@ -4324,7 +4316,7 @@ const OMARYA_BUILDS_DIR = path.join(OMARYA_UPLOAD_ROOT, 'builds');
 fs.mkdirSync(OMARYA_MEDIA_DIR, { recursive: true });
 fs.mkdirSync(OMARYA_BUILDS_DIR, { recursive: true });
 
-// Serve uploaded logos, banners, screenshots, videos, and hosted Godot HTML5 builds
+// Serve uploaded logos, banners, screenshots, and trailer videos
 app.use('/omarya-assets', (req, res, next) => {
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -4343,7 +4335,7 @@ const omaryaStorage = multer.diskStorage({
 
 const omaryaUpload = multer({
     storage: omaryaStorage,
-    limits: { fileSize: 200 * 1024 * 1024 } // Up to 200 MB per file
+    limits: { fileSize: 150 * 1024 * 1024 } // Up to 150 MB per media file
 });
 
 const omaryaGameSchema = new mongoose.Schema({
@@ -4398,76 +4390,14 @@ function cleanupUploadedFiles(filesObj) {
     });
 }
 
-function findEntryHtml(dirPath, baseDir = dirPath) {
-    const entries = fs.readdirSync(dirPath, { withFileTypes: true });
-    const rootIndex = entries.find(e => e.isFile() && e.name.toLowerCase() === 'index.html');
-    if (rootIndex) {
-        return path.relative(baseDir, path.join(dirPath, rootIndex.name)).replace(/\\/g, '/');
+function normalizeHostedGameUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+    if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
+        return trimmed;
     }
-    for (const entry of entries) {
-        if (entry.isDirectory()) {
-            const nested = findEntryHtml(path.join(dirPath, entry.name), baseDir);
-            if (nested) return nested;
-        }
-    }
-    const anyHtml = entries.find(e => e.isFile() && e.name.toLowerCase().endsWith('.html'));
-    if (anyHtml) {
-        return path.relative(baseDir, path.join(dirPath, anyHtml.name)).replace(/\\/g, '/');
-    }
-    return '';
-}
-
-function extractGodotZipBuild(zipFilePath, buildId, baseUrl) {
-    const stat = fs.existsSync(zipFilePath) ? fs.statSync(zipFilePath) : null;
-    if (!stat || stat.size === 0) {
-        if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
-        throw new Error('Uploaded .zip build is 0 bytes (empty). Close Godot/Explorer, zip the exported Web files cleanly, and re-upload.');
-    }
-
-    const targetDir = path.join(OMARYA_BUILDS_DIR, buildId);
-    fs.rmSync(targetDir, { recursive: true, force: true });
-    fs.mkdirSync(targetDir, { recursive: true });
-
-    let extracted = false;
-
-    // 1. Try native OS unzip first (low RAM usage on Linux/Render for 50MB+ Godot builds)
-    try {
-        execFileSync('unzip', ['-oq', zipFilePath, '-d', targetDir], { stdio: 'ignore' });
-        extracted = true;
-    } catch (_) {
-        extracted = false;
-    }
-
-    // 2. Fallback to AdmZip if OS unzip is unavailable (e.g. Windows local dev)
-    if (!extracted) {
-        if (!AdmZip) {
-            if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
-            throw new Error('Server missing unzip utility and adm-zip package. Run "npm install adm-zip" in backend and redeploy.');
-        }
-        try {
-            const zip = new AdmZip(zipFilePath);
-            const rootResolved = path.resolve(targetDir);
-            for (const entry of zip.getEntries()) {
-                const resolved = path.resolve(targetDir, entry.entryName);
-                if (!resolved.startsWith(rootResolved + path.sep) && resolved !== rootResolved) {
-                    throw new Error('Invalid archive path inside .zip file.');
-                }
-            }
-            zip.extractAllTo(targetDir, true);
-            extracted = true;
-        } catch (zipErr) {
-            if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
-            throw new Error(`Failed to extract ZIP archive: ${zipErr.message}`);
-        }
-    }
-
-    if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
-
-    const entryRelative = findEntryHtml(targetDir);
-    if (!entryRelative) {
-        throw new Error('No index.html found inside the uploaded game ZIP. Export your Godot Web build with index.html and zip the files.');
-    }
-    return `${baseUrl}/omarya-assets/builds/${buildId}/${entryRelative}`;
+    return `https://${trimmed}`;
 }
 
 function computeOmaryaRankPayload(games) {
@@ -4546,8 +4476,7 @@ const omaryaFieldsMiddleware = omaryaUpload.fields([
     { name: 'gameLogoFile', maxCount: 1 },
     { name: 'bannerFile', maxCount: 1 },
     { name: 'screenshotFile', maxCount: 1 },
-    { name: 'videoFile', maxCount: 1 },
-    { name: 'gameZipFile', maxCount: 1 }
+    { name: 'videoFile', maxCount: 1 }
 ]);
 
 function runOmaryaUpload(req, res, next) {
@@ -4559,7 +4488,7 @@ function runOmaryaUpload(req, res, next) {
     });
 }
 
-// Admin: Publish a new game directly from device files
+// Admin: Publish a new game with hosted Web URL + device media files
 app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) {
@@ -4567,7 +4496,7 @@ app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
         return res.status(auth.status).json({ error: auth.error });
     }
 
-    const { title, tagline, status, description, bannerTheme, platforms } = req.body || {};
+    const { title, tagline, status, description, bannerTheme, platforms, hostedGameUrl } = req.body || {};
     if (!title || !description) {
         cleanupUploadedFiles(req.files);
         return res.status(400).json({ error: 'Game title and description are required.' });
@@ -4576,7 +4505,6 @@ app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
     try {
         const baseUrl = getPublicBaseUrl(req);
         const files = req.files || {};
-        const buildId = `game-${Date.now()}`;
 
         const gameLogoUrl = files.gameLogoFile?.[0]
             ? `${baseUrl}/omarya-assets/media/${files.gameLogoFile[0].filename}`
@@ -4591,15 +4519,7 @@ app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
             ? `${baseUrl}/omarya-assets/media/${files.videoFile[0].filename}`
             : '';
 
-        let hostedGameUrl = '';
-        if (files.gameZipFile?.[0]) {
-            try {
-                hostedGameUrl = extractGodotZipBuild(files.gameZipFile[0].path, buildId, baseUrl);
-            } catch (zipErr) {
-                cleanupUploadedFiles(files);
-                return res.status(400).json({ error: zipErr.message });
-            }
-        }
+        const cleanHostedUrl = normalizeHostedGameUrl(hostedGameUrl);
 
         let parsedPlatforms = ['Desktop', 'Mobile Touch', 'Android'];
         if (typeof platforms === 'string' && platforms.trim()) {
@@ -4618,20 +4538,20 @@ app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
             bannerImageUrl,
             screenshotUrl,
             videoUrl,
-            hostedGameUrl,
+            hostedGameUrl: cleanHostedUrl,
             bannerTheme: ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson',
             platforms: parsedPlatforms,
             featured: true
         });
 
-        res.status(201).json({ message: 'Game & files published live on Omarya Games!', game });
+        res.status(201).json({ message: 'Game published live on Omarya Games!', game });
     } catch (err) {
         cleanupUploadedFiles(req.files);
         res.status(500).json({ error: err.message || 'Failed to publish game.' });
     }
 });
 
-// Admin: Update an existing game & replace any newly selected device files
+// Admin: Update an existing game & replace any newly selected device files / hosted URL
 app.put('/api/omarya/games/:id', runOmaryaUpload, async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
     if (!auth.ok) {
@@ -4643,7 +4563,7 @@ app.put('/api/omarya/games/:id', runOmaryaUpload, async (req, res) => {
         return res.status(400).json({ error: 'Invalid game ID.' });
     }
 
-    const { title, tagline, status, description, bannerTheme, platforms } = req.body || {};
+    const { title, tagline, status, description, bannerTheme, platforms, hostedGameUrl } = req.body || {};
     if (!title || !description) {
         cleanupUploadedFiles(req.files);
         return res.status(400).json({ error: 'Game title and description are required.' });
@@ -4674,18 +4594,14 @@ app.put('/api/omarya/games/:id', runOmaryaUpload, async (req, res) => {
         existing.bannerTheme = ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson';
         existing.platforms = parsedPlatforms;
 
+        if (typeof hostedGameUrl === 'string') {
+            existing.hostedGameUrl = normalizeHostedGameUrl(hostedGameUrl);
+        }
+
         if (files.gameLogoFile?.[0]) existing.gameLogoUrl = `${baseUrl}/omarya-assets/media/${files.gameLogoFile[0].filename}`;
         if (files.bannerFile?.[0]) existing.bannerImageUrl = `${baseUrl}/omarya-assets/media/${files.bannerFile[0].filename}`;
         if (files.screenshotFile?.[0]) existing.screenshotUrl = `${baseUrl}/omarya-assets/media/${files.screenshotFile[0].filename}`;
         if (files.videoFile?.[0]) existing.videoUrl = `${baseUrl}/omarya-assets/media/${files.videoFile[0].filename}`;
-        if (files.gameZipFile?.[0]) {
-            try {
-                existing.hostedGameUrl = extractGodotZipBuild(files.gameZipFile[0].path, `game-${existing._id}`, baseUrl);
-            } catch (zipErr) {
-                cleanupUploadedFiles(files);
-                return res.status(400).json({ error: zipErr.message });
-            }
-        }
 
         await existing.save();
         res.json({ message: 'Game updated live!', game: existing });
