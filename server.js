@@ -4308,14 +4308,44 @@ app.post('/api/reset-password', async (req, res) => {
 (() => {
     const pathMod = require('path');
     const fsMod = require('fs');
+    const osMod = require('os');
     const multerMod = require('multer');
 
-    const OMARYA_UPLOAD_ROOT = pathMod.join(__dirname, 'uploads', 'omarya');
-    const OMARYA_MEDIA_DIR = pathMod.join(OMARYA_UPLOAD_ROOT, 'media');
-    const OMARYA_BUILDS_DIR = pathMod.join(OMARYA_UPLOAD_ROOT, 'builds');
+    function ensureDirSafe(dirPath) {
+        try {
+            if (fsMod.existsSync(dirPath)) {
+                if (fsMod.statSync(dirPath).isDirectory()) return dirPath;
+                fsMod.unlinkSync(dirPath);
+            }
+            fsMod.mkdirSync(dirPath, { recursive: true });
+            return dirPath;
+        } catch (err) {
+            if (err && err.code === 'ENOTDIR') {
+                let cur = dirPath;
+                while (cur && cur !== pathMod.parse(cur).root) {
+                    if (fsMod.existsSync(cur) && !fsMod.statSync(cur).isDirectory()) {
+                        try {
+                            fsMod.unlinkSync(cur);
+                            fsMod.mkdirSync(dirPath, { recursive: true });
+                            return dirPath;
+                        } catch (_) {
+                            break;
+                        }
+                    }
+                    cur = pathMod.dirname(cur);
+                }
+            }
+            // Fallback to OS temp directory if the project/source path contains a non-directory block
+            const fallbackDir = pathMod.join(osMod.tmpdir(), 'omarya-uploads', pathMod.basename(dirPath));
+            fsMod.mkdirSync(fallbackDir, { recursive: true });
+            return fallbackDir;
+        }
+    }
 
-    fsMod.mkdirSync(OMARYA_MEDIA_DIR, { recursive: true });
-    fsMod.mkdirSync(OMARYA_BUILDS_DIR, { recursive: true });
+    const preferredRoot = pathMod.join(__dirname, 'uploads', 'omarya');
+    const OMARYA_UPLOAD_ROOT = ensureDirSafe(preferredRoot);
+    const OMARYA_MEDIA_DIR = ensureDirSafe(pathMod.join(OMARYA_UPLOAD_ROOT, 'media'));
+    const OMARYA_BUILDS_DIR = ensureDirSafe(pathMod.join(OMARYA_UPLOAD_ROOT, 'builds'));
 
     // Serve uploaded logos, banners, screenshots, and trailer videos
     app.use('/omarya-assets', (req, res, next) => {
@@ -4323,12 +4353,16 @@ app.post('/api/reset-password', async (req, res) => {
         res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
         res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
         next();
-    }, express.static(OMARYA_UPLOAD_ROOT));
+    }, express.static(OMARYA_MEDIA_DIR), express.static(OMARYA_UPLOAD_ROOT));
 
     const omaryaStorage = multerMod.diskStorage({
         destination: (req, file, cb) => {
-            fsMod.mkdirSync(OMARYA_MEDIA_DIR, { recursive: true });
-            cb(null, OMARYA_MEDIA_DIR);
+            try {
+                const activeMediaDir = ensureDirSafe(OMARYA_MEDIA_DIR);
+                cb(null, activeMediaDir);
+            } catch (err) {
+                cb(err);
+            }
         },
         filename: (req, file, cb) => {
             const ext = pathMod.extname(file.originalname || '').toLowerCase() || '.bin';
