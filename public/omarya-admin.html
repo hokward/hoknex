@@ -290,7 +290,7 @@
                 </div>
 
                 <button type="submit" id="pubBtn" class="btn" style="width:100%; padding:13px;">Upload Files &amp; Publish Game on Omarya Games 🔥</button>
-                <p id="pubMsg" style="margin-top:10px; font-size:0.86rem; font-weight:700;"></p>
+                <p id="pubMsg" style="margin-top:10px; font-size:0.86rem; font-weight:700; white-space:pre-line;"></p>
             </form>
         </div>
 
@@ -376,10 +376,25 @@
 
         function previewDeviceZip(input) {
             const box = document.getElementById('previewZip');
+            const msg = document.getElementById('pubMsg');
             const file = input.files?.[0];
             if (!file || !box) return;
+
+            if (file.size === 0) {
+                box.style.color = '#FF2A54';
+                box.textContent = `❌ ${file.name} is 0 bytes (empty). Close Godot/Explorer and zip the exported Web files cleanly.`;
+                input.value = '';
+                if (msg) {
+                    msg.style.color = '#FF2A54';
+                    msg.textContent = `❌ Selected file "${file.name}" is 0 bytes (empty) and cannot be uploaded.`;
+                }
+                return;
+            }
+
             const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+            box.style.color = '#00E5FF';
             box.textContent = `📦 ${file.name} (${sizeMb} MB) ready to host`;
+            if (msg && msg.textContent.includes('0 bytes')) msg.textContent = '';
         }
 
         function getSelectedPlatforms() {
@@ -413,7 +428,9 @@
             document.getElementById('previewBanner').textContent = 'No banner selected';
             document.getElementById('previewShot').textContent = 'No screenshot selected';
             document.getElementById('previewVideo').textContent = 'No video selected';
-            document.getElementById('previewZip').textContent = 'Select exported Godot Web .zip (must contain index.html)';
+            const zipPreview = document.getElementById('previewZip');
+            zipPreview.style.color = '#00E5FF';
+            zipPreview.textContent = 'Select exported Godot Web .zip (must contain index.html)';
             setSelectedPlatforms(['Desktop', 'Mobile Touch', 'Android']);
         }
 
@@ -500,6 +517,18 @@
             }
         }
 
+        async function extractBackendError(res) {
+            const rawText = await res.text().catch(() => '');
+            if (!rawText) return `HTTP ${res.status} (${res.statusText || 'Error'})`;
+            try {
+                const parsed = JSON.parse(rawText);
+                const detail = parsed.error || parsed.message || rawText;
+                return `[HTTP ${res.status}] ${detail}`;
+            } catch (_) {
+                return `[HTTP ${res.status}] ${rawText.slice(0, 300)}`;
+            }
+        }
+
         async function publishOmaryaGame(e) {
             e.preventDefault();
             const key = activeAdminPassword;
@@ -516,6 +545,12 @@
             if (!editId && !zipFile) {
                 msg.style.color = '#FF2A54';
                 msg.textContent = 'Please select your exported Godot Web .zip file so players can play directly on Omarya Games.';
+                return;
+            }
+
+            if (zipFile && zipFile.size === 0) {
+                msg.style.color = '#FF2A54';
+                msg.textContent = `❌ "${zipFile.name}" is 0 bytes (empty). Close Godot/Explorer, zip the exported Web files cleanly, and select it again.`;
                 return;
             }
 
@@ -551,19 +586,21 @@
                     headers: { 'x-hoknex-admin-key': key },
                     body: formData
                 });
-                const data = await res.json().catch(() => ({}));
+
                 if (res.ok) {
+                    const data = await res.json().catch(() => ({}));
                     msg.style.color = '#00E5FF';
-                    msg.textContent = editId ? '✅ Game & files updated live!' : '✅ Game uploaded & live inside Omarya Games!';
+                    msg.textContent = data.message || (editId ? '✅ Game & files updated live!' : '✅ Game uploaded & live inside Omarya Games!');
                     resetGameForm();
                     loadAdminData();
                 } else {
+                    const backendError = await extractBackendError(res);
                     msg.style.color = '#FF2A54';
-                    msg.textContent = data.error || `Upload failed (${res.status}).`;
+                    msg.textContent = `❌ Upload failed: ${backendError}`;
                 }
-            } catch (_) {
+            } catch (err) {
                 msg.style.color = '#FF2A54';
-                msg.textContent = 'Network error uploading files to server.';
+                msg.textContent = `❌ Network error uploading files to backend: ${err?.message || 'Unable to reach server.'}`;
             } finally {
                 btn.disabled = false;
                 btn.textContent = editId ? 'Save Game & Upload Any New Files 💾' : 'Upload Files & Publish Game on Omarya Games 🔥';
@@ -585,6 +622,13 @@
             if (res.ok) {
                 if (document.getElementById('editingGameId').value === id) resetGameForm();
                 loadAdminData();
+            } else {
+                const backendError = await extractBackendError(res);
+                const msg = document.getElementById('pubMsg');
+                if (msg) {
+                    msg.style.color = '#FF2A54';
+                    msg.textContent = `❌ Delete failed: ${backendError}`;
+                }
             }
         }
     </script>
