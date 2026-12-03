@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#07080C">
     <title>Omarya Games — Interactive Worlds &amp; Action Studios | A Hoknex Company</title>
-    <meta name="description" content="Omarya Games is an independent game development studio crafting high-intensity action, arcade, and cross-platform experiences for Web, Desktop, and Google Play. A Hoknex Company.">
+    <meta name="description" content="Omarya Games is an independent game development studio crafting high-intensity action, arcade, and cross-platform experiences for Web, Desktop, and Android. A Hoknex Company.">
     <link rel="icon" type="image/jpeg" href="omarya-logo.jpg.jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -474,7 +474,7 @@
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(7, 8, 12, 0.42) 0%, rgba(7, 8, 12, 0.88) 100%);
+            background: linear-gradient(180deg, rgba(7, 8, 12, 0.38) 0%, rgba(7, 8, 12, 0.88) 100%);
             z-index: 0;
         }
         .game-banner > * { position: relative; z-index: 1; }
@@ -483,6 +483,16 @@
         .theme-purple { background: linear-gradient(135deg, #24103B 0%, #0E121E 65%, #1B1D36 100%); }
 
         .banner-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .banner-title-row { display: flex; align-items: center; gap: 11px; }
+        .game-card-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1.5px solid rgba(255, 184, 0, 0.7);
+            background: #0D101A;
+            flex-shrink: 0;
+        }
         .game-status {
             width: fit-content;
             padding: 4px 10px;
@@ -509,7 +519,6 @@
             color: var(--og-cyan);
         }
 
-        /* SCREENSHOT & VIDEO SHOWCASE PANE ON CARD */
         .media-showcase {
             margin: 0.95rem 0 1rem;
             border-radius: 12px;
@@ -541,14 +550,14 @@
             border-bottom: 2px solid var(--og-amber);
         }
         .media-stage {
-            height: 165px;
+            height: 172px;
             display: flex;
             align-items: center;
             justify-content: center;
             background: #05060A;
             position: relative;
         }
-        .media-stage img, .media-stage video, .media-stage iframe {
+        .media-stage img, .media-stage video {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -563,7 +572,7 @@
         }
 
         .game-body { padding: 1.4rem 1.5rem 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .game-body h3 { font-size: 1.38rem; margin-bottom: 0.35rem; }
+        .game-body h3 { font-size: 1.38rem; margin-bottom: 0.15rem; }
         .game-body p { color: var(--og-muted); font-size: 0.89rem; }
         .stats-mini {
             display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 0.9rem;
@@ -593,12 +602,14 @@
         .tech-card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
         .tech-card p { font-size: 0.88rem; color: var(--og-muted); }
 
-        /* BRANDED OMARYA GAMES PLAYER MODAL */
+        /* 100% OMARYA GAMES BRANDED PLAYER BORDER & FRAME */
         .player-modal {
             position: fixed;
             inset: 0;
-            background: rgba(4, 5, 8, 0.96);
-            backdrop-filter: blur(14px);
+            background:
+                radial-gradient(circle at 50% 0%, rgba(255, 42, 84, 0.22), transparent 50%),
+                rgba(4, 5, 8, 0.97);
+            backdrop-filter: blur(16px);
             z-index: 9999;
             display: none;
             flex-direction: column;
@@ -608,35 +619,36 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            border-radius: 16px;
+            border-radius: 18px;
             overflow: hidden;
-            border: 2px solid rgba(255, 42, 84, 0.7);
+            border: 2.5px solid #FF2A54;
             box-shadow:
-                0 0 0 1px rgba(255, 184, 0, 0.35),
-                0 24px 70px rgba(0, 0, 0, 0.85),
-                0 0 40px rgba(255, 42, 84, 0.22);
-            background: #080A10;
+                0 0 0 2px rgba(255, 184, 0, 0.45),
+                0 28px 80px rgba(0, 0, 0, 0.9),
+                0 0 48px rgba(255, 42, 84, 0.3);
+            background: #06070B;
         }
         .player-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            padding: 0.75rem 1.2rem;
-            background: linear-gradient(90deg, #160A12 0%, #0E121C 50%, #14100A 100%);
-            border-bottom: 1px solid rgba(255, 184, 0, 0.3);
+            padding: 0.78rem 1.25rem;
+            background: linear-gradient(90deg, #1E0913 0%, #0E121D 50%, #1C1308 100%);
+            border-bottom: 1.5px solid rgba(255, 184, 0, 0.4);
         }
         .player-brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 11px;
         }
         .player-brand img {
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
             object-fit: cover;
             border: 1.5px solid var(--og-amber);
+            box-shadow: 0 0 14px rgba(255, 184, 0, 0.35);
         }
         .player-stage {
             flex: 1;
@@ -648,6 +660,21 @@
             position: relative;
         }
         .player-stage iframe, .player-stage video { width: 100%; height: 100%; border: none; display: block; }
+        .player-bottom-ribbon {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 0.45rem 1.15rem;
+            background: #0B0D15;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #CBD5E1;
+        }
         .stage-watermark {
             position: absolute;
             bottom: 12px;
@@ -655,14 +682,14 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 5px 11px;
+            padding: 5px 12px;
             border-radius: 8px;
-            background: rgba(7, 8, 12, 0.82);
-            border: 1px solid rgba(255, 184, 0, 0.45);
-            color: #F4F6FB;
+            background: rgba(7, 8, 12, 0.86);
+            border: 1px solid rgba(255, 184, 0, 0.55);
+            color: #FFFFFF;
             font-family: 'Rajdhani', sans-serif;
             font-weight: 700;
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             letter-spacing: 0.08em;
             text-transform: uppercase;
             pointer-events: none;
@@ -742,9 +769,9 @@
         </div>
         <div class="og-hero-bar">
             <div>
-                <span class="sub-font" style="color:var(--og-amber); font-weight:700; font-size:0.82rem;">⚔️ Omarya Games • Godot Studio</span>
+                <span class="sub-font" style="color:var(--og-amber); font-weight:700; font-size:0.82rem;">⚔️ Omarya Games • Official Studio</span>
                 <div class="display-font hero-headline">Original Worlds. High-Speed Action.</div>
-                <p style="color:var(--og-muted); font-size:0.92rem; margin-top:0.2rem;">Cross-platform releases built for Desktop, Mobile Touchscreens, and Google Play.</p>
+                <p style="color:var(--og-muted); font-size:0.92rem; margin-top:0.2rem;">Play directly inside Omarya Games across Desktop and Mobile Touchscreens.</p>
             </div>
             <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
                 <a href="#games" class="btn-fire">Explore Games 🔥</a>
@@ -757,7 +784,7 @@
                 <div>
                     <span class="sub-font" style="color:var(--og-cyan); font-size:0.78rem; font-weight:700;">🔥 Featured Studio Spotlight</span>
                     <h3 id="spotTitle" class="display-font" style="font-size:1.35rem; margin-top:0.15rem;">Loading Featured Release...</h3>
-                    <p id="spotDesc" style="color:var(--og-muted); font-size:0.88rem; max-width:680px; margin-top:0.25rem;">Watch gameplay trailers, inspect screenshots, and launch inside Omarya Games.</p>
+                    <p id="spotDesc" style="color:var(--og-muted); font-size:0.88rem; max-width:680px; margin-top:0.25rem;">Watch gameplay trailers, inspect screenshots, and play directly inside Omarya Games.</p>
                     <div class="spotlight-tabs" id="spotlightTabs"></div>
                 </div>
                 <div id="spotActions" style="display:flex; gap:0.65rem; flex-wrap:wrap;"></div>
@@ -765,10 +792,10 @@
         </div>
 
         <div class="platform-strip">
-            <div class="plat-badge">🖥️ Windows &amp; Web</div>
-            <div class="plat-badge">📱 Android &amp; Google Play</div>
+            <div class="plat-badge">🖥️ Desktop Browser</div>
+            <div class="plat-badge">📱 Mobile Touch</div>
             <div class="plat-badge">🎮 Touch + Keyboard</div>
-            <div class="plat-badge">⚡ Godot Engine</div>
+            <div class="plat-badge">⚡ Powered by Omarya Engine</div>
         </div>
     </section>
 
@@ -787,7 +814,7 @@
                 <button type="button" class="filter-pill active" data-platform="ALL" onclick="setPlatformFilter('ALL')">All Games</button>
                 <button type="button" class="filter-pill" data-platform="Desktop" onclick="setPlatformFilter('Desktop')">🖥️ Desktop</button>
                 <button type="button" class="filter-pill" data-platform="Mobile Touch" onclick="setPlatformFilter('Mobile Touch')">📱 Mobile Touch</button>
-                <button type="button" class="filter-pill" data-platform="Google Play" onclick="setPlatformFilter('Google Play')">🤖 Google Play</button>
+                <button type="button" class="filter-pill" data-platform="Android" onclick="setPlatformFilter('Android')">🤖 Android</button>
             </div>
             <div class="toolbar-right">
                 <input type="search" id="gameSearchInput" class="store-input" placeholder="Search games..." oninput="applyCatalogFilters()">
@@ -808,7 +835,7 @@
         <div class="sec-header">
             <div>
                 <span>Omarya Core Architecture</span>
-                <h2>Built for Mobile, Web &amp; Google Play</h2>
+                <h2>Built for Mobile &amp; Desktop Play</h2>
             </div>
         </div>
         <div class="tech-grid">
@@ -817,26 +844,26 @@
                 <p>Built with simultaneous keyboard/mouse bindings and mobile touch controls so every release plays smoothly on phone and PC.</p>
             </div>
             <div class="tech-card">
-                <h3>🤖 Google Play AAB Ready</h3>
-                <p>Exported via Godot 4 Android App Bundles (<code>.aab</code>) with 64-bit ARM support and responsive screen scaling.</p>
+                <h3>⚡ Instant Omarya Web Player</h3>
+                <p>Every game launches directly inside the official Omarya Games border with zero external redirects or third-party branding.</p>
             </div>
             <div class="tech-card">
-                <h3>⚡ Instant Browser Play</h3>
-                <p>Launch HTML5 builds directly inside Omarya Games on mobile or desktop with fullscreen support.</p>
+                <h3>🎬 Trailers &amp; Gameplay Previews</h3>
+                <p>Preview in-game screenshots and video trailers before jumping straight into full-screen gameplay.</p>
             </div>
             <div class="tech-card">
-                <h3>🎬 Independent Studio IP</h3>
-                <p>Operates as its own game studio brand under Hoknex with dedicated releases and live player rankings.</p>
+                <h3>🏆 Live Community Rankings</h3>
+                <p>Vote for your top picks and watch the studio charts update in real time across every device.</p>
             </div>
         </div>
     </section>
 
-    <!-- BRANDED OMARYA GAMES PLAYER FRAME -->
+    <!-- 100% OMARYA GAMES BRANDED PLAYER FRAME -->
     <div id="omaryaPlayerModal" class="player-modal">
         <div class="player-shell">
             <div class="player-bar">
                 <div class="player-brand">
-                    <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" onerror="this.style.display='none'">
+                    <img id="playerGameLogoImg" src="omarya-logo.jpg.jpeg" alt="Omarya Games" onerror="this.src='omarya-logo.jpg.jpeg'">
                     <div>
                         <strong id="playerGameTitle" class="display-font" style="font-size:1rem; display:block; line-height:1.1;">GAME</strong>
                         <span class="sub-font" style="color:var(--og-amber); font-size:0.72rem; font-weight:700;">Omarya Games Official Player • Touch &amp; Keyboard Ready</span>
@@ -844,10 +871,14 @@
                 </div>
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="toggleStageFullscreen()">⛶ Fullscreen</button>
-                    <button type="button" class="btn-fire" style="padding:6px 12px; font-size:0.8rem;" onclick="closeOmaryaPlayer()">✕ Close</button>
+                    <button type="button" class="btn-fire" style="padding:6px 12px; font-size:0.8rem;" onclick="closeOmaryaPlayer()">✕ Exit Game</button>
                 </div>
             </div>
             <div class="player-stage" id="playerStage"></div>
+            <div class="player-bottom-ribbon">
+                <span>⚔️ OMARYA GAMES STUDIO • A HOKNEX COMPANY</span>
+                <span style="color:var(--og-cyan);">NATIVE WEB RUNTIME</span>
+            </div>
         </div>
     </div>
 
@@ -926,18 +957,6 @@
             return scored.map((g, i) => ({ ...g, rank: i + 1 }));
         }
 
-        function formatVideoEmbedUrl(url) {
-            if (!url) return '';
-            const trimmed = url.trim();
-            const ytMatch = trimmed.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
-            if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
-            return trimmed;
-        }
-
-        function isDirectVideoFile(url) {
-            return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test((url || '').trim());
-        }
-
         function switchCardMedia(gameId, mode, videoUrl, screenshotUrl) {
             const stage = document.getElementById(`cardMediaStage-${gameId}`);
             const shotBtn = document.getElementById(`tabShot-${gameId}`);
@@ -948,15 +967,11 @@
             if (vidBtn) vidBtn.classList.toggle('active', mode === 'video');
 
             if (mode === 'video' && videoUrl) {
-                if (isDirectVideoFile(videoUrl)) {
-                    stage.innerHTML = `<video src="${videoUrl}" controls autoplay playsinline muted></video>`;
-                } else {
-                    stage.innerHTML = `<iframe src="${formatVideoEmbedUrl(videoUrl)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-                }
+                stage.innerHTML = `<video src="${videoUrl}" controls autoplay playsinline muted></video>`;
             } else if (screenshotUrl) {
                 stage.innerHTML = `<img src="${screenshotUrl}" alt="Gameplay Screenshot" onerror="this.parentElement.innerHTML='<div class=\\'media-placeholder\\'>Screenshot preview unavailable</div>'">`;
             } else {
-                stage.innerHTML = `<div class="media-placeholder">Gameplay screenshot &amp; trailer ready</div>`;
+                stage.innerHTML = `<div class="media-placeholder">No gameplay media uploaded yet</div>`;
             }
         }
 
@@ -969,7 +984,7 @@
 
             if (!Array.isArray(games) || games.length === 0) {
                 titleEl.textContent = 'OMARYA STUDIO LINEUP';
-                descEl.textContent = 'Cross-platform action and arcade titles built with Godot for Desktop, Mobile Touch, and Google Play.';
+                descEl.textContent = 'Cross-platform action and arcade titles built for Desktop and Mobile Touchscreens.';
                 tabsEl.innerHTML = '';
                 actionsEl.innerHTML = `<a href="#games" class="btn-fire">Browse Studio 🔥</a>`;
                 return;
@@ -988,16 +1003,13 @@
             `).join('');
 
             const videoBtn = g.videoUrl
-                ? `<button type="button" class="btn-ghost" onclick="launchVideoPreview('${encodeURIComponent(g.title)}', '${encodeURIComponent(g.videoUrl)}')">Watch Video 🎬</button>`
+                ? `<button type="button" class="btn-ghost" onclick="launchVideoPreview('${encodeURIComponent(g.title)}', '${encodeURIComponent(g.videoUrl)}', '${encodeURIComponent(g.gameLogoUrl || 'omarya-logo.jpg.jpeg')}')">Watch Trailer 🎬</button>`
                 : '';
-            const playBtn = g.embedUrl
-                ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play Now ▶</button>`
-                : (g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-fire" onclick="trackGameEvent('${g._id}', 'play')">Play / Download ▶</a>` : '');
-            const storeBtn = g.playStoreUrl
-                ? `<a href="${g.playStoreUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Google Play 🤖</a>`
+            const playBtn = g.hostedGameUrl
+                ? `<button type="button" class="btn-fire" onclick="launchOmaryaGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.hostedGameUrl)}', '${encodeURIComponent(g.gameLogoUrl || 'omarya-logo.jpg.jpeg')}')">Play in Omarya ▶</button>`
                 : '';
 
-            actionsEl.innerHTML = `${videoBtn}${playBtn}${storeBtn}`;
+            actionsEl.innerHTML = `${videoBtn}${playBtn}`;
             card.style.display = 'flex';
         }
 
@@ -1037,7 +1049,7 @@
             const sortBy = document.getElementById('gameSortSelect')?.value || 'rank';
 
             let list = allRankedGames.filter(g => {
-                const platforms = Array.isArray(g.platforms) ? g.platforms : ['Desktop', 'Mobile Touch', 'Google Play'];
+                const platforms = Array.isArray(g.platforms) ? g.platforms : ['Desktop', 'Mobile Touch', 'Android'];
                 const matchPlatform = activePlatformFilter === 'ALL' || platforms.includes(activePlatformFilter);
                 const matchQuery = !q
                     || (g.title || '').toLowerCase().includes(q)
@@ -1074,6 +1086,7 @@
                 const bannerBg = (g.bannerImageUrl || '').trim();
                 const hasBgClass = bannerBg ? 'has-bg' : '';
                 const bannerStyle = bannerBg ? `background-image: url('${bannerBg.replace(/'/g, "%27")}');` : '';
+                const logoUrl = (g.gameLogoUrl || 'omarya-logo.jpg.jpeg').trim();
                 const shotUrl = (g.screenshotUrl || g.bannerImageUrl || '').trim();
                 const vidUrl = (g.videoUrl || '').trim();
 
@@ -1084,20 +1097,17 @@
                 const rankNumber = g.rank || (idx + 1);
                 const isPicked = pickedSet.has(g._id);
 
-                const playAction = g.embedUrl
-                    ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play in Omarya ▶</button>`
-                    : (g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-fire" onclick="trackGameEvent('${g._id}', 'play')">Play / Download ▶</a>` : '');
-                const storeAction = g.playStoreUrl
-                    ? `<a href="${g.playStoreUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Google Play 🤖</a>`
-                    : (g.embedUrl && g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Download Build</a>` : '');
+                const playAction = g.hostedGameUrl
+                    ? `<button type="button" class="btn-fire" onclick="launchOmaryaGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.hostedGameUrl)}', '${encodeURIComponent(logoUrl)}')">Play in Omarya ▶</button>`
+                    : `<span class="game-status">Coming Soon</span>`;
                 const choiceAction = `<button type="button" id="choiceBtn-${g._id}" class="btn-ghost btn-choice ${isPicked ? 'active' : ''}" onclick="toggleUserChoice('${g._id}')">${isPicked ? '★ Picked' : '☆ Top Pick'} (<span id="choiceCount-${g._id}">${choices}</span>)</button>`;
 
                 const encVid = encodeURIComponent(vidUrl);
                 const encShot = encodeURIComponent(shotUrl);
 
                 const initialMediaHtml = shotUrl
-                    ? `<img src="${shotUrl}" alt="${g.title} Screenshot" onerror="this.parentElement.innerHTML='<div class=\\'media-placeholder\\'>Screenshot &amp; gameplay video ready</div>'">`
-                    : `<div class="media-placeholder">Add a Screenshot or Video URL in Admin Portal</div>`;
+                    ? `<img src="${shotUrl}" alt="${g.title} Screenshot" onerror="this.parentElement.innerHTML='<div class=\\'media-placeholder\\'>Gameplay preview ready</div>'">`
+                    : `<div class="media-placeholder">Gameplay screenshot &amp; trailer</div>`;
 
                 return `
                     <article class="game-card">
@@ -1106,9 +1116,12 @@
                                 <span class="game-status">${g.status || 'Live'}</span>
                                 <span class="rank-pill">#${rankNumber} Rank</span>
                             </div>
-                            <div>
-                                <span class="sub-font" style="color:#FF7A94; font-size:0.78rem; font-weight:700;">${g.tagline || 'Omarya Games'}</span>
-                                <h3 class="display-font" style="font-size:1.65rem;">${g.title.toUpperCase()}</h3>
+                            <div class="banner-title-row">
+                                <img src="${logoUrl}" alt="${g.title} Logo" class="game-card-logo" onerror="this.src='omarya-logo.jpg.jpeg'">
+                                <div>
+                                    <span class="sub-font" style="color:#FF7A94; font-size:0.78rem; font-weight:700;">${g.tagline || 'Omarya Games'}</span>
+                                    <h3 class="display-font" style="font-size:1.55rem;">${g.title.toUpperCase()}</h3>
+                                </div>
                             </div>
                         </div>
                         <div class="game-body">
@@ -1130,7 +1143,6 @@
                             </div>
                             <div class="game-actions">
                                 ${playAction}
-                                ${storeAction}
                                 ${choiceAction}
                             </div>
                         </div>
@@ -1195,16 +1207,16 @@
             allRankedGames.forEach(g => trackGameEvent(g._id, 'view'));
         }
 
-        function launchVideoPreview(encodedTitle, encodedVideoUrl) {
+        function launchVideoPreview(encodedTitle, encodedVideoUrl, encodedLogoUrl) {
             const title = decodeURIComponent(encodedTitle);
             const videoUrl = decodeURIComponent(encodedVideoUrl);
+            const logoUrl = decodeURIComponent(encodedLogoUrl || 'omarya-logo.jpg.jpeg');
             if (!videoUrl) return;
+
+            document.getElementById('playerGameLogoImg').src = logoUrl;
             document.getElementById('playerGameTitle').textContent = `${title.toUpperCase()} — TRAILER`;
-            const body = isDirectVideoFile(videoUrl)
-                ? `<video src="${videoUrl}" controls autoplay playsinline></video>`
-                : `<iframe src="${formatVideoEmbedUrl(videoUrl)}" allowfullscreen="true" allow="autoplay; fullscreen"></iframe>`;
             document.getElementById('playerStage').innerHTML = `
-                ${body}
+                <video src="${videoUrl}" controls autoplay playsinline></video>
                 <div class="stage-watermark">
                     <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" onerror="this.style.display='none'">
                     <span>Omarya Games Studio</span>
@@ -1213,20 +1225,16 @@
             document.getElementById('omaryaPlayerModal').style.display = 'flex';
         }
 
-        function launchEmbeddedGame(gameId, encodedTitle, encodedUrl) {
+        function launchOmaryaGame(gameId, encodedTitle, encodedHostedUrl, encodedLogoUrl) {
             trackGameEvent(gameId, 'play');
             const title = decodeURIComponent(encodedTitle);
-            const url = decodeURIComponent(encodedUrl);
+            const hostedUrl = decodeURIComponent(encodedHostedUrl);
+            const logoUrl = decodeURIComponent(encodedLogoUrl || 'omarya-logo.jpg.jpeg');
 
-            const isBlockedItchPage = /^https?:\/\/[^/]*itch\.io\/[^/]+\/?$/i.test(url) && !/\/embed(-upload)?\//i.test(url);
-            if (isBlockedItchPage) {
-                window.open(url, '_blank', 'noopener,noreferrer');
-                return;
-            }
-
+            document.getElementById('playerGameLogoImg').src = logoUrl;
             document.getElementById('playerGameTitle').textContent = title.toUpperCase();
             document.getElementById('playerStage').innerHTML = `
-                <iframe src="${url}" allowfullscreen="true" allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated"></iframe>
+                <iframe src="${hostedUrl}" allowfullscreen="true" allow="autoplay; fullscreen *; gamepad; gyroscope; accelerometer; cross-origin-isolated"></iframe>
                 <div class="stage-watermark">
                     <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" onerror="this.style.display='none'">
                     <span>Omarya Games Studio</span>
