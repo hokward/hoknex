@@ -105,6 +105,7 @@
         .kpi-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 800; }
         .kpi-val { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; margin-top: 0.25rem; color: var(--amber); }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
         .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; text-align: left; }
         label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
         input, select, textarea {
@@ -130,7 +131,7 @@
         }
         .perf-line { color: #CBD5E1; font-size: 0.8rem; margin-top: 4px; }
         .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+        @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -158,7 +159,7 @@
                 <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="brand-logo" onerror="this.style.opacity='0.2'">
                 <div>
                     <h1>OMARYA GAMES • ADMIN PORTAL</h1>
-                    <p style="color:var(--muted); font-size:0.84rem;">Publish &amp; manage games, views, user choices, and performance rankings</p>
+                    <p style="color:var(--muted); font-size:0.84rem;">Publish &amp; manage games, screenshots, trailers, views, user choices, and rankings</p>
                 </div>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -222,6 +223,21 @@
                 <div class="field">
                     <label>Game Description *</label>
                     <textarea id="gameDesc" rows="3" placeholder="Describe controls, gameplay loop, mobile touch support, and boss battles..." required></textarea>
+                </div>
+
+                <div class="grid-3">
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Game Cover Banner URL</label>
+                        <input type="text" id="gameBannerUrl" placeholder="omarya-hero-banner.jpg.jpeg or https://...">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Gameplay Screenshot URL</label>
+                        <input type="text" id="gameScreenshotUrl" placeholder="https://.../arrow-shot.png">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label>Gameplay Video URL (.mp4 / YouTube)</label>
+                        <input type="url" id="gameVideoUrl" placeholder="https://.../arrow-trailer.mp4 or YouTube URL">
+                    </div>
                 </div>
 
                 <label style="display:block; margin-bottom:6px;">Supported Platforms</label>
@@ -345,6 +361,9 @@
             document.getElementById('gameStatus').value = 'Live • v1.0';
             document.getElementById('gameTheme').value = 'crimson';
             document.getElementById('gameDesc').value = '';
+            document.getElementById('gameBannerUrl').value = '';
+            document.getElementById('gameScreenshotUrl').value = '';
+            document.getElementById('gameVideoUrl').value = '';
             document.getElementById('gameEmbedUrl').value = '';
             document.getElementById('gameItchUrl').value = '';
             document.getElementById('gamePlayStoreUrl').value = '';
@@ -363,6 +382,9 @@
             document.getElementById('gameStatus').value = g.status || 'Live • v1.0';
             document.getElementById('gameTheme').value = g.bannerTheme || 'crimson';
             document.getElementById('gameDesc').value = g.description || '';
+            document.getElementById('gameBannerUrl').value = g.bannerImageUrl || '';
+            document.getElementById('gameScreenshotUrl').value = g.screenshotUrl || '';
+            document.getElementById('gameVideoUrl').value = g.videoUrl || '';
             document.getElementById('gameEmbedUrl').value = g.embedUrl || '';
             document.getElementById('gameItchUrl').value = g.itchPageUrl || '';
             document.getElementById('gamePlayStoreUrl').value = g.playStoreUrl || '';
@@ -411,7 +433,10 @@
                                     📈 Score: <strong>${perfScore}</strong>
                                 </div>
                                 <div style="color:#94A0B8; font-size:0.76rem; margin-top:2px;">
-                                    ${g.embedUrl ? '✅ Live Playable Embed' : '🔗 External Link'} ${g.playStoreUrl ? '• 🤖 Play Store Linked' : ''} • ${(g.platforms || []).join(', ')}
+                                    ${g.bannerImageUrl ? '🖼️ Banner' : '🎨 Theme'} •
+                                    ${g.screenshotUrl ? '📸 Screenshot' : 'No Shot'} •
+                                    ${g.videoUrl ? '🎬 Video' : 'No Video'} •
+                                    ${g.embedUrl ? '✅ Live Playable Embed' : '🔗 External Link'}
                                 </div>
                             </div>
                             <div class="row-actions">
@@ -444,6 +469,9 @@
                 status: document.getElementById('gameStatus').value.trim() || 'Live • v1.0',
                 bannerTheme: document.getElementById('gameTheme').value,
                 description: document.getElementById('gameDesc').value.trim(),
+                bannerImageUrl: document.getElementById('gameBannerUrl').value.trim(),
+                screenshotUrl: document.getElementById('gameScreenshotUrl').value.trim(),
+                videoUrl: document.getElementById('gameVideoUrl').value.trim(),
                 platforms: getSelectedPlatforms(),
                 embedUrl: document.getElementById('gameEmbedUrl').value.trim(),
                 itchPageUrl: document.getElementById('gameItchUrl').value.trim(),
