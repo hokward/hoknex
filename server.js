@@ -4305,327 +4305,332 @@ app.post('/api/reset-password', async (req, res) => {
 // ==========================================
 // OMARYA GAMES STUDIO — DIRECT DEVICE UPLOADS & HOSTED WEB BUILDS
 // ==========================================
-const path = require('path');
-const fs = require('fs');
-const multer = require('multer');
+(() => {
+    const pathMod = require('path');
+    const fsMod = require('fs');
+    const multerMod = require('multer');
 
-const OMARYA_UPLOAD_ROOT = path.join(__dirname, 'uploads', 'omarya');
-const OMARYA_MEDIA_DIR = path.join(OMARYA_UPLOAD_ROOT, 'media');
-const OMARYA_BUILDS_DIR = path.join(OMARYA_UPLOAD_ROOT, 'builds');
+    const OMARYA_UPLOAD_ROOT = pathMod.join(__dirname, 'uploads', 'omarya');
+    const OMARYA_MEDIA_DIR = pathMod.join(OMARYA_UPLOAD_ROOT, 'media');
+    const OMARYA_BUILDS_DIR = pathMod.join(OMARYA_UPLOAD_ROOT, 'builds');
 
-fs.mkdirSync(OMARYA_MEDIA_DIR, { recursive: true });
-fs.mkdirSync(OMARYA_BUILDS_DIR, { recursive: true });
+    fsMod.mkdirSync(OMARYA_MEDIA_DIR, { recursive: true });
+    fsMod.mkdirSync(OMARYA_BUILDS_DIR, { recursive: true });
 
-// Serve uploaded logos, banners, screenshots, and trailer videos
-app.use('/omarya-assets', (req, res, next) => {
-    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-    res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
-    next();
-}, express.static(OMARYA_UPLOAD_ROOT));
-
-const omaryaStorage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, OMARYA_MEDIA_DIR),
-    filename: (req, file, cb) => {
-        const ext = path.extname(file.originalname || '').toLowerCase() || '.bin';
-        const safeName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
-        cb(null, safeName);
-    }
-});
-
-const omaryaUpload = multer({
-    storage: omaryaStorage,
-    limits: { fileSize: 150 * 1024 * 1024 } // Up to 150 MB per media file
-});
-
-const omaryaGameSchema = new mongoose.Schema({
-    title: { type: String, required: true, trim: true },
-    tagline: { type: String, default: 'Action Arcade', trim: true },
-    status: { type: String, default: 'Live • v1.0', trim: true },
-    description: { type: String, required: true, trim: true },
-    gameLogoUrl: { type: String, default: '', trim: true },
-    bannerImageUrl: { type: String, default: '', trim: true },
-    screenshotUrl: { type: String, default: '', trim: true },
-    videoUrl: { type: String, default: '', trim: true },
-    hostedGameUrl: { type: String, default: '', trim: true },
-    bannerTheme: { type: String, enum: ['crimson', 'cyan', 'purple'], default: 'crimson' },
-    platforms: { type: [String], default: ['Desktop', 'Mobile Touch', 'Android'] },
-    featured: { type: Boolean, default: true },
-    views: { type: Number, default: 0 },
-    plays: { type: Number, default: 0 },
-    userChoices: { type: Number, default: 0 },
-    createdAt: { type: Date, default: Date.now }
-});
-
-const OmaryaGame = mongoose.models.OmaryaGame || mongoose.model('OmaryaGame', omaryaGameSchema);
-
-function isValidOmaryaObjectId(id) {
-    return typeof id === 'string' && mongoose.Types.ObjectId.isValid(id);
-}
-
-function verifyOmaryaAdminKey(req) {
-    const providedKey = req.headers['x-hoknex-admin-key'] || req.body?.adminKey;
-    const expectedKey = process.env.ADMIN_SECRET_KEY || 'hoknex2026';
-    if (!providedKey || providedKey !== expectedKey) {
-        return { ok: false, status: 401, error: 'Unauthorized admin key.' };
-    }
-    return { ok: true };
-}
-
-function getPublicBaseUrl(req) {
-    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-    return `${proto}://${req.get('host')}`;
-}
-
-function cleanupUploadedFiles(filesObj) {
-    if (!filesObj || typeof filesObj !== 'object') return;
-    Object.values(filesObj).forEach(list => {
-        if (Array.isArray(list)) {
-            list.forEach(f => {
-                if (f?.path && fs.existsSync(f.path)) {
-                    try { fs.unlinkSync(f.path); } catch (_) {}
-                }
-            });
-        }
-    });
-}
-
-function normalizeHostedGameUrl(rawUrl) {
-    if (typeof rawUrl !== 'string') return '';
-    const trimmed = rawUrl.trim();
-    if (!trimmed) return '';
-    if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
-        return trimmed;
-    }
-    return `https://${trimmed}`;
-}
-
-function computeOmaryaRankPayload(games) {
-    const scored = games.map(g => {
-        const doc = g.toObject ? g.toObject() : g;
-        const views = Number(doc.views || 0);
-        const plays = Number(doc.plays || 0);
-        const userChoices = Number(doc.userChoices || 0);
-        const performanceScore = userChoices * 3 + plays * 2 + views;
-        return { ...doc, views, plays, userChoices, performanceScore };
-    });
-
-    scored.sort((a, b) => {
-        if (b.performanceScore !== a.performanceScore) return b.performanceScore - a.performanceScore;
-        if (b.userChoices !== a.userChoices) return b.userChoices - a.userChoices;
-        if (b.plays !== a.plays) return b.plays - a.plays;
-        if (b.views !== a.views) return b.views - a.views;
-        return new Date(b.createdAt) - new Date(a.createdAt);
-    });
-
-    return scored.map((item, index) => ({
-        ...item,
-        rank: index + 1
-    }));
-}
-
-app.post('/api/omarya/admin/verify', (req, res) => {
-    const auth = verifyOmaryaAdminKey(req);
-    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
-    res.json({ ok: true });
-});
-
-app.get('/api/omarya/games', async (req, res) => {
-    try {
-        const rawGames = await OmaryaGame.find().sort({ createdAt: -1 });
-        const games = computeOmaryaRankPayload(rawGames);
-        res.json({ games });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to load Omarya Games catalog.' });
-    }
-});
-
-app.post('/api/omarya/games/:id/track', async (req, res) => {
-    if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
-    const eventType = req.body?.event === 'play' ? 'plays' : 'views';
-    try {
-        const updated = await OmaryaGame.findByIdAndUpdate(
-            req.params.id,
-            { $inc: { [eventType]: 1 } },
-            { new: true }
-        );
-        if (!updated) return res.status(404).json({ error: 'Game not found.' });
-        res.json({ ok: true, views: updated.views || 0, plays: updated.plays || 0 });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to track event.' });
-    }
-});
-
-app.post('/api/omarya/games/:id/choice', async (req, res) => {
-    if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
-    const delta = Number(req.body?.delta) === -1 ? -1 : 1;
-    try {
-        const updated = await OmaryaGame.findByIdAndUpdate(
-            req.params.id,
-            [{ $set: { userChoices: { $max: [0, { $add: [{ $ifNull: ['$userChoices', 0] }, delta] }] } } }],
-            { new: true }
-        );
-        if (!updated) return res.status(404).json({ error: 'Game not found.' });
-        res.json({ ok: true, userChoices: updated.userChoices || 0 });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to update user choice.' });
-    }
-});
-
-const omaryaFieldsMiddleware = omaryaUpload.fields([
-    { name: 'gameLogoFile', maxCount: 1 },
-    { name: 'bannerFile', maxCount: 1 },
-    { name: 'screenshotFile', maxCount: 1 },
-    { name: 'videoFile', maxCount: 1 }
-]);
-
-function runOmaryaUpload(req, res, next) {
-    omaryaFieldsMiddleware(req, res, (err) => {
-        if (err) {
-            return res.status(400).json({ error: err.message || 'File upload failed.' });
-        }
+    // Serve uploaded logos, banners, screenshots, and trailer videos
+    app.use('/omarya-assets', (req, res, next) => {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+        res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
         next();
-    });
-}
+    }, express.static(OMARYA_UPLOAD_ROOT));
 
-// Admin: Publish a new game with hosted Web URL + device media files
-app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
-    const auth = verifyOmaryaAdminKey(req);
-    if (!auth.ok) {
-        cleanupUploadedFiles(req.files);
-        return res.status(auth.status).json({ error: auth.error });
-    }
-
-    const { title, tagline, status, description, bannerTheme, platforms, hostedGameUrl } = req.body || {};
-    if (!title || !description) {
-        cleanupUploadedFiles(req.files);
-        return res.status(400).json({ error: 'Game title and description are required.' });
-    }
-
-    try {
-        const baseUrl = getPublicBaseUrl(req);
-        const files = req.files || {};
-
-        const gameLogoUrl = files.gameLogoFile?.[0]
-            ? `${baseUrl}/omarya-assets/media/${files.gameLogoFile[0].filename}`
-            : '';
-        const bannerImageUrl = files.bannerFile?.[0]
-            ? `${baseUrl}/omarya-assets/media/${files.bannerFile[0].filename}`
-            : '';
-        const screenshotUrl = files.screenshotFile?.[0]
-            ? `${baseUrl}/omarya-assets/media/${files.screenshotFile[0].filename}`
-            : '';
-        const videoUrl = files.videoFile?.[0]
-            ? `${baseUrl}/omarya-assets/media/${files.videoFile[0].filename}`
-            : '';
-
-        const cleanHostedUrl = normalizeHostedGameUrl(hostedGameUrl);
-
-        let parsedPlatforms = ['Desktop', 'Mobile Touch', 'Android'];
-        if (typeof platforms === 'string' && platforms.trim()) {
-            try {
-                const arr = JSON.parse(platforms);
-                if (Array.isArray(arr) && arr.length) parsedPlatforms = arr;
-            } catch (_) {}
+    const omaryaStorage = multerMod.diskStorage({
+        destination: (req, file, cb) => {
+            fsMod.mkdirSync(OMARYA_MEDIA_DIR, { recursive: true });
+            cb(null, OMARYA_MEDIA_DIR);
+        },
+        filename: (req, file, cb) => {
+            const ext = pathMod.extname(file.originalname || '').toLowerCase() || '.bin';
+            const safeName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+            cb(null, safeName);
         }
+    });
 
-        const game = await OmaryaGame.create({
-            title: title.trim(),
-            tagline: (tagline || 'Action Arcade').trim(),
-            status: (status || 'Live • v1.0').trim(),
-            description: description.trim(),
-            gameLogoUrl,
-            bannerImageUrl,
-            screenshotUrl,
-            videoUrl,
-            hostedGameUrl: cleanHostedUrl,
-            bannerTheme: ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson',
-            platforms: parsedPlatforms,
-            featured: true
+    const omaryaUpload = multerMod({
+        storage: omaryaStorage,
+        limits: { fileSize: 150 * 1024 * 1024 } // Up to 150 MB per media file
+    });
+
+    const omaryaGameSchema = new mongoose.Schema({
+        title: { type: String, required: true, trim: true },
+        tagline: { type: String, default: 'Action Arcade', trim: true },
+        status: { type: String, default: 'Live • v1.0', trim: true },
+        description: { type: String, required: true, trim: true },
+        gameLogoUrl: { type: String, default: '', trim: true },
+        bannerImageUrl: { type: String, default: '', trim: true },
+        screenshotUrl: { type: String, default: '', trim: true },
+        videoUrl: { type: String, default: '', trim: true },
+        hostedGameUrl: { type: String, default: '', trim: true },
+        bannerTheme: { type: String, enum: ['crimson', 'cyan', 'purple'], default: 'crimson' },
+        platforms: { type: [String], default: ['Desktop', 'Mobile Touch', 'Android'] },
+        featured: { type: Boolean, default: true },
+        views: { type: Number, default: 0 },
+        plays: { type: Number, default: 0 },
+        userChoices: { type: Number, default: 0 },
+        createdAt: { type: Date, default: Date.now }
+    });
+
+    const OmaryaGame = mongoose.models.OmaryaGame || mongoose.model('OmaryaGame', omaryaGameSchema);
+
+    function isValidOmaryaObjectId(id) {
+        return typeof id === 'string' && mongoose.Types.ObjectId.isValid(id);
+    }
+
+    function verifyOmaryaAdminKey(req) {
+        const providedKey = req.headers['x-hoknex-admin-key'] || req.body?.adminKey;
+        const expectedKey = process.env.ADMIN_SECRET_KEY || 'hoknex2026';
+        if (!providedKey || providedKey !== expectedKey) {
+            return { ok: false, status: 401, error: 'Unauthorized admin key.' };
+        }
+        return { ok: true };
+    }
+
+    function getPublicBaseUrl(req) {
+        const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+        return `${proto}://${req.get('host')}`;
+    }
+
+    function cleanupUploadedFiles(filesObj) {
+        if (!filesObj || typeof filesObj !== 'object') return;
+        Object.values(filesObj).forEach(list => {
+            if (Array.isArray(list)) {
+                list.forEach(f => {
+                    if (f?.path && fsMod.existsSync(f.path)) {
+                        try { fsMod.unlinkSync(f.path); } catch (_) {}
+                    }
+                });
+            }
+        });
+    }
+
+    function normalizeHostedGameUrl(rawUrl) {
+        if (typeof rawUrl !== 'string') return '';
+        const trimmed = rawUrl.trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
+            return trimmed;
+        }
+        return `https://${trimmed}`;
+    }
+
+    function computeOmaryaRankPayload(games) {
+        const scored = games.map(g => {
+            const doc = g.toObject ? g.toObject() : g;
+            const views = Number(doc.views || 0);
+            const plays = Number(doc.plays || 0);
+            const userChoices = Number(doc.userChoices || 0);
+            const performanceScore = userChoices * 3 + plays * 2 + views;
+            return { ...doc, views, plays, userChoices, performanceScore };
         });
 
-        res.status(201).json({ message: 'Game published live on Omarya Games!', game });
-    } catch (err) {
-        cleanupUploadedFiles(req.files);
-        res.status(500).json({ error: err.message || 'Failed to publish game.' });
-    }
-});
+        scored.sort((a, b) => {
+            if (b.performanceScore !== a.performanceScore) return b.performanceScore - a.performanceScore;
+            if (b.userChoices !== a.userChoices) return b.userChoices - a.userChoices;
+            if (b.plays !== a.plays) return b.plays - a.plays;
+            if (b.views !== a.views) return b.views - a.views;
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
 
-// Admin: Update an existing game & replace any newly selected device files / hosted URL
-app.put('/api/omarya/games/:id', runOmaryaUpload, async (req, res) => {
-    const auth = verifyOmaryaAdminKey(req);
-    if (!auth.ok) {
-        cleanupUploadedFiles(req.files);
-        return res.status(auth.status).json({ error: auth.error });
-    }
-    if (!isValidOmaryaObjectId(req.params.id)) {
-        cleanupUploadedFiles(req.files);
-        return res.status(400).json({ error: 'Invalid game ID.' });
+        return scored.map((item, index) => ({
+            ...item,
+            rank: index + 1
+        }));
     }
 
-    const { title, tagline, status, description, bannerTheme, platforms, hostedGameUrl } = req.body || {};
-    if (!title || !description) {
-        cleanupUploadedFiles(req.files);
-        return res.status(400).json({ error: 'Game title and description are required.' });
+    app.post('/api/omarya/admin/verify', (req, res) => {
+        const auth = verifyOmaryaAdminKey(req);
+        if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+        res.json({ ok: true });
+    });
+
+    app.get('/api/omarya/games', async (req, res) => {
+        try {
+            const rawGames = await OmaryaGame.find().sort({ createdAt: -1 });
+            const games = computeOmaryaRankPayload(rawGames);
+            res.json({ games });
+        } catch (err) {
+            res.status(500).json({ error: 'Failed to load Omarya Games catalog.' });
+        }
+    });
+
+    app.post('/api/omarya/games/:id/track', async (req, res) => {
+        if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
+        const eventType = req.body?.event === 'play' ? 'plays' : 'views';
+        try {
+            const updated = await OmaryaGame.findByIdAndUpdate(
+                req.params.id,
+                { $inc: { [eventType]: 1 } },
+                { new: true }
+            );
+            if (!updated) return res.status(404).json({ error: 'Game not found.' });
+            res.json({ ok: true, views: updated.views || 0, plays: updated.plays || 0 });
+        } catch (err) {
+            res.status(500).json({ error: 'Failed to track event.' });
+        }
+    });
+
+    app.post('/api/omarya/games/:id/choice', async (req, res) => {
+        if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
+        const delta = Number(req.body?.delta) === -1 ? -1 : 1;
+        try {
+            const updated = await OmaryaGame.findByIdAndUpdate(
+                req.params.id,
+                [{ $set: { userChoices: { $max: [0, { $add: [{ $ifNull: ['$userChoices', 0] }, delta] }] } } }],
+                { new: true }
+            );
+            if (!updated) return res.status(404).json({ error: 'Game not found.' });
+            res.json({ ok: true, userChoices: updated.userChoices || 0 });
+        } catch (err) {
+            res.status(500).json({ error: 'Failed to update user choice.' });
+        }
+    });
+
+    const omaryaFieldsMiddleware = omaryaUpload.fields([
+        { name: 'gameLogoFile', maxCount: 1 },
+        { name: 'bannerFile', maxCount: 1 },
+        { name: 'screenshotFile', maxCount: 1 },
+        { name: 'videoFile', maxCount: 1 }
+    ]);
+
+    function runOmaryaUpload(req, res, next) {
+        omaryaFieldsMiddleware(req, res, (err) => {
+            if (err) {
+                return res.status(400).json({ error: err.message || 'File upload failed.' });
+            }
+            next();
+        });
     }
 
-    try {
-        const existing = await OmaryaGame.findById(req.params.id);
-        if (!existing) {
+    // Admin: Publish a new game with hosted Web URL + device media files
+    app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
+        const auth = verifyOmaryaAdminKey(req);
+        if (!auth.ok) {
             cleanupUploadedFiles(req.files);
-            return res.status(404).json({ error: 'Game not found.' });
+            return res.status(auth.status).json({ error: auth.error });
         }
 
-        const baseUrl = getPublicBaseUrl(req);
-        const files = req.files || {};
-
-        let parsedPlatforms = existing.platforms;
-        if (typeof platforms === 'string' && platforms.trim()) {
-            try {
-                const arr = JSON.parse(platforms);
-                if (Array.isArray(arr) && arr.length) parsedPlatforms = arr;
-            } catch (_) {}
+        const { title, tagline, status, description, bannerTheme, platforms, hostedGameUrl } = req.body || {};
+        if (!title || !description) {
+            cleanupUploadedFiles(req.files);
+            return res.status(400).json({ error: 'Game title and description are required.' });
         }
 
-        existing.title = title.trim();
-        existing.tagline = (tagline || 'Action Arcade').trim();
-        existing.status = (status || 'Live • v1.0').trim();
-        existing.description = description.trim();
-        existing.bannerTheme = ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson';
-        existing.platforms = parsedPlatforms;
+        try {
+            const baseUrl = getPublicBaseUrl(req);
+            const files = req.files || {};
 
-        if (typeof hostedGameUrl === 'string') {
-            existing.hostedGameUrl = normalizeHostedGameUrl(hostedGameUrl);
+            const gameLogoUrl = files.gameLogoFile?.[0]
+                ? `${baseUrl}/omarya-assets/media/${files.gameLogoFile[0].filename}`
+                : '';
+            const bannerImageUrl = files.bannerFile?.[0]
+                ? `${baseUrl}/omarya-assets/media/${files.bannerFile[0].filename}`
+                : '';
+            const screenshotUrl = files.screenshotFile?.[0]
+                ? `${baseUrl}/omarya-assets/media/${files.screenshotFile[0].filename}`
+                : '';
+            const videoUrl = files.videoFile?.[0]
+                ? `${baseUrl}/omarya-assets/media/${files.videoFile[0].filename}`
+                : '';
+
+            const cleanHostedUrl = normalizeHostedGameUrl(hostedGameUrl);
+
+            let parsedPlatforms = ['Desktop', 'Mobile Touch', 'Android'];
+            if (typeof platforms === 'string' && platforms.trim()) {
+                try {
+                    const arr = JSON.parse(platforms);
+                    if (Array.isArray(arr) && arr.length) parsedPlatforms = arr;
+                } catch (_) {}
+            }
+
+            const game = await OmaryaGame.create({
+                title: title.trim(),
+                tagline: (tagline || 'Action Arcade').trim(),
+                status: (status || 'Live • v1.0').trim(),
+                description: description.trim(),
+                gameLogoUrl,
+                bannerImageUrl,
+                screenshotUrl,
+                videoUrl,
+                hostedGameUrl: cleanHostedUrl,
+                bannerTheme: ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson',
+                platforms: parsedPlatforms,
+                featured: true
+            });
+
+            res.status(201).json({ message: 'Game published live on Omarya Games!', game });
+        } catch (err) {
+            cleanupUploadedFiles(req.files);
+            res.status(500).json({ error: err.message || 'Failed to publish game.' });
+        }
+    });
+
+    // Admin: Update an existing game & replace any newly selected device files / hosted URL
+    app.put('/api/omarya/games/:id', runOmaryaUpload, async (req, res) => {
+        const auth = verifyOmaryaAdminKey(req);
+        if (!auth.ok) {
+            cleanupUploadedFiles(req.files);
+            return res.status(auth.status).json({ error: auth.error });
+        }
+        if (!isValidOmaryaObjectId(req.params.id)) {
+            cleanupUploadedFiles(req.files);
+            return res.status(400).json({ error: 'Invalid game ID.' });
         }
 
-        if (files.gameLogoFile?.[0]) existing.gameLogoUrl = `${baseUrl}/omarya-assets/media/${files.gameLogoFile[0].filename}`;
-        if (files.bannerFile?.[0]) existing.bannerImageUrl = `${baseUrl}/omarya-assets/media/${files.bannerFile[0].filename}`;
-        if (files.screenshotFile?.[0]) existing.screenshotUrl = `${baseUrl}/omarya-assets/media/${files.screenshotFile[0].filename}`;
-        if (files.videoFile?.[0]) existing.videoUrl = `${baseUrl}/omarya-assets/media/${files.videoFile[0].filename}`;
+        const { title, tagline, status, description, bannerTheme, platforms, hostedGameUrl } = req.body || {};
+        if (!title || !description) {
+            cleanupUploadedFiles(req.files);
+            return res.status(400).json({ error: 'Game title and description are required.' });
+        }
 
-        await existing.save();
-        res.json({ message: 'Game updated live!', game: existing });
-    } catch (err) {
-        cleanupUploadedFiles(req.files);
-        res.status(500).json({ error: err.message || 'Failed to update game.' });
-    }
-});
+        try {
+            const existing = await OmaryaGame.findById(req.params.id);
+            if (!existing) {
+                cleanupUploadedFiles(req.files);
+                return res.status(404).json({ error: 'Game not found.' });
+            }
 
-// Admin: Delete a game from Omarya Games
-app.delete('/api/omarya/games/:id', async (req, res) => {
-    const auth = verifyOmaryaAdminKey(req);
-    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
-    if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
+            const baseUrl = getPublicBaseUrl(req);
+            const files = req.files || {};
 
-    try {
-        const deleted = await OmaryaGame.findByIdAndDelete(req.params.id);
-        if (!deleted) return res.status(404).json({ error: 'Game not found.' });
-        fs.rmSync(path.join(OMARYA_BUILDS_DIR, `game-${req.params.id}`), { recursive: true, force: true });
-        res.json({ message: 'Game removed from catalog.' });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to delete game.' });
-    }
-});
+            let parsedPlatforms = existing.platforms;
+            if (typeof platforms === 'string' && platforms.trim()) {
+                try {
+                    const arr = JSON.parse(platforms);
+                    if (Array.isArray(arr) && arr.length) parsedPlatforms = arr;
+                } catch (_) {}
+            }
+
+            existing.title = title.trim();
+            existing.tagline = (tagline || 'Action Arcade').trim();
+            existing.status = (status || 'Live • v1.0').trim();
+            existing.description = description.trim();
+            existing.bannerTheme = ['crimson', 'cyan', 'purple'].includes(bannerTheme) ? bannerTheme : 'crimson';
+            existing.platforms = parsedPlatforms;
+
+            if (typeof hostedGameUrl === 'string') {
+                existing.hostedGameUrl = normalizeHostedGameUrl(hostedGameUrl);
+            }
+
+            if (files.gameLogoFile?.[0]) existing.gameLogoUrl = `${baseUrl}/omarya-assets/media/${files.gameLogoFile[0].filename}`;
+            if (files.bannerFile?.[0]) existing.bannerImageUrl = `${baseUrl}/omarya-assets/media/${files.bannerFile[0].filename}`;
+            if (files.screenshotFile?.[0]) existing.screenshotUrl = `${baseUrl}/omarya-assets/media/${files.screenshotFile[0].filename}`;
+            if (files.videoFile?.[0]) existing.videoUrl = `${baseUrl}/omarya-assets/media/${files.videoFile[0].filename}`;
+
+            await existing.save();
+            res.json({ message: 'Game updated live!', game: existing });
+        } catch (err) {
+            cleanupUploadedFiles(req.files);
+            res.status(500).json({ error: err.message || 'Failed to update game.' });
+        }
+    });
+
+    // Admin: Delete a game from Omarya Games
+    app.delete('/api/omarya/games/:id', async (req, res) => {
+        const auth = verifyOmaryaAdminKey(req);
+        if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+        if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
+
+        try {
+            const deleted = await OmaryaGame.findByIdAndDelete(req.params.id);
+            if (!deleted) return res.status(404).json({ error: 'Game not found.' });
+            fsMod.rmSync(pathMod.join(OMARYA_BUILDS_DIR, `game-${req.params.id}`), { recursive: true, force: true });
+            res.json({ message: 'Game removed from catalog.' });
+        } catch (err) {
+            res.status(500).json({ error: 'Failed to delete game.' });
+        }
+    });
+})();
 
 // Global JSON error handler (ensures Express never returns HTML 500 pages)
 app.use((err, req, res, next) => {
