@@ -860,7 +860,7 @@
 
     <!-- 100% OMARYA GAMES BRANDED PLAYER FRAME -->
     <div id="omaryaPlayerModal" class="player-modal">
-        <div class="player-shell">
+        <div class="player-shell" id="playerShell">
             <div class="player-bar">
                 <div class="player-brand">
                     <img id="playerGameLogoImg" src="omarya-logo.jpg.jpeg" alt="Omarya Games" onerror="this.src='omarya-logo.jpg.jpeg'">
@@ -1226,10 +1226,12 @@
         }
 
         function launchOmaryaGame(gameId, encodedTitle, encodedHostedUrl, encodedLogoUrl) {
-            trackGameEvent(gameId, 'play');
             const title = decodeURIComponent(encodedTitle);
-            const hostedUrl = decodeURIComponent(encodedHostedUrl);
+            const hostedUrl = decodeURIComponent(encodedHostedUrl || '').trim();
             const logoUrl = decodeURIComponent(encodedLogoUrl || 'omarya-logo.jpg.jpeg');
+            if (!hostedUrl || !/^https?:\/\//i.test(hostedUrl)) return;
+
+            trackGameEvent(gameId, 'play');
 
             document.getElementById('playerGameLogoImg').src = logoUrl;
             document.getElementById('playerGameTitle').textContent = title.toUpperCase();
@@ -1244,9 +1246,9 @@
         }
 
         function toggleStageFullscreen() {
-            const stage = document.getElementById('playerStage');
+            const shell = document.getElementById('playerShell') || document.getElementById('playerStage');
             if (!document.fullscreenElement) {
-                stage.requestFullscreen?.().catch(() => {});
+                shell?.requestFullscreen?.().catch(() => {});
             } else {
                 document.exitFullscreen?.().catch(() => {});
             }
