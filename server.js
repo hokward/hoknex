@@ -4307,6 +4307,7 @@ app.post('/api/reset-password', async (req, res) => {
 // ==========================================
 const path = require('path');
 const fs = require('fs');
+const { execFileSync } = require('child_process');
 const multer = require('multer');
 
 let AdmZip = null;
@@ -4342,7 +4343,7 @@ const omaryaStorage = multer.diskStorage({
 
 const omaryaUpload = multer({
     storage: omaryaStorage,
-    limits: { fileSize: 150 * 1024 * 1024 } // Up to 150 MB per file
+    limits: { fileSize: 200 * 1024 * 1024 } // Up to 200 MB per file
 });
 
 const omaryaGameSchema = new mongoose.Schema({
@@ -4384,6 +4385,19 @@ function getPublicBaseUrl(req) {
     return `${proto}://${req.get('host')}`;
 }
 
+function cleanupUploadedFiles(filesObj) {
+    if (!filesObj || typeof filesObj !== 'object') return;
+    Object.values(filesObj).forEach(list => {
+        if (Array.isArray(list)) {
+            list.forEach(f => {
+                if (f?.path && fs.existsSync(f.path)) {
+                    try { fs.unlinkSync(f.path); } catch (_) {}
+                }
+            });
+        }
+    });
+}
+
 function findEntryHtml(dirPath, baseDir = dirPath) {
     const entries = fs.readdirSync(dirPath, { withFileTypes: true });
     const rootIndex = entries.find(e => e.isFile() && e.name.toLowerCase() === 'index.html');
@@ -4410,24 +4424,43 @@ function extractGodotZipBuild(zipFilePath, buildId, baseUrl) {
         throw new Error('Uploaded .zip build is 0 bytes (empty). Close Godot/Explorer, zip the exported Web files cleanly, and re-upload.');
     }
 
-    if (!AdmZip) {
-        if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
-        throw new Error('Server missing adm-zip dependency. Run "npm install adm-zip" in backend and redeploy.');
-    }
-
     const targetDir = path.join(OMARYA_BUILDS_DIR, buildId);
     fs.rmSync(targetDir, { recursive: true, force: true });
     fs.mkdirSync(targetDir, { recursive: true });
 
-    const zip = new AdmZip(zipFilePath);
-    for (const entry of zip.getEntries()) {
-        const resolved = path.resolve(targetDir, entry.entryName);
-        if (!resolved.startsWith(path.resolve(targetDir) + path.sep) && resolved !== path.resolve(targetDir)) {
+    let extracted = false;
+
+    // 1. Try native OS unzip first (low RAM usage on Linux/Render for 50MB+ Godot builds)
+    try {
+        execFileSync('unzip', ['-oq', zipFilePath, '-d', targetDir], { stdio: 'ignore' });
+        extracted = true;
+    } catch (_) {
+        extracted = false;
+    }
+
+    // 2. Fallback to AdmZip if OS unzip is unavailable (e.g. Windows local dev)
+    if (!extracted) {
+        if (!AdmZip) {
             if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
-            throw new Error('Invalid archive path inside .zip file.');
+            throw new Error('Server missing unzip utility and adm-zip package. Run "npm install adm-zip" in backend and redeploy.');
+        }
+        try {
+            const zip = new AdmZip(zipFilePath);
+            const rootResolved = path.resolve(targetDir);
+            for (const entry of zip.getEntries()) {
+                const resolved = path.resolve(targetDir, entry.entryName);
+                if (!resolved.startsWith(rootResolved + path.sep) && resolved !== rootResolved) {
+                    throw new Error('Invalid archive path inside .zip file.');
+                }
+            }
+            zip.extractAllTo(targetDir, true);
+            extracted = true;
+        } catch (zipErr) {
+            if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
+            throw new Error(`Failed to extract ZIP archive: ${zipErr.message}`);
         }
     }
-    zip.extractAllTo(targetDir, true);
+
     if (fs.existsSync(zipFilePath)) fs.unlinkSync(zipFilePath);
 
     const entryRelative = findEntryHtml(targetDir);
@@ -4529,10 +4562,14 @@ function runOmaryaUpload(req, res, next) {
 // Admin: Publish a new game directly from device files
 app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
-    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
+    if (!auth.ok) {
+        cleanupUploadedFiles(req.files);
+        return res.status(auth.status).json({ error: auth.error });
+    }
 
-    const { title, tagline, status, description, bannerTheme, platforms } = req.body;
+    const { title, tagline, status, description, bannerTheme, platforms } = req.body || {};
     if (!title || !description) {
+        cleanupUploadedFiles(req.files);
         return res.status(400).json({ error: 'Game title and description are required.' });
     }
 
@@ -4559,6 +4596,7 @@ app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
             try {
                 hostedGameUrl = extractGodotZipBuild(files.gameZipFile[0].path, buildId, baseUrl);
             } catch (zipErr) {
+                cleanupUploadedFiles(files);
                 return res.status(400).json({ error: zipErr.message });
             }
         }
@@ -4588,6 +4626,7 @@ app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
 
         res.status(201).json({ message: 'Game & files published live on Omarya Games!', game });
     } catch (err) {
+        cleanupUploadedFiles(req.files);
         res.status(500).json({ error: err.message || 'Failed to publish game.' });
     }
 });
@@ -4595,17 +4634,27 @@ app.post('/api/omarya/games', runOmaryaUpload, async (req, res) => {
 // Admin: Update an existing game & replace any newly selected device files
 app.put('/api/omarya/games/:id', runOmaryaUpload, async (req, res) => {
     const auth = verifyOmaryaAdminKey(req);
-    if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
-    if (!isValidOmaryaObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid game ID.' });
+    if (!auth.ok) {
+        cleanupUploadedFiles(req.files);
+        return res.status(auth.status).json({ error: auth.error });
+    }
+    if (!isValidOmaryaObjectId(req.params.id)) {
+        cleanupUploadedFiles(req.files);
+        return res.status(400).json({ error: 'Invalid game ID.' });
+    }
 
-    const { title, tagline, status, description, bannerTheme, platforms } = req.body;
+    const { title, tagline, status, description, bannerTheme, platforms } = req.body || {};
     if (!title || !description) {
+        cleanupUploadedFiles(req.files);
         return res.status(400).json({ error: 'Game title and description are required.' });
     }
 
     try {
         const existing = await OmaryaGame.findById(req.params.id);
-        if (!existing) return res.status(404).json({ error: 'Game not found.' });
+        if (!existing) {
+            cleanupUploadedFiles(req.files);
+            return res.status(404).json({ error: 'Game not found.' });
+        }
 
         const baseUrl = getPublicBaseUrl(req);
         const files = req.files || {};
@@ -4633,6 +4682,7 @@ app.put('/api/omarya/games/:id', runOmaryaUpload, async (req, res) => {
             try {
                 existing.hostedGameUrl = extractGodotZipBuild(files.gameZipFile[0].path, `game-${existing._id}`, baseUrl);
             } catch (zipErr) {
+                cleanupUploadedFiles(files);
                 return res.status(400).json({ error: zipErr.message });
             }
         }
@@ -4640,6 +4690,7 @@ app.put('/api/omarya/games/:id', runOmaryaUpload, async (req, res) => {
         await existing.save();
         res.json({ message: 'Game updated live!', game: existing });
     } catch (err) {
+        cleanupUploadedFiles(req.files);
         res.status(500).json({ error: err.message || 'Failed to update game.' });
     }
 });
@@ -4658,6 +4709,14 @@ app.delete('/api/omarya/games/:id', async (req, res) => {
     } catch (err) {
         res.status(500).json({ error: 'Failed to delete game.' });
     }
+});
+
+// Global JSON error handler (ensures Express never returns HTML 500 pages)
+app.use((err, req, res, next) => {
+    console.error('[Omarya/Hoknex API Error]:', err);
+    if (res.headersSent) return next(err);
+    const status = err.status || err.statusCode || (err.code === 'LIMIT_FILE_SIZE' ? 413 : 500);
+    res.status(status).json({ error: err.message || 'Internal Server Error' });
 });
 const PORT = process.env.PORT || 5000;
 
