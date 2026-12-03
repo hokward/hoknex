@@ -23,8 +23,7 @@
         .auth-gate {
             position: fixed;
             inset: 0;
-            background:
-                radial-gradient(circle at 50% 25%, rgba(255, 42, 84, 0.18), rgba(7, 8, 12, 0.98) 65%);
+            background: radial-gradient(circle at 50% 25%, rgba(255, 42, 84, 0.18), rgba(7, 8, 12, 0.98) 65%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -49,16 +48,8 @@
             border: 1.5px solid rgba(255, 184, 0, 0.6);
             margin-bottom: 0.85rem;
         }
-        .auth-box h2 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.25rem;
-            margin-bottom: 0.35rem;
-        }
-        .auth-box p {
-            color: var(--muted);
-            font-size: 0.84rem;
-            margin-bottom: 1.35rem;
-        }
+        .auth-box h2 { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; margin-bottom: 0.35rem; }
+        .auth-box p { color: var(--muted); font-size: 0.84rem; margin-bottom: 1.35rem; }
         .pass-wrap { position: relative; margin-bottom: 1rem; }
         .pass-toggle {
             position: absolute;
@@ -75,7 +66,7 @@
             cursor: pointer;
         }
 
-        .wrap { max-width: 1020px; margin: 0 auto; display: none; }
+        .wrap { max-width: 1040px; margin: 0 auto; display: none; }
         header {
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
             padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.75rem;
@@ -89,9 +80,7 @@
             font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-ghost {
-            background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border);
-        }
+        .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
         .card {
             background: var(--card); border: 1px solid var(--border); border-radius: 16px;
             padding: 1.5rem; margin-bottom: 1.5rem;
@@ -105,13 +94,48 @@
         .kpi-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 800; }
         .kpi-val { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; margin-top: 0.25rem; color: var(--amber); }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+        .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.15rem; }
+        .upload-tile {
+            background: #090B12;
+            border: 1px dashed rgba(255, 255, 255, 0.22);
+            border-radius: 12px;
+            padding: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .upload-tile.game-build-tile {
+            border-color: rgba(0, 229, 255, 0.45);
+            background: linear-gradient(145deg, rgba(0, 229, 255, 0.06), #090B12);
+        }
+        .thumb-preview {
+            width: 100%;
+            height: 92px;
+            border-radius: 8px;
+            background: #05060A;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 0.76rem;
+            color: var(--muted);
+            text-align: center;
+            padding: 6px;
+        }
+        .thumb-preview img, .thumb-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
         .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; text-align: left; }
         label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
         input, select, textarea {
             background: #090B12; border: 1px solid var(--border); color: #fff;
             padding: 11px 13px; border-radius: 9px; font-size: 0.92rem; width: 100%; outline: none;
         }
+        input[type="file"] { padding: 8px 10px; font-size: 0.8rem; cursor: pointer; }
         input:focus, select:focus, textarea:focus { border-color: var(--crimson); }
         .checks-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
         .check-pill {
@@ -131,7 +155,7 @@
         }
         .perf-line { color: #CBD5E1; font-size: 0.8rem; margin-top: 4px; }
         .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+        @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -140,7 +164,7 @@
         <form class="auth-box" onsubmit="unlockAdminPortal(event)">
             <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="auth-logo" onerror="this.style.display='none'">
             <h2>OMARYA ADMIN LOCK</h2>
-            <p>Enter your admin password to unlock Omarya Games controls and analytics.</p>
+            <p>Enter your admin password to upload games, media, and view live analytics.</p>
             <div class="field" style="margin-bottom:0.5rem;">
                 <label>Admin Password *</label>
                 <div class="pass-wrap" style="margin-bottom:0;">
@@ -159,7 +183,7 @@
                 <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="brand-logo" onerror="this.style.opacity='0.2'">
                 <div>
                     <h1>OMARYA GAMES • ADMIN PORTAL</h1>
-                    <p style="color:var(--muted); font-size:0.84rem;">Publish &amp; manage games, screenshots, trailers, views, user choices, and rankings</p>
+                    <p style="color:var(--muted); font-size:0.84rem;">Upload game files, logos, banners, screenshots &amp; trailers directly from your device</p>
                 </div>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -189,7 +213,7 @@
 
         <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:1rem;">
-                <h2 id="gameFormHeading" style="font-size:1.15rem;">🚀 Publish New Game to Omarya Games</h2>
+                <h2 id="gameFormHeading" style="font-size:1.15rem;">🚀 Upload &amp; Publish New Game to Omarya Games</h2>
                 <button type="button" id="cancelEditBtn" class="btn btn-ghost" style="display:none; padding:7px 12px; font-size:0.78rem;" onclick="resetGameForm()">Cancel Edit</button>
             </div>
             <form onsubmit="publishOmaryaGame(event)">
@@ -211,7 +235,7 @@
                         <input type="text" id="gameStatus" value="Live • v1.0">
                     </div>
                     <div class="field" style="margin-bottom:0;">
-                        <label>Card Banner Theme</label>
+                        <label>Fallback Card Theme</label>
                         <select id="gameTheme">
                             <option value="crimson">Crimson Fire (Action / Combat)</option>
                             <option value="cyan">Cyber Emerald (Arcade / Adventure)</option>
@@ -225,18 +249,36 @@
                     <textarea id="gameDesc" rows="3" placeholder="Describe controls, gameplay loop, mobile touch support, and boss battles..." required></textarea>
                 </div>
 
-                <div class="grid-3">
-                    <div class="field" style="margin-bottom:0;">
-                        <label>Game Cover Banner URL</label>
-                        <input type="text" id="gameBannerUrl" placeholder="omarya-hero-banner.jpg.jpeg or https://...">
+                <label style="display:block; margin-bottom:8px;">Upload Media &amp; Game Build From Device</label>
+                <div class="upload-grid">
+                    <div class="upload-tile">
+                        <label>1. Game Logo (PNG/JPG)</label>
+                        <div class="thumb-preview" id="previewLogo">No logo selected</div>
+                        <input type="file" id="gameLogoFile" accept="image/*" onchange="previewDeviceMedia(this, 'previewLogo', 'image')">
                     </div>
-                    <div class="field" style="margin-bottom:0;">
-                        <label>Gameplay Screenshot URL</label>
-                        <input type="text" id="gameScreenshotUrl" placeholder="https://.../arrow-shot.png">
+
+                    <div class="upload-tile">
+                        <label>2. Game Cover Banner (JPG/PNG)</label>
+                        <div class="thumb-preview" id="previewBanner">No banner selected</div>
+                        <input type="file" id="bannerFile" accept="image/*" onchange="previewDeviceMedia(this, 'previewBanner', 'image')">
                     </div>
-                    <div class="field" style="margin-bottom:0;">
-                        <label>Gameplay Video URL (.mp4 / YouTube)</label>
-                        <input type="url" id="gameVideoUrl" placeholder="https://.../arrow-trailer.mp4 or YouTube URL">
+
+                    <div class="upload-tile">
+                        <label>3. Gameplay Screenshot (JPG/PNG)</label>
+                        <div class="thumb-preview" id="previewShot">No screenshot selected</div>
+                        <input type="file" id="screenshotFile" accept="image/*" onchange="previewDeviceMedia(this, 'previewShot', 'image')">
+                    </div>
+
+                    <div class="upload-tile">
+                        <label>4. Trailer Video (MP4/WebM)</label>
+                        <div class="thumb-preview" id="previewVideo">No video selected</div>
+                        <input type="file" id="videoFile" accept="video/*" onchange="previewDeviceMedia(this, 'previewVideo', 'video')">
+                    </div>
+
+                    <div class="upload-tile game-build-tile">
+                        <label style="color:var(--cyan);">5. Godot Web Game (.ZIP) *</label>
+                        <div class="thumb-preview" id="previewZip" style="color:var(--cyan);">Select exported Godot Web .zip (must contain index.html)</div>
+                        <input type="file" id="gameZipFile" accept=".zip,application/zip" onchange="previewDeviceZip(this)">
                     </div>
                 </div>
 
@@ -244,33 +286,17 @@
                 <div class="checks-row">
                     <label class="check-pill"><input type="checkbox" class="plat-check" value="Desktop" checked> 🖥️ Desktop</label>
                     <label class="check-pill"><input type="checkbox" class="plat-check" value="Mobile Touch" checked> 📱 Mobile Touch</label>
-                    <label class="check-pill"><input type="checkbox" class="plat-check" value="Google Play" checked> 🤖 Google Play</label>
+                    <label class="check-pill"><input type="checkbox" class="plat-check" value="Android" checked> 🤖 Android</label>
                 </div>
 
-                <div class="grid-2">
-                    <div class="field" style="margin-bottom:0;">
-                        <label>Playable HTML5 / Embed URL (Optional)</label>
-                        <input type="url" id="gameEmbedUrl" placeholder="https://hokward.github.io/arrow/">
-                    </div>
-                    <div class="field" style="margin-bottom:0;">
-                        <label>itch.io / Direct Download URL</label>
-                        <input type="url" id="gameItchUrl" placeholder="https://hokward.itch.io/arrow">
-                    </div>
-                </div>
-
-                <div class="field" style="margin-top:1rem;">
-                    <label>Google Play Store URL (When Published on Play Store)</label>
-                    <input type="url" id="gamePlayStoreUrl" placeholder="https://play.google.com/store/apps/details?id=com.omaryagames.arrow">
-                </div>
-
-                <button type="submit" id="pubBtn" class="btn" style="width:100%; padding:13px;">Publish Game Live on Omarya Games 🔥</button>
+                <button type="submit" id="pubBtn" class="btn" style="width:100%; padding:13px;">Upload Files &amp; Publish Game on Omarya Games 🔥</button>
                 <p id="pubMsg" style="margin-top:10px; font-size:0.86rem; font-weight:700;"></p>
             </form>
         </div>
 
         <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                <h2 style="font-size:1.15rem;">📊 Game Performance, Rankings &amp; Published Catalog</h2>
+                <h2 style="font-size:1.15rem;">📊 Game Performance, Rankings &amp; Hosted Catalog</h2>
                 <button type="button" class="btn btn-ghost" onclick="loadAdminData()">Refresh</button>
             </div>
             <div id="adminGamesList" style="color:var(--muted); font-size:0.88rem;">Loading games...</div>
@@ -317,17 +343,14 @@
             e.preventDefault();
             const password = document.getElementById('gatePasswordInput').value.trim();
             const msg = document.getElementById('gateMsg');
-
             if (!password) {
                 msg.textContent = 'Please enter your admin password.';
                 return;
             }
-
             if (password !== ADMIN_PORTAL_PASSWORD) {
                 msg.textContent = '❌ Incorrect admin password.';
                 return;
             }
-
             msg.textContent = '';
             showUnlockedPortal(password);
         }
@@ -339,13 +362,33 @@
             }
         });
 
+        function previewDeviceMedia(input, previewId, type) {
+            const box = document.getElementById(previewId);
+            const file = input.files?.[0];
+            if (!file || !box) return;
+            const url = URL.createObjectURL(file);
+            if (type === 'video') {
+                box.innerHTML = `<video src="${url}" muted playsinline></video>`;
+            } else {
+                box.innerHTML = `<img src="${url}" alt="Preview">`;
+            }
+        }
+
+        function previewDeviceZip(input) {
+            const box = document.getElementById('previewZip');
+            const file = input.files?.[0];
+            if (!file || !box) return;
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+            box.textContent = `📦 ${file.name} (${sizeMb} MB) ready to host`;
+        }
+
         function getSelectedPlatforms() {
             const selected = Array.from(document.querySelectorAll('.plat-check:checked')).map(el => el.value);
-            return selected.length ? selected : ['Desktop', 'Mobile Touch', 'Google Play'];
+            return selected.length ? selected : ['Desktop', 'Mobile Touch', 'Android'];
         }
 
         function setSelectedPlatforms(platforms) {
-            const set = new Set(Array.isArray(platforms) ? platforms : ['Desktop', 'Mobile Touch', 'Google Play']);
+            const set = new Set(Array.isArray(platforms) ? platforms : ['Desktop', 'Mobile Touch', 'Android']);
             document.querySelectorAll('.plat-check').forEach(el => {
                 el.checked = set.has(el.value);
             });
@@ -353,21 +396,25 @@
 
         function resetGameForm() {
             document.getElementById('editingGameId').value = '';
-            document.getElementById('gameFormHeading').textContent = '🚀 Publish New Game to Omarya Games';
-            document.getElementById('pubBtn').textContent = 'Publish Game Live on Omarya Games 🔥';
+            document.getElementById('gameFormHeading').textContent = '🚀 Upload & Publish New Game to Omarya Games';
+            document.getElementById('pubBtn').textContent = 'Upload Files & Publish Game on Omarya Games 🔥';
             document.getElementById('cancelEditBtn').style.display = 'none';
             document.getElementById('gameTitle').value = '';
             document.getElementById('gameTagline').value = '';
             document.getElementById('gameStatus').value = 'Live • v1.0';
             document.getElementById('gameTheme').value = 'crimson';
             document.getElementById('gameDesc').value = '';
-            document.getElementById('gameBannerUrl').value = '';
-            document.getElementById('gameScreenshotUrl').value = '';
-            document.getElementById('gameVideoUrl').value = '';
-            document.getElementById('gameEmbedUrl').value = '';
-            document.getElementById('gameItchUrl').value = '';
-            document.getElementById('gamePlayStoreUrl').value = '';
-            setSelectedPlatforms(['Desktop', 'Mobile Touch', 'Google Play']);
+            document.getElementById('gameLogoFile').value = '';
+            document.getElementById('bannerFile').value = '';
+            document.getElementById('screenshotFile').value = '';
+            document.getElementById('videoFile').value = '';
+            document.getElementById('gameZipFile').value = '';
+            document.getElementById('previewLogo').textContent = 'No logo selected';
+            document.getElementById('previewBanner').textContent = 'No banner selected';
+            document.getElementById('previewShot').textContent = 'No screenshot selected';
+            document.getElementById('previewVideo').textContent = 'No video selected';
+            document.getElementById('previewZip').textContent = 'Select exported Godot Web .zip (must contain index.html)';
+            setSelectedPlatforms(['Desktop', 'Mobile Touch', 'Android']);
         }
 
         function startEditGame(id) {
@@ -375,19 +422,20 @@
             if (!g) return;
             document.getElementById('editingGameId').value = g._id;
             document.getElementById('gameFormHeading').textContent = `✏️ Editing Game: ${g.title}`;
-            document.getElementById('pubBtn').textContent = 'Save Game Changes 💾';
+            document.getElementById('pubBtn').textContent = 'Save Game & Upload Any New Files 💾';
             document.getElementById('cancelEditBtn').style.display = 'inline-flex';
             document.getElementById('gameTitle').value = g.title || '';
             document.getElementById('gameTagline').value = g.tagline || '';
             document.getElementById('gameStatus').value = g.status || 'Live • v1.0';
             document.getElementById('gameTheme').value = g.bannerTheme || 'crimson';
             document.getElementById('gameDesc').value = g.description || '';
-            document.getElementById('gameBannerUrl').value = g.bannerImageUrl || '';
-            document.getElementById('gameScreenshotUrl').value = g.screenshotUrl || '';
-            document.getElementById('gameVideoUrl').value = g.videoUrl || '';
-            document.getElementById('gameEmbedUrl').value = g.embedUrl || '';
-            document.getElementById('gameItchUrl').value = g.itchPageUrl || '';
-            document.getElementById('gamePlayStoreUrl').value = g.playStoreUrl || '';
+
+            document.getElementById('previewLogo').innerHTML = g.gameLogoUrl ? `<img src="${g.gameLogoUrl}" alt="Logo">` : 'No logo uploaded';
+            document.getElementById('previewBanner').innerHTML = g.bannerImageUrl ? `<img src="${g.bannerImageUrl}" alt="Banner">` : 'No banner uploaded';
+            document.getElementById('previewShot').innerHTML = g.screenshotUrl ? `<img src="${g.screenshotUrl}" alt="Shot">` : 'No screenshot uploaded';
+            document.getElementById('previewVideo').innerHTML = g.videoUrl ? `<video src="${g.videoUrl}" muted playsinline></video>` : 'No video uploaded';
+            document.getElementById('previewZip').textContent = g.hostedGameUrl ? '✅ Web build hosted on Omarya (pick new .zip to replace)' : 'Select exported Godot Web .zip';
+
             setSelectedPlatforms(g.platforms);
             document.getElementById('gameFormHeading').scrollIntoView({ behavior: 'smooth' });
         }
@@ -411,7 +459,7 @@
                 updateSummaryKPIs(cachedGames);
 
                 if (!cachedGames.length) {
-                    box.innerHTML = 'No games published yet. Use the form above to publish your first game.';
+                    box.innerHTML = 'No games published yet. Upload your first game above.';
                     return;
                 }
 
@@ -423,20 +471,21 @@
                     const perfScore = Number(g.performanceScore ?? (choices * 3 + plays * 2 + views));
                     return `
                         <div class="game-row">
-                            <div>
-                                <span class="rank-badge">RANK #${rank}</span>
-                                <strong>${g.title}</strong> <span style="color:#FFB800; font-size:0.78rem;">(${g.status})</span>
-                                <div class="perf-line">
-                                    👁️ <strong>${views}</strong> Views &bull;
-                                    🎮 <strong>${plays}</strong> Plays &bull;
-                                    ⭐ <strong>${choices}</strong> User Choices &bull;
-                                    📈 Score: <strong>${perfScore}</strong>
-                                </div>
-                                <div style="color:#94A0B8; font-size:0.76rem; margin-top:2px;">
-                                    ${g.bannerImageUrl ? '🖼️ Banner' : '🎨 Theme'} •
-                                    ${g.screenshotUrl ? '📸 Screenshot' : 'No Shot'} •
-                                    ${g.videoUrl ? '🎬 Video' : 'No Video'} •
-                                    ${g.embedUrl ? '✅ Live Playable Embed' : '🔗 External Link'}
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                ${g.gameLogoUrl ? `<img src="${g.gameLogoUrl}" alt="${g.title}" style="width:46px; height:46px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,184,0,0.4);">` : ''}
+                                <div>
+                                    <span class="rank-badge">RANK #${rank}</span>
+                                    <strong>${g.title}</strong> <span style="color:#FFB800; font-size:0.78rem;">(${g.status})</span>
+                                    <div class="perf-line">
+                                        👁️ <strong>${views}</strong> Views &bull;
+                                        🎮 <strong>${plays}</strong> Plays &bull;
+                                        ⭐ <strong>${choices}</strong> User Choices &bull;
+                                        📈 Score: <strong>${perfScore}</strong>
+                                    </div>
+                                    <div style="color:#94A0B8; font-size:0.76rem; margin-top:2px;">
+                                        ${g.hostedGameUrl ? '✅ Hosted Directly on Omarya' : '⚠️ No .zip Game Build Uploaded'} •
+                                        ${g.screenshotUrl ? '📸 Shot' : ''} ${g.videoUrl ? '• 🎬 Trailer' : ''}
+                                    </div>
                                 </div>
                             </div>
                             <div class="row-actions">
@@ -463,52 +512,61 @@
                 return;
             }
 
-            const payload = {
-                title: document.getElementById('gameTitle').value.trim(),
-                tagline: document.getElementById('gameTagline').value.trim() || 'Action Arcade',
-                status: document.getElementById('gameStatus').value.trim() || 'Live • v1.0',
-                bannerTheme: document.getElementById('gameTheme').value,
-                description: document.getElementById('gameDesc').value.trim(),
-                bannerImageUrl: document.getElementById('gameBannerUrl').value.trim(),
-                screenshotUrl: document.getElementById('gameScreenshotUrl').value.trim(),
-                videoUrl: document.getElementById('gameVideoUrl').value.trim(),
-                platforms: getSelectedPlatforms(),
-                embedUrl: document.getElementById('gameEmbedUrl').value.trim(),
-                itchPageUrl: document.getElementById('gameItchUrl').value.trim(),
-                playStoreUrl: document.getElementById('gamePlayStoreUrl').value.trim()
-            };
+            const zipFile = document.getElementById('gameZipFile').files?.[0];
+            if (!editId && !zipFile) {
+                msg.style.color = '#FF2A54';
+                msg.textContent = 'Please select your exported Godot Web .zip file so players can play directly on Omarya Games.';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('gameTitle').value.trim());
+            formData.append('tagline', document.getElementById('gameTagline').value.trim() || 'Action Arcade');
+            formData.append('status', document.getElementById('gameStatus').value.trim() || 'Live • v1.0');
+            formData.append('bannerTheme', document.getElementById('gameTheme').value);
+            formData.append('description', document.getElementById('gameDesc').value.trim());
+            formData.append('platforms', JSON.stringify(getSelectedPlatforms()));
+
+            const logoFile = document.getElementById('gameLogoFile').files?.[0];
+            const bannerFile = document.getElementById('bannerFile').files?.[0];
+            const shotFile = document.getElementById('screenshotFile').files?.[0];
+            const videoFile = document.getElementById('videoFile').files?.[0];
+
+            if (logoFile) formData.append('gameLogoFile', logoFile);
+            if (bannerFile) formData.append('bannerFile', bannerFile);
+            if (shotFile) formData.append('screenshotFile', shotFile);
+            if (videoFile) formData.append('videoFile', videoFile);
+            if (zipFile) formData.append('gameZipFile', zipFile);
 
             btn.disabled = true;
-            btn.textContent = editId ? 'Saving...' : 'Publishing...';
-            msg.textContent = '';
+            btn.textContent = 'Uploading & Extracting Build...';
+            msg.style.color = '#FFB800';
+            msg.textContent = 'Uploading files to Omarya Games server...';
 
             try {
                 const url = editId ? `${API_URL}/api/omarya/games/${editId}` : `${API_URL}/api/omarya/games`;
                 const method = editId ? 'PUT' : 'POST';
                 const res = await fetch(url, {
                     method,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-hoknex-admin-key': key
-                    },
-                    body: JSON.stringify(payload)
+                    headers: { 'x-hoknex-admin-key': key },
+                    body: formData
                 });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok) {
                     msg.style.color = '#00E5FF';
-                    msg.textContent = editId ? '✅ Game updated live across all devices!' : '✅ Game published live across all devices!';
+                    msg.textContent = editId ? '✅ Game & files updated live!' : '✅ Game uploaded & live inside Omarya Games!';
                     resetGameForm();
                     loadAdminData();
                 } else {
                     msg.style.color = '#FF2A54';
-                    msg.textContent = data.error || `Failed to save (${res.status}).`;
+                    msg.textContent = data.error || `Upload failed (${res.status}).`;
                 }
             } catch (_) {
                 msg.style.color = '#FF2A54';
-                msg.textContent = 'Network error connecting to backend.';
+                msg.textContent = 'Network error uploading files to server.';
             } finally {
                 btn.disabled = false;
-                btn.textContent = editId ? 'Save Game Changes 💾' : 'Publish Game Live on Omarya Games 🔥';
+                btn.textContent = editId ? 'Save Game & Upload Any New Files 💾' : 'Upload Files & Publish Game on Omarya Games 🔥';
             }
         }
 
@@ -518,7 +576,7 @@
                 lockAdminPortal();
                 return;
             }
-            if (!confirm('Remove this game from Omarya Games?')) return;
+            if (!confirm('Remove this game and its hosted files from Omarya Games?')) return;
 
             const res = await fetch(`${API_URL}/api/omarya/games/${id}`, {
                 method: 'DELETE',
