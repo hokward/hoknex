@@ -46,6 +46,110 @@
             line-height: 1.6;
         }
 
+        /* OMARYA STUDIO INTRO ANIMATION */
+        .og-intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(255, 42, 84, 0.24), transparent 52%),
+                radial-gradient(circle at 75% 70%, rgba(255, 184, 0, 0.14), transparent 50%),
+                #050609;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+            transition: opacity 0.55s var(--ease-out), visibility 0.55s var(--ease-out);
+        }
+        .og-intro-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .intro-ring {
+            width: 112px;
+            height: 112px;
+            border-radius: 26px;
+            padding: 3px;
+            background: linear-gradient(135deg, #FF2A54, #FFB800, #00E5FF);
+            box-shadow: 0 0 42px rgba(255, 42, 84, 0.45);
+            animation: introPulse 1.6s var(--ease-out) both;
+        }
+        .intro-ring img {
+            width: 100%;
+            height: 100%;
+            border-radius: 23px;
+            object-fit: cover;
+            background: #101420;
+            display: block;
+        }
+        .intro-brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 900;
+            margin-top: 1.15rem;
+            background: linear-gradient(90deg, #FFFFFF 0%, #FFD54F 55%, #FF7A94 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: introRise 0.8s var(--ease-out) 0.15s both;
+        }
+        .intro-sub {
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--og-cyan);
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            margin-top: 0.25rem;
+            animation: introRise 0.8s var(--ease-out) 0.28s both;
+        }
+        .intro-bar-track {
+            width: min(280px, 76vw);
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            margin-top: 1.35rem;
+        }
+        .intro-bar-fill {
+            width: 100%;
+            height: 100%;
+            background: var(--grad-fire);
+            transform-origin: left center;
+            animation: introProgress 1.9s var(--ease-out) both;
+        }
+        .intro-skip-btn {
+            margin-top: 1rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: var(--og-muted);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .intro-skip-btn:hover { color: #FFFFFF; border-color: var(--og-amber); }
+
+        @keyframes introPulse {
+            0% { transform: scale(0.72) rotate(-6deg); opacity: 0; }
+            70% { transform: scale(1.05) rotate(1deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes introRise {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes introProgress {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
         .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
         .reveal.visible { opacity: 1; transform: translateY(0); }
 
@@ -329,7 +433,7 @@
             font-weight: 800;
         }
 
-        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.75rem; }
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.75rem; }
         .empty-catalog-box {
             grid-column: 1 / -1;
             background: var(--og-card);
@@ -354,12 +458,26 @@
             box-shadow: 0 18px 38px rgba(255, 42, 84, 0.16);
         }
         .game-banner {
-            height: 185px;
-            padding: 1.35rem;
+            height: 205px;
+            padding: 1.15rem 1.25rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            position: relative;
+            overflow: hidden;
         }
+        .game-banner.has-bg {
+            background-size: cover;
+            background-position: center;
+        }
+        .game-banner.has-bg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(7, 8, 12, 0.42) 0%, rgba(7, 8, 12, 0.88) 100%);
+            z-index: 0;
+        }
+        .game-banner > * { position: relative; z-index: 1; }
         .theme-crimson { background: linear-gradient(135deg, #2D0915 0%, #111522 65%, #3B180B 100%); }
         .theme-cyan { background: linear-gradient(135deg, #082924 0%, #101624 65%, #1D1538 100%); }
         .theme-purple { background: linear-gradient(135deg, #24103B 0%, #0E121E 65%, #1B1D36 100%); }
@@ -374,7 +492,7 @@
             font-size: 0.75rem;
             letter-spacing: 0.1em;
             text-transform: uppercase;
-            background: rgba(0, 0, 0, 0.65);
+            background: rgba(0, 0, 0, 0.72);
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: var(--og-amber);
         }
@@ -390,14 +508,68 @@
             border: 1px solid rgba(0, 229, 255, 0.45);
             color: var(--og-cyan);
         }
-        .game-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .game-body h3 { font-size: 1.38rem; margin-bottom: 0.45rem; }
-        .game-body p { color: var(--og-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+
+        /* SCREENSHOT & VIDEO SHOWCASE PANE ON CARD */
+        .media-showcase {
+            margin: 0.95rem 0 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #090B12;
+            overflow: hidden;
+        }
+        .media-tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .media-tab {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--og-muted);
+            padding: 7px 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .media-tab.active {
+            color: var(--og-amber);
+            background: rgba(255, 184, 0, 0.12);
+            border-bottom: 2px solid var(--og-amber);
+        }
+        .media-stage {
+            height: 165px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #05060A;
+            position: relative;
+        }
+        .media-stage img, .media-stage video, .media-stage iframe {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: none;
+            display: block;
+        }
+        .media-placeholder {
+            color: var(--og-muted);
+            font-size: 0.8rem;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .game-body { padding: 1.4rem 1.5rem 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .game-body h3 { font-size: 1.38rem; margin-bottom: 0.35rem; }
+        .game-body p { color: var(--og-muted); font-size: 0.89rem; }
         .stats-mini {
-            display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem;
+            display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 0.9rem;
             font-size: 0.78rem; color: #CBD5E1; font-weight: 600;
         }
-        .compat-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+        .compat-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.15rem; }
         .compat-tag {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -421,6 +593,7 @@
         .tech-card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
         .tech-card p { font-size: 0.88rem; color: var(--og-muted); }
 
+        /* BRANDED OMARYA GAMES PLAYER MODAL */
         .player-modal {
             position: fixed;
             inset: 0;
@@ -474,7 +647,7 @@
             background: #000;
             position: relative;
         }
-        .player-stage iframe { width: 100%; height: 100%; border: none; display: block; }
+        .player-stage iframe, .player-stage video { width: 100%; height: 100%; border: none; display: block; }
         .stage-watermark {
             position: absolute;
             bottom: 12px;
@@ -533,6 +706,19 @@
 </head>
 <body>
 
+    <!-- OMARYA GAMES INTRO ANIMATION -->
+    <div id="omaryaIntroScreen" class="og-intro-overlay">
+        <div class="intro-ring">
+            <img src="omarya-logo.jpg.jpeg" alt="Omarya Games Logo" onerror="this.style.opacity='0.2'">
+        </div>
+        <div class="intro-brand-title">OMARYA GAMES</div>
+        <div class="intro-sub">A Hoknex Company • Interactive Worlds &amp; Action</div>
+        <div class="intro-bar-track">
+            <div class="intro-bar-fill"></div>
+        </div>
+        <button type="button" class="intro-skip-btn" onclick="dismissOmaryaIntro()">Enter Studio →</button>
+    </div>
+
     <header class="og-nav">
         <a href="omarya.html" class="og-logo">
             <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" class="og-logo-img" onerror="this.style.opacity='0.25'">
@@ -571,7 +757,7 @@
                 <div>
                     <span class="sub-font" style="color:var(--og-cyan); font-size:0.78rem; font-weight:700;">🔥 Featured Studio Spotlight</span>
                     <h3 id="spotTitle" class="display-font" style="font-size:1.35rem; margin-top:0.15rem;">Loading Featured Release...</h3>
-                    <p id="spotDesc" style="color:var(--og-muted); font-size:0.88rem; max-width:680px; margin-top:0.25rem;">Play instant browser builds, check player rankings, and pick your favorite titles.</p>
+                    <p id="spotDesc" style="color:var(--og-muted); font-size:0.88rem; max-width:680px; margin-top:0.25rem;">Watch gameplay trailers, inspect screenshots, and launch inside Omarya Games.</p>
                     <div class="spotlight-tabs" id="spotlightTabs"></div>
                 </div>
                 <div id="spotActions" style="display:flex; gap:0.65rem; flex-wrap:wrap;"></div>
@@ -645,6 +831,7 @@
         </div>
     </section>
 
+    <!-- BRANDED OMARYA GAMES PLAYER FRAME -->
     <div id="omaryaPlayerModal" class="player-modal">
         <div class="player-shell">
             <div class="player-bar">
@@ -682,6 +869,13 @@
         let allRankedGames = [];
         let activePlatformFilter = 'ALL';
         let activeSpotlightIndex = 0;
+
+        function dismissOmaryaIntro() {
+            const intro = document.getElementById('omaryaIntroScreen');
+            if (!intro) return;
+            intro.classList.add('hide');
+            setTimeout(() => { intro.style.display = 'none'; }, 580);
+        }
 
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -732,6 +926,40 @@
             return scored.map((g, i) => ({ ...g, rank: i + 1 }));
         }
 
+        function formatVideoEmbedUrl(url) {
+            if (!url) return '';
+            const trimmed = url.trim();
+            const ytMatch = trimmed.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+            if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+            return trimmed;
+        }
+
+        function isDirectVideoFile(url) {
+            return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test((url || '').trim());
+        }
+
+        function switchCardMedia(gameId, mode, videoUrl, screenshotUrl) {
+            const stage = document.getElementById(`cardMediaStage-${gameId}`);
+            const shotBtn = document.getElementById(`tabShot-${gameId}`);
+            const vidBtn = document.getElementById(`tabVid-${gameId}`);
+            if (!stage) return;
+
+            if (shotBtn) shotBtn.classList.toggle('active', mode === 'shot');
+            if (vidBtn) vidBtn.classList.toggle('active', mode === 'video');
+
+            if (mode === 'video' && videoUrl) {
+                if (isDirectVideoFile(videoUrl)) {
+                    stage.innerHTML = `<video src="${videoUrl}" controls autoplay playsinline muted></video>`;
+                } else {
+                    stage.innerHTML = `<iframe src="${formatVideoEmbedUrl(videoUrl)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+                }
+            } else if (screenshotUrl) {
+                stage.innerHTML = `<img src="${screenshotUrl}" alt="Gameplay Screenshot" onerror="this.parentElement.innerHTML='<div class=\\'media-placeholder\\'>Screenshot preview unavailable</div>'">`;
+            } else {
+                stage.innerHTML = `<div class="media-placeholder">Gameplay screenshot &amp; trailer ready</div>`;
+            }
+        }
+
         function renderSpotlight(games) {
             const card = document.getElementById('spotlightCard');
             const titleEl = document.getElementById('spotTitle');
@@ -759,6 +987,9 @@
                 </button>
             `).join('');
 
+            const videoBtn = g.videoUrl
+                ? `<button type="button" class="btn-ghost" onclick="launchVideoPreview('${encodeURIComponent(g.title)}', '${encodeURIComponent(g.videoUrl)}')">Watch Video 🎬</button>`
+                : '';
             const playBtn = g.embedUrl
                 ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play Now ▶</button>`
                 : (g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-fire" onclick="trackGameEvent('${g._id}', 'play')">Play / Download ▶</a>` : '');
@@ -766,7 +997,7 @@
                 ? `<a href="${g.playStoreUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Google Play 🤖</a>`
                 : '';
 
-            actionsEl.innerHTML = `${playBtn}${storeBtn}`;
+            actionsEl.innerHTML = `${videoBtn}${playBtn}${storeBtn}`;
             card.style.display = 'flex';
         }
 
@@ -840,6 +1071,12 @@
 
             grid.innerHTML = games.map((g, idx) => {
                 const themeClass = g.bannerTheme === 'cyan' ? 'theme-cyan' : g.bannerTheme === 'purple' ? 'theme-purple' : 'theme-crimson';
+                const bannerBg = (g.bannerImageUrl || '').trim();
+                const hasBgClass = bannerBg ? 'has-bg' : '';
+                const bannerStyle = bannerBg ? `background-image: url('${bannerBg.replace(/'/g, "%27")}');` : '';
+                const shotUrl = (g.screenshotUrl || g.bannerImageUrl || '').trim();
+                const vidUrl = (g.videoUrl || '').trim();
+
                 const tags = (g.platforms || ['Desktop', 'Mobile Touch', 'Android']).map(p => `<span class="compat-tag">${p}</span>`).join('');
                 const views = Number(g.views || 0);
                 const plays = Number(g.plays || 0);
@@ -848,16 +1085,23 @@
                 const isPicked = pickedSet.has(g._id);
 
                 const playAction = g.embedUrl
-                    ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play in Browser ▶</button>`
+                    ? `<button type="button" class="btn-fire" onclick="launchEmbeddedGame('${g._id}', '${encodeURIComponent(g.title)}', '${encodeURIComponent(g.embedUrl)}')">Play in Omarya ▶</button>`
                     : (g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-fire" onclick="trackGameEvent('${g._id}', 'play')">Play / Download ▶</a>` : '');
                 const storeAction = g.playStoreUrl
                     ? `<a href="${g.playStoreUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Google Play 🤖</a>`
                     : (g.embedUrl && g.itchPageUrl ? `<a href="${g.itchPageUrl}" target="_blank" rel="noopener" class="btn-ghost" onclick="trackGameEvent('${g._id}', 'play')">Download Build</a>` : '');
                 const choiceAction = `<button type="button" id="choiceBtn-${g._id}" class="btn-ghost btn-choice ${isPicked ? 'active' : ''}" onclick="toggleUserChoice('${g._id}')">${isPicked ? '★ Picked' : '☆ Top Pick'} (<span id="choiceCount-${g._id}">${choices}</span>)</button>`;
 
+                const encVid = encodeURIComponent(vidUrl);
+                const encShot = encodeURIComponent(shotUrl);
+
+                const initialMediaHtml = shotUrl
+                    ? `<img src="${shotUrl}" alt="${g.title} Screenshot" onerror="this.parentElement.innerHTML='<div class=\\'media-placeholder\\'>Screenshot &amp; gameplay video ready</div>'">`
+                    : `<div class="media-placeholder">Add a Screenshot or Video URL in Admin Portal</div>`;
+
                 return `
                     <article class="game-card">
-                        <div class="game-banner ${themeClass}">
+                        <div class="game-banner ${themeClass} ${hasBgClass}" style="${bannerStyle}">
                             <div class="banner-top-row">
                                 <span class="game-status">${g.status || 'Live'}</span>
                                 <span class="rank-pill">#${rankNumber} Rank</span>
@@ -870,6 +1114,13 @@
                         <div class="game-body">
                             <div>
                                 <p>${g.description}</p>
+                                <div class="media-showcase">
+                                    <div class="media-tabs">
+                                        <button type="button" id="tabShot-${g._id}" class="media-tab active" onclick="switchCardMedia('${g._id}', 'shot', decodeURIComponent('${encVid}'), decodeURIComponent('${encShot}'))">📸 Screenshot</button>
+                                        <button type="button" id="tabVid-${g._id}" class="media-tab" onclick="switchCardMedia('${g._id}', 'video', decodeURIComponent('${encVid}'), decodeURIComponent('${encShot}'))">🎬 Video</button>
+                                    </div>
+                                    <div id="cardMediaStage-${g._id}" class="media-stage">${initialMediaHtml}</div>
+                                </div>
                                 <div class="stats-mini">
                                     <span>👁️ ${views} Views</span>
                                     <span>🎮 ${plays} Plays</span>
@@ -944,6 +1195,24 @@
             allRankedGames.forEach(g => trackGameEvent(g._id, 'view'));
         }
 
+        function launchVideoPreview(encodedTitle, encodedVideoUrl) {
+            const title = decodeURIComponent(encodedTitle);
+            const videoUrl = decodeURIComponent(encodedVideoUrl);
+            if (!videoUrl) return;
+            document.getElementById('playerGameTitle').textContent = `${title.toUpperCase()} — TRAILER`;
+            const body = isDirectVideoFile(videoUrl)
+                ? `<video src="${videoUrl}" controls autoplay playsinline></video>`
+                : `<iframe src="${formatVideoEmbedUrl(videoUrl)}" allowfullscreen="true" allow="autoplay; fullscreen"></iframe>`;
+            document.getElementById('playerStage').innerHTML = `
+                ${body}
+                <div class="stage-watermark">
+                    <img src="omarya-logo.jpg.jpeg" alt="Omarya Games" onerror="this.style.display='none'">
+                    <span>Omarya Games Studio</span>
+                </div>
+            `;
+            document.getElementById('omaryaPlayerModal').style.display = 'flex';
+        }
+
         function launchEmbeddedGame(gameId, encodedTitle, encodedUrl) {
             trackGameEvent(gameId, 'play');
             const title = decodeURIComponent(encodedTitle);
@@ -987,7 +1256,10 @@
             }
         });
 
-        window.addEventListener('DOMContentLoaded', loadOmaryaStudio);
+        window.addEventListener('DOMContentLoaded', () => {
+            loadOmaryaStudio();
+            setTimeout(dismissOmaryaIntro, 2000);
+        });
     </script>
 </body>
 </html>
